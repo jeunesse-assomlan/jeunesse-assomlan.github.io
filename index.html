@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227082158"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227082900"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -195,6 +195,13 @@ main.wrap:focus{outline:none}
 .ev-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
 .ev-img{all:unset;cursor:pointer;display:block;aspect-ratio:4/3;background:var(--lagune-soft);position:relative}
 .ev-img img{width:100%;height:100%;object-fit:cover;display:block}
+.img-fond{position:absolute;inset:-12px;background:center/cover no-repeat;filter:blur(14px) saturate(1.15) brightness(.78);transform:scale(1.06)}
+.ev-img{overflow:hidden;background:#0F2B45!important;aspect-ratio:4/3}.ev-img img{position:relative;object-fit:contain!important;transition:transform .35s ease}.ev-card:hover .ev-img img{transform:scale(1.025)}
+.ev-card{box-shadow:0 1px 3px rgba(15,43,69,.08);transition:box-shadow .2s,transform .2s}.ev-card:hover{box-shadow:0 10px 26px rgba(15,43,69,.16);transform:translateY(-2px)}
+.ph-mini{background:#0F2B45!important}.ph-mini img{position:relative;object-fit:contain!important}.ph-mini .ph-tag{z-index:1}
+.car-th{position:relative;overflow:hidden}.car-th img{object-fit:cover}
+@media (min-width:761px){.ev-img{aspect-ratio:1/1}}
+
 .ev-date{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--lagune);font-size:1rem;text-transform:uppercase}.ev-date b{font-size:2.6rem;line-height:1}
 .ev-body{padding:12px 14px;display:grid;gap:2px;align-content:start}.ev-body h4{margin:6px 0 2px;font-size:1.05rem}
 @media (max-width:600px){.car-thumbs{grid-template-columns:repeat(4,1fr)}.car-thumbs .car-th:nth-child(5){display:none}}
@@ -4380,7 +4387,7 @@ function ficheActiviteBilan(id, retour){
     + (a.chiffresCles ? `<div class="fb-sec"><h4>Chiffres clés</h4>${fbPara(a.chiffresCles)}</div>` : "")
     + `<div class="fb-sec"><h4>Compte rendu</h4>${a.compteRendu ? fbPara(a.compteRendu) : `<p class="muted-p">Aucun compte rendu enregistré.</p>`}</div>`
     + (a.decisions ? `<div class="fb-sec"><h4>Décisions prises</h4>${fbPara(a.decisions)}</div>` : "")
-    + (P.length ? `<div class="fb-sec"><h4>Photos (${P.length})</h4><div class="ph-grid">${P.map(p => `<button type="button" class="ph-mini" data-phid="${esc(p.id)}" data-phact="${esc(a.id)}" aria-label="Agrandir la photo"><img src="${p.mini}" alt="${esc(p.legende || a.titre || "Photo")}" loading="lazy"></button>`).join("")}</div></div>` : "");
+    + (P.length ? `<div class="fb-sec"><h4>Photos (${P.length})</h4><div class="ph-grid">${P.map(p => `<button type="button" class="ph-mini" data-phid="${esc(p.id)}" data-phact="${esc(a.id)}" aria-label="Agrandir la photo">${fondFlou(p)}${imgNette(p, p.legende || a.titre || "Photo", "(max-width:760px) 45vw, 220px")}</button>`).join("")}</div></div>` : "");
   const pied = (retour ? `<button type="button" class="btn ghost fb-back" data-bfl="${esc(retour)}">← Retour à la liste</button>` : "")
     + (canAct("activite") && (!maComm() || actDeMaComm(a)) ? `<button type="button" class="btn" data-act="${esc(a.id)}">Modifier</button>` : "");
   fbOuvrir(esc(a.titre || a.type), corps, pied);
@@ -4519,7 +4526,7 @@ const PHOTOS_FIXES = [
   { id:"FX-aff-dons", act:"ACT-REPRISE-05", f:"affiche-remise-des-dons", affiche:true, accueil:true, t:"Remise des dons", s:"Dimanche 27 décembre 2026 à 14h00" },
   { id:"FX-aff-invest", act:"ACT-REPRISE-06", f:"affiche-investiture", affiche:true, accueil:true, t:"Investiture du Président des jeunes", s:"Samedi 13 février 2027" },
   { id:"FX-pagne-invest", act:"ACT-REPRISE-06", f:"pagne-investiture", t:"Pagne de l'investiture", s:"2 200 F CFA le morceau", lg:"Le pagne de l'investiture du Président, disponible à 2 200 F CFA le morceau." }
-].map((p, k) => ({ affiche:false, accueil:false, ...p, legende:p.lg || (p.affiche || p.id === "FX-pagne-invest" ? p.t : ""), mini:"photos/mini/" + p.f + ".jpg", src:"photos/" + p.f + ".jpg", fixe:true, ordre:k - 1000 }));
+].map((p, k) => ({ affiche:false, accueil:false, ...p, legende:p.lg || (p.affiche || p.id === "FX-pagne-invest" ? p.t : ""), mini:"photos/mini/" + p.f + ".jpg", moyen:"photos/moyen/" + p.f + ".jpg", src:"photos/" + p.f + ".jpg", fixe:true, ordre:k - 1000 }));
 const DIAPO_BASE = DIAPO.slice();
 function diapoPhotos(){ /* page de connexion (publique) : photos publiees d'abord, puis les images d'origine */
   const L = PHOTOS_FIXES.filter(p => p.accueil && !PH.masquees.has(p.id) && !PH.horsAccueil.has(p.id)).map(p => ({ t:p.t, s:p.s, src:p.src, mini:p.mini, pos:"50% 40%", nom:true }));
@@ -4573,7 +4580,7 @@ function openAjoutPhotos(actId){
   $("#fPh").onsubmit = async ev => { ev.preventDefault(); const F = [...$("#phFiles").files], act = val("phAct"); if (!act) return err("Choisissez l'activité."); if (!F.length) return err("Choisissez au moins une photo.");
     $("#fPhSave").disabled = true; let n = 0;
     try { for (const f of F) { $("#fPhSave").textContent = `Envoi ${++n}/${F.length}…`;
-        const [mini, hd] = await Promise.all([reduireImage(f, 360, .62), reduireImage(f, 1400, .76)]), id = uid("PH");
+        const [mini, hd] = await Promise.all([reduireImage(f, 480, .74), reduireImage(f, 1400, .8)]), id = uid("PH");
         await S.db.doc("photosHD/" + id).set({ id, data:hd });
         await S.db.doc("photos/" + id).set({ id, act, mini, legende:val("phLeg"), accueil:$("#phAcc").checked, affiche:$("#phAff").checked, ordre:Date.now() + n, le:new Date().toISOString(), par:moi().nom }); }
       const a = S.mod.activites.get(act); journal("Activité", `${plural(F.length, "photo")} ajoutée${F.length > 1 ? "s" : ""} : ${a ? a.titre || a.type : act}.`); closeLayer(); toast("Photos enregistrées.");
@@ -4611,7 +4618,7 @@ function vPhototheque(){
   <div class="toolbar"><select id="phAlb" class="field" style="width:auto;max-width:100%" aria-label="Album"><option value="">Tous les albums (${acts.length})</option>${acts.map(a => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${a.date ? fmtDate(a.date) + " — " : ""}${esc(a.titre || a.type || "")} (${P.filter(p => p.act === a.id).length})</option>`).join("")}</select>
     <label class="sub2" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="phAffChk" ${F.phAff ? "checked" : ""}> Inclure les affiches</label></div>
   ${albums.map(a => { const L = P.filter(p => p.act === a.id); return `<div class="panel"><h3 style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><span>${esc(a.titre || a.type || "")}</span><span class="sub2" style="font-weight:400">${a.date ? fmtDate(a.date) + " · " : ""}${plural(L.length, "photo")}</span></h3>
-    <div class="ph-grid">${L.map(p => `<button class="ph-mini" data-phid="${esc(p.id)}" data-phalb="${esc(a.id)}" aria-label="Agrandir la photo"><img src="${p.mini}" alt="${esc(p.legende || a.titre || "Photo")}" loading="lazy">${p.accueil ? `<span class="ph-tag">Accueil</span>` : ""}</button>`).join("")}</div>
+    <div class="ph-grid">${L.map(p => `<button class="ph-mini" data-phid="${esc(p.id)}" data-phalb="${esc(a.id)}" aria-label="Agrandir la photo">${fondFlou(p)}${imgNette(p, p.legende || a.titre || "Photo", "(max-width:760px) 45vw, 220px")}${p.accueil ? `<span class="ph-tag">Accueil</span>` : ""}</button>`).join("")}</div>
     ${CAN() ? `<p style="margin:10px 0 0"><button class="btn ghost" data-phadd="${esc(a.id)}">${ICON.plus} Ajouter à cet album</button></p>` : ""}</div>`; }).join("")}`}
   </section>`;
 }
@@ -4623,7 +4630,7 @@ function carrouselAccueil(){
   return `<div class="panel car" id="carAcc"><div class="car-big"><img id="carImg" src="${p.fixe ? p.src : PH.hd.get(p.id) || p.mini}" alt="${esc(p.legende || (a && a.titre) || "Photo")}">
     <div class="car-cap"><b>${esc(a ? a.titre || a.type : "")}</b>${a && a.date ? ` · ${fmtDate(a.date)}` : ""}${p.legende ? `<span>${esc(p.legende)}</span>` : ""}</div>
     <button class="car-nav prev" data-car="-1" aria-label="Photo précédente">‹</button><button class="car-nav next" data-car="1" aria-label="Photo suivante">›</button></div>
-    ${suivantes.length ? `<div class="car-thumbs">${suivantes.map((q, k) => `<button class="car-th" data-car="${k + 1}" aria-label="Voir cette photo"><img src="${q.mini}" alt=""></button>`).join("")}</div>` : ""}
+    ${suivantes.length ? `<div class="car-thumbs">${suivantes.map((q, k) => `<button class="car-th" data-car="${k + 1}" aria-label="Voir cette photo">${imgNette(q, "", "200px")}</button>`).join("")}</div>` : ""}
     <p class="sub2" style="margin:8px 0 0;display:flex;justify-content:space-between;gap:8px"><span>${i + 1}/${n}</span><button class="btn ghost" data-go="phototheque" style="min-height:28px;padding:2px 8px;font-size:.82rem">Toute la photothèque</button></p></div>`;
 }
 function majCarrousel(){
@@ -4660,7 +4667,7 @@ function vEvenements(){
   const L = tab === "avenir" ? avenir : passes;
   const jours = a => Math.round((new Date(dayOf(a.date) + "T00:00:00") - new Date(t + "T00:00:00")) / 864e5);
   const carte = a => { const af = afficheDe(a.id), ph = photosDe(a.id).filter(p => !p.affiche), img = af || ph[0], d = new Date(dayOf(a.date) + "T00:00:00"), j = jours(a), pil = piloteActivite(a);
-    return `<article class="ev-card"><button class="ev-img" ${img ? `data-phid="${esc(img.id)}" data-phact="${esc(a.id)}"` : `data-act="${esc(a.id)}"`} aria-label="${img ? "Voir l'image" : "Ouvrir l'événement"}">${img ? `<img src="${img.mini}" alt="${esc(a.titre || a.type)}" loading="lazy">` : `<span class="ev-date"><b>${d.getDate()}</b>${d.toLocaleDateString("fr-FR", { month:"short" })}</span>`}</button>
+    return `<article class="ev-card"><button class="ev-img" ${img ? `data-phid="${esc(img.id)}" data-phact="${esc(a.id)}"` : `data-act="${esc(a.id)}"`} aria-label="${img ? "Voir l'image" : "Ouvrir l'événement"}">${img ? fondFlou(img) + imgNette(img, a.titre || a.type) : `<span class="ev-date"><b>${d.getDate()}</b>${d.toLocaleDateString("fr-FR", { month:"short" })}</span>`}</button>
       <div class="ev-body"><span class="chip ${j === 0 ? "ok" : j > 0 ? "info" : "full"}">${j === 0 ? "Aujourd'hui" : j > 0 ? (j === 1 ? "Demain" : `Dans ${j} jours`) : "Passé"}</span>
         <h4>${esc(a.titre || a.type)}</h4><p class="sub2" style="margin:0">${esc(d.toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }))}${a.heure ? ` · ${esc(a.heure.replace(":", "h"))}` : ""}${a.lieu ? ` · ${esc(a.lieu)}` : ""}</p>
         <p class="sub2" style="margin:4px 0 0">${esc(a.type)}${pil ? ` · ${esc(modLabel(pil))}` : ""}${ph.length ? ` · ${plural(ph.length, "photo")}` : ""}</p>
@@ -6017,6 +6024,24 @@ async function renumeroter(){
 }
 setInterval(() => { if (S.session && accesTotal(monCompte()) && CAN() && S.canWrite && S.config && !S.config.renum2026 && !S.renZ && S.loaded.jeunes && S.loaded.binomes && S.loaded.comptes
   && (S.mode !== "db" || (S.modLoaded && ["bureau", "accompagnements", "operations", "cvjeune", "cvpj", "eleves", "volontaires", "idees", "votes", "corbeille", "actions", "activites"].every(k => S.modLoaded[k])))) { S.renZ = true; setTimeout(() => renumeroter().catch(() => { S.renZ = false; }), 4000); } }, 3000);
+
+/* ---------- images nettes (27/12/2026) ---------- */
+function imgNette(p, alt, taille){
+  const sz = taille || "(max-width:760px) 92vw, 460px";
+  return p.fixe ? `<img src="${p.moyen || p.mini}" srcset="${p.mini} 360w, ${p.moyen} 720w, ${p.src} 1080w" sizes="${sz}" alt="${esc(alt || "")}" loading="lazy" decoding="async">`
+    : `<img src="${PH.hd.get(p.id) || p.mini}" data-hd="${esc(p.id)}" alt="${esc(alt || "")}" loading="lazy" decoding="async">`;
+}
+function fondFlou(p){ return `<span class="img-fond" style="background-image:url('${p.mini}')" aria-hidden="true"></span>`; }
+let netteT = 0;
+function netteHD(){
+  document.querySelectorAll("img[data-hd]").forEach(im => {
+    if (im.dataset.hdOk) return; const besoin = (im.clientWidth || 0) * (window.devicePixelRatio || 1);
+    if (!besoin || (im.naturalWidth && im.naturalWidth >= besoin * 0.9)) return; im.dataset.hdOk = "1";
+    photoHD(im.dataset.hd).then(d => { if (d && im.isConnected) im.src = d; }).catch(() => { delete im.dataset.hdOk; });
+  });
+}
+new MutationObserver(() => { clearTimeout(netteT); netteT = setTimeout(netteHD, 250); }).observe(document.documentElement, { childList:true, subtree:true });
+addEventListener("resize", () => { clearTimeout(netteT); netteT = setTimeout(netteHD, 300); });
 function vTableau(){
   if (role() === "commission") return vTableauCommission();
   const J = all(), act = list("actif"), cho = list("chomage"), B = bins(), c = charges();
@@ -8260,7 +8285,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227082158";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227082900";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
