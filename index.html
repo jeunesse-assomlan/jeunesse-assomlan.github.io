@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227034715"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227035258"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -1231,18 +1231,23 @@ function classerAutre(txt){
   return "";
 }
 const sitAuto = j => j && j.categorie === "autre" ? classerAutre(j.categoriePrec) : "";
-function catEff(j){ if (!j) return ""; if (j.categorie !== "autre") return j.categorie;
+/* Valdez (27/12/2026) : élèves, étudiants et apprentis qui demandent un appui pour l'emploi ou un mentor = chômeurs */
+const APPUI_CHO = ["Recherche d'emploi", "Être suivi par un mentor", "Conseil et parrainage"];
+const SIT_FORMES = ["eleve", "etu", "formation"];
+function catBase(j){ if (!j) return ""; if (j.categorie !== "autre") return j.categorie;
   if (j.sitBureau) return j.sitBureau === "aclasser" ? "autre" : j.sitBureau; return sitAuto(j) || "autre"; }
+const choParAppui = j => SIT_FORMES.includes(catBase(j)) && APPUI_CHO.includes(j.appui);
+function catEff(j){ const c = catBase(j); return choParAppui(j) ? "chomage" : c; }
 const estAClasser = j => j && j.categorie === "autre" && catEff(j) === "autre";
 const SITCL_CHOIX = [["actif","En activité (actifs)"],["chomage","Au chômage (chômeurs)"],["eleve","Élève"],["etu","Étudiant"],["formation","Apprentissage / formation"]];
-const sitFiltre = (j, v) => !v || (v === "aclasser" ? estAClasser(j) : catEff(j) === v || j.categorie === v);
+const sitFiltre = (j, v) => !v || (v === "aclasser" ? estAClasser(j) : catEff(j) === v || catBase(j) === v || j.categorie === v);
 function sitClasseHtml(j){
   if (!j || j.categorie !== "autre") return "";
   const c = catEff(j), a = sitAuto(j), lab = c === "autre" ? "À classer" : SIT[c];
   const origine = j.sitBureau ? `classé par le bureau${j.sitBureauLe ? ` le ${fmtDate(j.sitBureauLe)}` : ""}${j.sitBureau === "aclasser" ? "" : a && a !== j.sitBureau ? ` (l'analyse proposait : ${SIT[a]})` : ""}` : a ? "analyse automatique de la précision" : j.categoriePrec ? "la précision ne permet pas de conclure" : "aucune précision saisie";
   return `<section class="fiche-sec"><h4>Situation réelle (« Autre situation »)</h4>
     <p style="margin:0 0 6px">Texte du jeune : <b class="rec-maj">${esc(j.categoriePrec || "—")}</b></p>
-    <p style="margin:0 0 8px">Compté parmi : <span class="chip ${c === "autre" ? "warn" : SIT_CHIP[c] || "full"}">${esc(lab)}</span> <span class="sub2">${esc(origine)}</span></p>
+    ${choParAppui(j) ? `<p class="sub2" style="margin:0 0 6px">${esc(SIT[catBase(j)])} qui demande « ${esc(j.appui)} » : compté parmi les chômeurs.</p>` : ""}<p style="margin:0 0 8px">Compté parmi : <span class="chip ${c === "autre" ? "warn" : SIT_CHIP[c] || "full"}">${esc(lab)}</span> <span class="sub2">${esc(origine)}</span></p>
     ${CAN() ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="sitCl" class="field" aria-label="Corriger le classement" style="max-width:320px"><option value="">Analyse automatique${a ? ` (${SIT[a]})` : " (à classer)"}</option>${SITCL_CHOIX.map(([k, l]) => `<option value="${k}" ${j.sitBureau === k ? "selected" : ""}>${l}</option>`).join("")}<option value="aclasser" ${j.sitBureau === "aclasser" ? "selected" : ""}>Laisser « à classer »</option></select><button class="btn" id="sitClOk">Enregistrer le classement</button></div><p class="sub2" style="margin:6px 0 0">Une correction du bureau n'est jamais remplacée par l'analyse automatique.</p>` : ""}
   </section>`;
 }
@@ -1280,7 +1285,7 @@ const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: 
 const today = () => new Date().toISOString().slice(0, 10);
 function avatar(j, cls = "s"){ const src = photoSrc(j), c = j && catEff(j) === "actif" ? "act" : "cho";
   return src ? `<img class="av ${cls}" src="${esc(src)}" alt="" loading="lazy">` : `<span class="av ${cls} ${c}" aria-hidden="true">${esc(initials(j))}</span>`; }
-const sitChip = j => { const b = `<span class="chip ${SIT_CHIP[j.categorie] || "full"}">${esc(sitLib(j) || "—")}</span>`; if (!j || j.categorie !== "autre") return b; const c = catEff(j);
+const sitChip = j => { const b = `<span class="chip ${SIT_CHIP[j.categorie] || "full"}">${esc(sitLib(j) || "—")}</span>`; if (j && j.categorie !== "autre") return b + (choParAppui(j) ? ` <span class="chip warn" title="Demande un appui : ${esc(j.appui)}">→ Chômeur</span>` : ""); if (!j) return b; const c = catEff(j);
   return b + (c === "autre" ? ` <span class="chip warn" title="Précision à classer par le bureau">À classer</span>` : ` <span class="chip ${SIT_CHIP[c] || "full"}" title="${j.sitBureau ? "Classé par le bureau" : "Classement automatique d'après la précision du jeune"}">→ ${esc(c === "actif" ? "Actif" : c === "chomage" ? "Chômeur" : SIT[c])}</span>`); };
 
 /* ---------------- stockage ---------------- */
@@ -7926,7 +7931,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227034715";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227035258";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
