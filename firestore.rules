@@ -56,10 +56,11 @@ service cloud.firestore {
       function esp() { return get(/databases/$(db)/documents/espace/$(request.auth.uid)).data; }
       function jeuneCV() { return request.auth != null && exists(/databases/$(db)/documents/espace/$(request.auth.uid)) && request.auth.token.auth_time < esp().codeExpire && esp().jeuneId == jid; }
       function txt(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
-      function cvOk(d) { return d.keys().hasOnly(["titre","profil","tel","email","adresse","formations","experiences","competences","langues","informatique","interets","references","majLe","majPar"])
+      function cvOk(d) { return d.keys().hasOnly(["titre","profil","tel","email","adresse","formations","experiences","competences","langues","informatique","interets","references","naissance","lieuNaissance","nationalite","situationFam","certifications","engagement","majLe","majPar"])
         && d.majPar == "jeune" && txt(d,"titre",120) && txt(d,"profil",1500) && txt(d,"tel",40) && txt(d,"email",120) && txt(d,"adresse",200)
         && txt(d,"formations",6000) && txt(d,"experiences",9000) && txt(d,"competences",1500) && txt(d,"langues",400) && txt(d,"informatique",400)
-        && txt(d,"interets",400) && txt(d,"references",800) && txt(d,"majLe",40); }
+        && txt(d,"interets",400) && txt(d,"references",800) && txt(d,"majLe",40)
+        && txt(d,"naissance",60) && txt(d,"lieuNaissance",120) && txt(d,"nationalite",80) && txt(d,"situationFam",60) && txt(d,"certifications",4000) && txt(d,"engagement",800); }
       allow read: if lit("cvjeune") || jeuneCV();
       allow create, update: if ecrit("cvjeune") || (jeuneCV() && cvOk(request.resource.data));
       allow delete: if ecrit("cvjeune");

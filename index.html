@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227043644"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227044025"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -5324,7 +5324,7 @@ function imageCouv(url, ratio, mode){ /* recadre au centre (un peu vers le haut)
    Tous les champs sont des textes (formations et expériences en JSON) pour que la règle Firestore
    puisse borner ce qu'un jeune écrit lui-même depuis mon-cv.html. Le fichier joint (bureau seulement)
    est gardé à part : cvfichier/{id} (contenu, lu à la demande) et cvpj/{id} (nom, taille). */
-const CV_LIM = { titre:120, profil:1500, tel:40, email:120, adresse:200, formations:6000, experiences:9000, competences:1500, langues:400, informatique:400, interets:400, references:800 };
+const CV_LIM = { titre:120, profil:1500, tel:40, email:120, adresse:200, formations:6000, experiences:9000, competences:1500, langues:400, informatique:400, interets:400, references:800, naissance:60, lieuNaissance:120, nationalite:80, situationFam:60, certifications:4000, engagement:800 };
 const CV_FICHIER_MAX = 600 * 1024;
 const cvTxt = v => typeof v === "string" ? v : v == null ? "" : String(v);
 const cvListe = s => { try { const a = JSON.parse(s || "[]"); return Array.isArray(a) ? a.filter(x => x && typeof x === "object").slice(0, 15).map(x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, cvTxt(v)]))) : []; } catch(e) { return []; } };
@@ -5345,7 +5345,13 @@ function cvDe(j){ /* CV enregistré ; à défaut, ce que dit la fiche de recense
     competences:has("competences") ? c.competences : (j.competences || ""),
     langues:has("langues") ? c.langues : (j.langues || ""),
     informatique:has("informatique") ? c.informatique : "",
-    interets:has("interets") ? c.interets : [j.interets, j.engagement].filter(Boolean).join(" ; "),
+    interets:has("interets") ? c.interets : (cvBrut(j) ? "" : j.interets || ""),
+    naissance:has("naissance") ? c.naissance : (j.naissance ? fmtDate(j.naissance) : ""),
+    lieuNaissance:has("lieuNaissance") ? c.lieuNaissance : (j.lieuNaissance || ""),
+    nationalite:has("nationalite") ? c.nationalite : (j.nationalite || ""),
+    situationFam:has("situationFam") ? c.situationFam : (j.matrimonial || ""),
+    certifications:has("certifications") ? cvListe(c.certifications) : [],
+    engagement:has("engagement") ? c.engagement : (cvBrut(j) && has("interets") ? "" : j.engagement || ""),
     references:has("references") ? c.references : "",
     majLe:cvTxt(c.majLe), majPar:cvTxt(c.majPar), fichier:(S.mod.cvpj && S.mod.cvpj.get(j.id)) || null, existe:!!cvBrut(j)
   };
@@ -5384,14 +5390,20 @@ function cvApercu(j, cv){
   const para = s => s ? `<p style="white-space:pre-line;margin:0">${esc(s)}</p>` : "";
   const items = (L, f) => L.length ? `<ul class="cv-l">${L.map(f).join("")}</ul>` : "";
   const a = age(j.naissance);
+  const dl = L => { const r = L.filter(x => x[1]); return r.length ? `<dl>${r.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""; };
+  const coord = dl([["Téléphone", cv.tel], ["E-mail", cv.email], ["Résidence", cv.adresse]]);
+  const perso = dl([["Né(e) le", cv.naissance], ["Lieu de naissance", cv.lieuNaissance], ["Âge", a !== "" ? a + " ans" : ""], ["Nationalité", cv.nationalite], ["Situation", cv.situationFam], ["Permis", j.permis && j.permis !== "Aucun" ? j.permis : ""]]);
+  const engag = [cv.interets ? para(cv.interets) : "", cv.engagement ? `<p style="margin:6px 0 0"><b>Engagement associatif</b></p>${para(cv.engagement)}` : ""].join("");
   return `<div class="cv-doc"><div class="cv-side">${photoSrc(j) ? `<img src="${esc(photoSrc(j))}" alt="">` : ""}
       <b class="cv-nom">${esc(full(j))}</b>${cv.titre ? `<span>${esc(cv.titre)}</span>` : ""}
-      <dl>${[["Téléphone", cv.tel], ["E-mail", cv.email], ["Résidence", cv.adresse], ["Âge", a !== "" ? a + " ans" : ""], ["Nationalité", j.nationalite], ["Permis", j.permis && j.permis !== "Aucun" ? j.permis : ""]].filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      ${coord ? `<h5>Coordonnées</h5>${coord}` : ""}${perso ? `<h5>Informations personnelles</h5>${perso}` : ""}
+      ${cv.competences ? `<h5>Compétences clés</h5><p style="white-space:pre-line">${esc(cv.competences)}</p>` : ""}
       ${cv.langues ? `<h5>Langues</h5><p>${esc(cv.langues)}</p>` : ""}${cv.informatique ? `<h5>Informatique</h5><p>${esc(cv.informatique)}</p>` : ""}</div>
-    <div class="cv-main">${bloc("Profil", para(cv.profil))}
-      ${bloc("Expériences", items(cv.experiences, e => `<li><b>${esc(e.poste || "Expérience")}</b>${e.structure ? ` · ${esc(e.structure)}` : ""}<div class="sub2">${esc([e.periode, e.lieu].filter(Boolean).join(" · "))}</div>${e.taches ? `<p style="white-space:pre-line;margin:2px 0 0">${esc(e.taches)}</p>` : ""}</li>`))}
-      ${bloc("Formations", items(cv.formations, f => `<li><b>${esc(f.diplome || "Formation")}</b>${f.etab ? ` · ${esc(f.etab)}` : ""}<div class="sub2">${esc([f.periode, f.lieu].filter(Boolean).join(" · "))}</div></li>`))}
-      ${bloc("Compétences", para(cv.competences))}${bloc("Centres d'intérêt", para(cv.interets))}${bloc("Références", para(cv.references))}
+    <div class="cv-main">${bloc("Profil professionnel", para(cv.profil))}
+      ${bloc("Expérience professionnelle", items(cv.experiences, e => `<li><b>${esc(e.poste || "Expérience")}</b>${e.structure ? ` · ${esc(e.structure)}` : ""}<div class="sub2">${esc([e.periode, e.lieu].filter(Boolean).join(" · "))}</div>${e.taches ? `<p style="white-space:pre-line;margin:2px 0 0">${esc(e.taches)}</p>` : ""}</li>`))}
+      ${bloc("Formation", items(cv.formations, f => `<li><b>${esc(f.diplome || "Formation")}</b>${f.etab ? ` · ${esc(f.etab)}` : ""}<div class="sub2">${esc([f.periode, f.lieu].filter(Boolean).join(" · "))}</div></li>`))}
+      ${bloc("Certifications", items(cv.certifications, c => `<li><b>${esc(c.intitule || "Certification")}</b>${c.organisme ? ` · ${esc(c.organisme)}` : ""}${c.periode ? `<div class="sub2">${esc(c.periode)}</div>` : ""}</li>`))}
+      ${bloc("Centres d'intérêt et engagement", engag)}${bloc("Références", para(cv.references))}
       ${!cv.profil && !cv.experiences.length && !cv.formations.length && !cv.competences ? `<p class="sub2">Ce CV est encore vide. ${cvPeutModifier() ? "Cliquez sur « Compléter le CV »." : ""}</p>` : ""}</div></div>`;
 }
 function openCV(id){
@@ -5414,9 +5426,10 @@ function openCV(id){
 }
 const cvLigneFor = (f, i) => `<div class="cv-row" data-row="for">${fld("Diplôme ou formation", inp("cvFd" + i, f.diplome, "text", 'maxlength="160"'))}${fld("Établissement", inp("cvFe" + i, f.etab, "text", 'maxlength="160"'))}${fld("Période (ex. 2019-2022)", inp("cvFp" + i, f.periode, "text", 'maxlength="40"'))}${fld("Lieu", inp("cvFl" + i, f.lieu, "text", 'maxlength="80"'))}<button type="button" class="btn ghost cv-del" data-cvdel="1" aria-label="Retirer cette formation">Retirer</button></div>`;
 const cvLigneExp = (e, i) => `<div class="cv-row" data-row="exp">${fld("Poste ou activité", inp("cvEp" + i, e.poste, "text", 'maxlength="160"'))}${fld("Structure ou employeur", inp("cvEs" + i, e.structure, "text", 'maxlength="160"'))}${fld("Période (ex. 2021-2023)", inp("cvEd" + i, e.periode, "text", 'maxlength="40"'))}${fld("Lieu", inp("cvEl" + i, e.lieu, "text", 'maxlength="80"'))}${fld("Tâches et réalisations", `<textarea id="cvEt${i}" rows="2" maxlength="600">${esc(e.taches || "")}</textarea>`, "full")}<button type="button" class="btn ghost cv-del" data-cvdel="1" aria-label="Retirer cette expérience">Retirer</button></div>`;
+const cvLigneCer = (c, i) => `<div class="cv-row" data-row="cer">${fld("Intitulé de la certification", inp("cvCi" + i, c.intitule, "text", 'maxlength="160"'))}${fld("Organisme", inp("cvCo" + i, c.organisme, "text", 'maxlength="160"'))}${fld("Date (ex. 2024)", inp("cvCd" + i, c.periode, "text", 'maxlength="40"'))}<button type="button" class="btn ghost cv-del" data-cvdel="1" aria-label="Retirer cette certification">Retirer</button></div>`;
 function cvLignes(form, type){
   return [...form.querySelectorAll(`.cv-row[data-row="${type}"]`)].map(r => { const v = r.querySelectorAll("input, textarea"); const g = k => String(v[k] ? v[k].value : "").trim();
-    return type === "for" ? { diplome:g(0), etab:g(1), periode:g(2), lieu:g(3) } : { poste:g(0), structure:g(1), periode:g(2), lieu:g(3), taches:g(4) }; })
+    return type === "cer" ? { intitule:g(0), organisme:g(1), periode:g(2) } : type === "for" ? { diplome:g(0), etab:g(1), periode:g(2), lieu:g(3) } : { poste:g(0), structure:g(1), periode:g(2), lieu:g(3), taches:g(4) }; })
     .filter(x => Object.values(x).some(Boolean));
 }
 function editCV(j){
@@ -5424,27 +5437,33 @@ function editCV(j){
   const ta = (id, v, max, rows = 3) => `<textarea id="${id}" rows="${rows}" maxlength="${max}">${esc(v || "")}</textarea>`;
   sheet.peut = true;
   const err = sheet("fCV", `Compléter le CV de ${esc(full(j))}`,
-    `<fieldset class="full"><legend>En-tête</legend><div class="grid-f">${fld("Titre du CV (métier, filière ou poste recherché)", inp("cvTitre", cv.titre, "text", `maxlength="${CV_LIM.titre}"`), "full")}
-      ${fld("Téléphone", inp("cvTel", cv.tel, "tel", `maxlength="${CV_LIM.tel}"`))}${fld("E-mail", inp("cvMail", cv.email, "email", `maxlength="${CV_LIM.email}"`))}
-      ${fld("Résidence (commune ou quartier, ville, pays)", inp("cvAdr", cv.adresse, "text", `maxlength="${CV_LIM.adresse}"`), "full")}
-      ${fld("Profil : qui êtes-vous, que cherchez-vous ?", ta("cvProfil", cv.profil, CV_LIM.profil, 4), "full")}</div></fieldset>
-    <fieldset class="full"><legend>Formations</legend><div id="cvFor">${(cv.formations.length ? cv.formations : [{}]).map(f => cvLigneFor(f, n++)).join("")}</div><button type="button" class="btn ghost" data-cvadd="for">${ICON.plus} Ajouter une formation</button></fieldset>
-    <fieldset class="full"><legend>Expériences (emplois, stages, apprentissage, bénévolat)</legend><div id="cvExp">${(cv.experiences.length ? cv.experiences : [{}]).map(e => cvLigneExp(e, n++)).join("")}</div><button type="button" class="btn ghost" data-cvadd="exp">${ICON.plus} Ajouter une expérience</button></fieldset>
-    <fieldset class="full"><legend>Compétences et langues</legend><div class="grid-f">${fld("Compétences et savoir-faire", ta("cvComp", cv.competences, CV_LIM.competences), "full")}
-      ${fld("Langues (ex. français courant, anglais moyen, agni)", inp("cvLang", cv.langues, "text", `maxlength="${CV_LIM.langues}"`), "full")}
-      ${fld("Informatique (logiciels, outils)", inp("cvInfo", cv.informatique, "text", `maxlength="${CV_LIM.informatique}"`), "full")}
-      ${fld("Centres d'intérêt et engagement", inp("cvInt", cv.interets, "text", `maxlength="${CV_LIM.interets}"`), "full")}
-      ${fld("Références (personnes à contacter, avec leur accord)", ta("cvRef", cv.references, CV_LIM.references, 2), "full")}</div></fieldset>`, "", true);
+    `<p class="sub2 full" style="margin:0">Rubriques du modèle de CV de la jeunesse. Une rubrique laissée vide n'apparaît pas sur le CV.</p>
+    <fieldset class="full"><legend>En-tête et profil professionnel</legend><div class="grid-f">${fld("Titre professionnel (métier, filière ou poste recherché)", inp("cvTitre", cv.titre, "text", `maxlength="${CV_LIM.titre}"`), "full")}
+      ${fld("Profil professionnel : qui êtes-vous, que cherchez-vous ?", ta("cvProfil", cv.profil, CV_LIM.profil, 4), "full")}</div></fieldset>
+    <fieldset class="full"><legend>Coordonnées</legend><div class="grid-f">${fld("Téléphone", inp("cvTel", cv.tel, "tel", `maxlength="${CV_LIM.tel}"`))}${fld("E-mail", inp("cvMail", cv.email, "email", `maxlength="${CV_LIM.email}"`))}
+      ${fld("Résidence (commune ou quartier, ville, pays)", inp("cvAdr", cv.adresse, "text", `maxlength="${CV_LIM.adresse}"`), "full")}</div></fieldset>
+    <fieldset class="full"><legend>Informations personnelles</legend><div class="grid-f">${fld("Date de naissance", inp("cvNai", cv.naissance, "text", `maxlength="${CV_LIM.naissance}"`))}${fld("Lieu de naissance", inp("cvLieuN", cv.lieuNaissance, "text", `maxlength="${CV_LIM.lieuNaissance}"`))}
+      ${fld("Nationalité", inp("cvNat", cv.nationalite, "text", `maxlength="${CV_LIM.nationalite}"`))}${fld("Situation (célibataire, marié(e)…)", inp("cvSitF", cv.situationFam, "text", `maxlength="${CV_LIM.situationFam}"`))}</div></fieldset>
+    <fieldset class="full"><legend>Expérience professionnelle (emplois, stages, apprentissage, bénévolat)</legend><div id="cvExp">${(cv.experiences.length ? cv.experiences : [{}]).map(e => cvLigneExp(e, n++)).join("")}</div><button type="button" class="btn ghost" data-cvadd="exp">${ICON.plus} Ajouter une expérience</button></fieldset>
+    <fieldset class="full"><legend>Formation</legend><div id="cvFor">${(cv.formations.length ? cv.formations : [{}]).map(f => cvLigneFor(f, n++)).join("")}</div><button type="button" class="btn ghost" data-cvadd="for">${ICON.plus} Ajouter une formation</button></fieldset>
+    <fieldset class="full"><legend>Certifications</legend><div id="cvCer">${(cv.certifications.length ? cv.certifications : [{}]).map(c => cvLigneCer(c, n++)).join("")}</div><button type="button" class="btn ghost" data-cvadd="cer">${ICON.plus} Ajouter une certification</button></fieldset>
+    <fieldset class="full"><legend>Compétences clés et langues</legend><div class="grid-f">${fld("Compétences clés (une par ligne)", ta("cvComp", cv.competences, CV_LIM.competences), "full")}
+      ${fld("Langues, avec le niveau (ex. français courant, anglais moyen, agni)", inp("cvLang", cv.langues, "text", `maxlength="${CV_LIM.langues}"`), "full")}
+      ${fld("Informatique (logiciels, outils)", inp("cvInfo", cv.informatique, "text", `maxlength="${CV_LIM.informatique}"`), "full")}</div></fieldset>
+    <fieldset class="full"><legend>Centres d'intérêt et engagement</legend><div class="grid-f">${fld("Centres d'intérêt", inp("cvInt", cv.interets, "text", `maxlength="${CV_LIM.interets}"`), "full")}
+      ${fld("Engagement associatif ou communautaire", ta("cvEng", cv.engagement, CV_LIM.engagement, 2), "full")}</div></fieldset>
+    <fieldset class="full"><legend>Références</legend><div class="grid-f">${fld("Personnes à contacter, avec leur accord", ta("cvRef", cv.references, CV_LIM.references, 2), "full")}</div></fieldset>`, "", true);
   const form = $("#fCV");
   form.addEventListener("click", e => { const b = e.target.closest("[data-cvadd],[data-cvdel]"); if (!b) return; e.stopPropagation();
     if (b.dataset.cvdel) { b.closest(".cv-row").remove(); return; }
-    const box = $(b.dataset.cvadd === "for" ? "#cvFor" : "#cvExp"); if (box.children.length >= 15) { toast("15 lignes au plus."); return; }
-    box.insertAdjacentHTML("beforeend", b.dataset.cvadd === "for" ? cvLigneFor({}, n++) : cvLigneExp({}, n++)); });
+    const box = $(b.dataset.cvadd === "for" ? "#cvFor" : b.dataset.cvadd === "cer" ? "#cvCer" : "#cvExp"); if (box.children.length >= 15) { toast("15 lignes au plus."); return; }
+    box.insertAdjacentHTML("beforeend", b.dataset.cvadd === "for" ? cvLigneFor({}, n++) : b.dataset.cvadd === "cer" ? cvLigneCer({}, n++) : cvLigneExp({}, n++)); });
   form.onsubmit = async ev => { ev.preventDefault();
     const d = { titre:val("cvTitre"), profil:val("cvProfil"), tel:val("cvTel"), email:val("cvMail"), adresse:val("cvAdr"),
       formations:JSON.stringify(cvLignes(form, "for")), experiences:JSON.stringify(cvLignes(form, "exp")),
-      competences:val("cvComp"), langues:val("cvLang"), informatique:val("cvInfo"), interets:val("cvInt"), references:val("cvRef") };
-    const trop = Object.keys(CV_LIM).find(k => d[k].length > CV_LIM[k]); if (trop) return err(trop === "experiences" || trop === "formations" ? "Trop de texte dans les " + trop + " : raccourcissez quelques lignes." : "Un champ est trop long.");
+      competences:val("cvComp"), langues:val("cvLang"), informatique:val("cvInfo"), interets:val("cvInt"), references:val("cvRef"),
+      naissance:val("cvNai"), lieuNaissance:val("cvLieuN"), nationalite:val("cvNat"), situationFam:val("cvSitF"), certifications:JSON.stringify(cvLignes(form, "cer")), engagement:val("cvEng") };
+    const trop = Object.keys(CV_LIM).find(k => d[k].length > CV_LIM[k]); if (trop) return err(["experiences", "formations", "certifications"].includes(trop) ? "Trop de texte dans les " + trop + " : raccourcissez quelques lignes." : "Un champ est trop long.");
     const doc = { ...d, id:j.id, majLe:new Date().toISOString(), majPar:"bureau" };
     await Store.putDoc("cvjeune", doc); S.mod.cvjeune.set(j.id, doc);
     journal("CV", `CV de ${full(j)} mis à jour.`, j.id); toast("CV enregistré."); openCV(j.id); };
@@ -5484,24 +5503,33 @@ async function genererCV(j){
   doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(255, 255, 255);
   const nom = doc.splitTextToSize(full(j).toUpperCase(), SW - 14); doc.text(nom, 8, ys + 4); ys += nom.length * 6 + 2;
   if (cv.titre) { doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(242, 197, 138); const tl = doc.splitTextToSize(cv.titre, SW - 14); doc.text(tl, 8, ys + 3); ys += tl.length * 4.6 + 4; }
-  const sideBloc = (lab, v) => { if (!v) return; if (ys > H - 20) return; t(lab.toUpperCase(), 8, ys + 4, { s:7, b:true, c:[242, 197, 138] });
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8.6); doc.setTextColor(255, 255, 255); const l = doc.splitTextToSize(String(v), SW - 14).slice(0, 8); doc.text(l, 8, ys + 8.5); ys += 7 + l.length * 3.9; };
+  const sideBloc = (lab, v, max = 8) => { if (!v) return; if (ys > H - 20) return; const dy = lab ? 4.5 : 0; if (lab) t(lab.toUpperCase(), 8, ys + 4, { s:7, b:true, c:[242, 197, 138] });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.6); doc.setTextColor(255, 255, 255); const l = doc.splitTextToSize(String(v), SW - 14).slice(0, max); doc.text(l, 8, ys + 4 + dy); ys += 2.5 + dy + l.length * 3.9; };
   const a = age(j.naissance);
-  ys += 2; sideBloc("Téléphone", cv.tel); sideBloc("E-mail", cv.email); sideBloc("Résidence", cv.adresse); sideBloc("Âge", a !== "" ? a + " ans" : "");
-  sideBloc("Nationalité", j.nationalite); sideBloc("Permis de conduire", j.permis && j.permis !== "Aucun" ? j.permis : ""); sideBloc("Langues", cv.langues); sideBloc("Informatique", cv.informatique); sideBloc("Centres d'intérêt", cv.interets);
+  const sideTitre = s => { if (ys > H - 24) return; ys += 3; t(s.toUpperCase(), 8, ys + 4, { s:8.5, b:true, c:[255, 255, 255] }); doc.setDrawColor(...OCRE); doc.setLineWidth(0.5); doc.line(8, ys + 5.8, SW - 8, ys + 5.8); ys += 8; };
+  const groupe = (titre, L) => { const r = L.filter(x => x[1]); if (!r.length) return; sideTitre(titre); r.forEach(([k, v]) => sideBloc(k, v)); };
+  const puces = s => String(s).split(/\n|;/).map(x => x.trim()).filter(Boolean).map(x => "• " + x).join("\n");
+  ys += 2;
+  groupe("Coordonnées", [["Téléphone", cv.tel], ["E-mail", cv.email], ["Résidence", cv.adresse]]);
+  groupe("Informations personnelles", [["Né(e) le", cv.naissance], ["Lieu de naissance", cv.lieuNaissance], ["Âge", a !== "" ? a + " ans" : ""], ["Nationalité", cv.nationalite], ["Situation", cv.situationFam], ["Permis de conduire", j.permis && j.permis !== "Aucun" ? j.permis : ""]]);
+  if (cv.competences) { sideTitre("Compétences clés"); sideBloc("", puces(cv.competences), 14); }
+  if (cv.langues) { sideTitre("Langues"); sideBloc("", puces(cv.langues)); }
+  if (cv.informatique) { sideTitre("Informatique"); sideBloc("", cv.informatique); }
   let y = 18;
   const page = need => { if (y + need <= H - 16) return; doc.addPage(); side(); y = 18; };
   const titre = s => { page(14); t(s.toUpperCase(), X, y, { s:10.5, b:true, c:LAG }); doc.setDrawColor(...OCRE); doc.setLineWidth(0.6); doc.line(X, y + 1.8, X + 14, y + 1.8); y += 7.5; };
   const para = (s, o = {}) => { doc.setFont("helvetica", o.i ? "italic" : "normal"); doc.setFontSize(o.s || 9.5); const l = doc.splitTextToSize(String(s), CW - (o.dx || 0));
     l.forEach(li => { page(5); doc.setTextColor(...(o.c || INK)); doc.text(li, X + (o.dx || 0), y); y += (o.s || 9.5) * 0.43; }); };
   t("Curriculum vitae", X, y, { s:8, b:true, c:MUT }); y += 9;
-  if (cv.profil) { titre("Profil"); para(cv.profil); y += 4; }
+  if (cv.profil) { titre("Profil professionnel"); para(cv.profil); y += 4; }
   const entree = (h, sous, quand, det) => { page(14); t(quand || "", W - 12, y, { s:8, c:MUT, al:"right" });
     doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...INK); const hl = doc.splitTextToSize(h, CW - 34); doc.text(hl, X, y); y += hl.length * 4.4;
     if (sous) para(sous, { s:9, c:LAG }); if (det) { y += 0.5; para(det, { s:9 }); } y += 3.5; };
-  if (cv.experiences.length) { titre("Expériences"); cv.experiences.forEach(e => entree(e.poste || "Expérience", [e.structure, e.lieu].filter(Boolean).join(" · "), e.periode, e.taches)); y += 1; }
-  if (cv.formations.length) { titre("Formations"); cv.formations.forEach(f => entree(f.diplome || "Formation", [f.etab, f.lieu].filter(Boolean).join(" · "), f.periode)); y += 1; }
-  if (cv.competences) { titre("Compétences"); para(cv.competences); y += 4; }
+  if (cv.experiences.length) { titre("Expérience professionnelle"); cv.experiences.forEach(e => entree(e.poste || "Expérience", [e.structure, e.lieu].filter(Boolean).join(" · "), e.periode, e.taches)); y += 1; }
+  if (cv.formations.length) { titre("Formation"); cv.formations.forEach(f => entree(f.diplome || "Formation", [f.etab, f.lieu].filter(Boolean).join(" · "), f.periode)); y += 1; }
+  if (cv.certifications.length) { titre("Certifications"); cv.certifications.forEach(c => entree(c.intitule || "Certification", c.organisme, c.periode)); y += 1; }
+  if (cv.interets || cv.engagement) { titre("Centres d'intérêt et engagement"); if (cv.interets) { para(cv.interets); y += 2; }
+    if (cv.engagement) { page(10); t("Engagement associatif", X, y, { s:9.5, b:true, c:INK }); y += 4.4; para(cv.engagement); } y += 4; }
   if (cv.references) { titre("Références"); para(cv.references); y += 4; }
   const np = doc.getNumberOfPages();
   for (let p = 1; p <= np; p++) { doc.setPage(p); t(`Jeunesse d'Assomlan · CV mis à jour le ${fmtDate((cv.majLe || today()).slice(0, 10))}${np > 1 ? ` · ${p}/${np}` : ""}`, W - 12, H - 8, { s:7, c:MUT, al:"right" }); }
@@ -8134,7 +8162,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227043644";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227044025";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
