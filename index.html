@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227090947"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227092050"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -537,6 +537,14 @@ body.locked .site-foot{margin-top:0}
 .sim-et li b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.15);font-size:.8rem}.sim-et li.on{opacity:1;border-color:#E6A04A;background:rgba(230,160,74,.16)}.sim-et li.on b{background:#E6A04A;color:#1B1206}.sim-et li.fait{opacity:.9}.sim-et li.fait b{background:#2E8B57;color:#fff}
 .sim-bas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;font-size:.88rem}.sim-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 @media (max-width:760px){.sim-et{grid-template-columns:1fr 1fr}.sim-bas{grid-template-columns:1fr}}
+.an-filtres{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px 16px!important;margin-bottom:14px}.an-f{display:flex;flex-direction:column;gap:3px;font-size:.78rem;font-weight:700;color:var(--muted)}.an-f select{width:auto;min-width:140px}
+.an-eff{margin-left:auto;font-weight:700;color:#0F2B45}.an-alerte{margin:0 0 14px;padding:10px 14px;border-left:4px solid var(--ocre);background:rgba(230,160,74,.12);border-radius:6px;font-size:.9rem;text-align:left}
+@media (min-width:1180px){.kpis.an-kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+.an-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-top:14px}.an-c h3{margin:0 0 4px;font-size:1rem}.an-ph{margin:0 0 10px;font-size:.88rem;color:var(--ink,#1d2b33);text-align:left!important;hyphens:manual}
+.an-bars{display:grid;gap:6px}.an-row{display:grid;grid-template-columns:minmax(0,42%) 1fr auto;gap:8px;align-items:center;font-size:.85rem}.an-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.an-row.nr .an-l{color:var(--muted);font-style:italic}
+.an-b{height:12px;background:#EEF2F2;border-radius:6px;overflow:hidden}.an-b span{display:block;height:100%;border-radius:6px}.an-n{min-width:34px;text-align:right;font-weight:700}.an-n small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+.an-base{display:block;margin-top:8px;font-size:.75rem;color:var(--muted)}
+@media (max-width:760px){.an-grid{grid-template-columns:1fr}.an-eff{margin-left:0;width:100%}.an-f{flex:1 1 140px}.an-f select{min-width:0;width:100%}}
 .partage{display:inline-flex;gap:8px;flex-wrap:wrap}.partage .btn svg{width:17px;height:17px}
 .btn.wa,.hero .btn.wa{background:#1F8F4E;border-color:#1F8F4E;color:#fff}.btn.wa:hover{background:#18763F;border-color:#18763F}
 .auth-share{display:flex;justify-content:center;margin-top:4px}.auth-share .btn{flex:1 1 180px}
@@ -1103,6 +1111,7 @@ dl.regles dt{font-weight:700;color:var(--lagune)} dl.regles dd{margin:0}
       <a href="#messagerie" data-v="messagerie"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2v4l-4-4H9a2 2 0 0 1-2-2v-1"/><path d="M15 3H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2v4l4-4h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg><span class="lbl">Messagerie</span><span class="count" id="cMsg" hidden></span></a>
       <span class="tab-sep">Jeunesse</span>
       <a href="#recensement" data-v="recensement"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg><span class="lbl">Recensement</span> <span class="count" id="cRec">0</span></a>
+      <a href="#analyse" data-v="analyse"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/><circle cx="19" cy="8" r="1.2"/></svg><span class="lbl">Analyse des données</span></a>
       <a href="#cv" data-v="cv"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><circle cx="10" cy="12" r="2"/><path d="M7 17c.5-1.6 1.6-2.4 3-2.4s2.5.8 3 2.4M15 12h2M15 15h2"/></svg><span class="lbl">CV des jeunes</span></a>
       <a href="#cartes" data-v="cartes"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4"/><path d="M14 10h5M14 13.5h4"/></svg><span class="lbl">Cartes de membre</span></a>
       <a href="#actifs" data-v="actifs"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="lbl">Jeunes actifs</span> <span class="count" id="cAct">0</span></a>
@@ -1376,7 +1385,7 @@ const SESSION_KEY = "mentorat-assomlan-session", SESSION_MAX_MIN = 30;
 /* Fonctions au sein du bureau : seules celles marquees « delivre » permettent, avec le statut d'administrateur, de delivrer les statuts. */
 const FONCTIONS = ["1er Vice-président", "2ème Vice-président", "3ème Vice-président", "4ème Vice-président", "Secrétaire général", "1er Secrétaire général adjoint", "2ème Secrétaire général adjoint", "3ème Secrétaire général adjoint", "Secrétaire général adjoint", "Trésorier", "Trésorier adjoint", "Porte-parole", "Porte-parole adjoint", "Commissaire aux comptes", "Commissaire adjoint aux comptes", "Responsable de commission", "Adjoint au responsable de commission", "Membre de commission", "Membre de la commission Discipline et Civisme", "Gestionnaire du site", "Membre de la jeunesse"];
 const FONCTIONS_DELIVRANTES = ["1er Vice-président", "2ème Vice-président", "3ème Vice-président", "4ème Vice-président", "Vice-président", "Secrétaire général"];
-const TOUTES_VUES = ["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","messagerie","monmodule","soutien","historique","parametres","administration"];
+const TOUTES_VUES = ["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","messagerie","analyse","monmodule","soutien","historique","parametres","administration"];
 /* Fonctionnalites secondaires attribuables, une a une, aux utilisateurs. */
 const PERMS = [
   ["recensement", "Consulter le recensement, les fiches et les CV des jeunes", ["recensement", "actifs", "chomage", "cv", "cartes"]],
@@ -1395,7 +1404,7 @@ const PERM = Object.fromEntries(PERMS.map(([k, l, v]) => [k, { l, v }]));
 const PERMS_DEFAUT = ["recensement", "programme"];
 const PERM_DEP = { saisieActivites:"programme", saisieRencontres:"mentorat", saisieSoutien:"soutien" };
 const VIEWS_ROLE = {
-  controle:["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","messagerie","monmodule","soutien","historique"],
+  controle:["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","messagerie","analyse","monmodule","soutien","historique"],
   admin:TOUTES_VUES, president:TOUTES_VUES
 };
 
@@ -1433,7 +1442,7 @@ const vuesCommission = c => [...VUES_GENERALES, ...VUES_COMMISSION, ...(COMM_VUE
 const GENERALES_ACT = ["Assemblée générale", "Assemblée générale d'évaluation", "Festival de la Jeunesse"];
 const actDeMaComm = a => !!maComm() && (canonComm(a.responsable || "") === maComm() || a.responsable === porteurComm(maComm()) || piloteActivite(a) === "C:" + maComm());
 const actVisible = a => !maComm() || actDeMaComm(a) || GENERALES_ACT.includes(a.type);
-const allowed = v => { if (!S.session) return false; if (v === "annonces" || v === "parle" || v === "messagerie") return true; if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
+const allowed = v => { if (!S.session) return false; if (v === "annonces" || v === "parle" || v === "messagerie") return true; if (v === "analyse") return allowed("recensement"); if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
 
 /* ---------- verrou de la base : droits lus par les règles Firestore (membres/{uid}) ---------- */
 const DB_BASE = ["annonces", "config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"];
@@ -5680,7 +5689,7 @@ function panneauDiaspora(J){
     ${L.length ? `<div class="dsp-l">${L.map(([p, n]) => `<button class="chip info" data-rpaysf="${esc(p)}">${esc(p)} · ${n}</button>`).join("")}</div>` : ""}</div>`;
 }
 
-const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","messagerie","monmodule","soutien","historique","parametres","administration"];
+const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","messagerie","analyse","monmodule","soutien","historique","parametres","administration"];
 function route(){ const h = location.hash.replace("#", ""); if (h === "modules" && S.view !== "modules") S.filters.mod = ""; S.view = VIEWS.includes(h) ? h : "tableau"; render(); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", route);
 function go(v){ if (location.hash === "#" + v) route(); else location.hash = v; }
@@ -5798,7 +5807,7 @@ function render(){
   $("#banners").innerHTML = b ? `<div style="display:grid;gap:8px;margin-bottom:16px">${b}</div>` : "";
   if (!(S.loaded.jeunes && S.loaded.binomes)) { $("#app").innerHTML = `<p class="loading">Chargement des registres…</p>`; return; }
   const ae = document.activeElement, fid = ae && ae.id, pos = ae && ae.selectionStart;
-  if (!(S.view === "messagerie" && document.getElementById("msgFrame") && vMessagerie().includes("msgFrame"))) $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, taches:vTaches, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, nomination:vNomination, annonces:vAnnonces, parle:vParle, messagerie:vMessagerie, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
+  if (!(S.view === "messagerie" && document.getElementById("msgFrame") && vMessagerie().includes("msgFrame"))) $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, taches:vTaches, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, nomination:vNomination, annonces:vAnnonces, parle:vParle, messagerie:vMessagerie, analyse:vAnalyse, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
   monterCarrousel();
   if (fid) { const el = document.getElementById(fid); if (el && el !== ae) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch(e) {} } }
 }
@@ -6146,6 +6155,102 @@ function panneauActu(){
 }
 document.addEventListener("click", e => { const k = e.target.closest && e.target.closest("[data-scroll]"); if (!k) return; const el = document.getElementById(k.dataset.scroll); if (el) { el.scrollIntoView({ behavior:"smooth", block:"start" }); el.style.outline = "3px solid var(--ocre)"; setTimeout(() => { el.style.outline = ""; }, 1800); } });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.scroll) { e.preventDefault(); e.target.click(); } });
+
+/* =================== ANALYSE DES DONNÉES (27/12/2026) =================== */
+const AN_SEUIL = 10, AN_NR = "Non renseigné";
+const anNorm = s => String(s || "").trim();
+function anCompter(J, f, ordre){ const m = new Map(); J.forEach(j => { const v = f(j); (Array.isArray(v) ? v : [v]).forEach(x => { const k = anNorm(x) || AN_NR; m.set(k, (m.get(k) || 0) + 1); }); });
+  let L = [...m.entries()]; if (ordre) L.sort((a, b) => (ordre.indexOf(a[0]) + 1 || 999) - (ordre.indexOf(b[0]) + 1 || 999)); else L.sort((a, b) => (a[0] === AN_NR) - (b[0] === AN_NR) || b[1] - a[1] || a[0].localeCompare(b[0], "fr"));
+  const nr = L.filter(r => r[0] === AN_NR); return [...L.filter(r => r[0] !== AN_NR), ...nr]; }
+const anPct = (k, n) => n >= AN_SEUIL ? ` (${Math.round(k * 100 / n)} %)` : "";
+function anPhrase(L, n, lead){
+  if (!n) return "Aucun jeune dans cette sélection.";
+  const R = L.filter(r => r[0] !== AN_NR), nr = (L.find(r => r[0] === AN_NR) || [0, 0])[1];
+  if (!R.length) return "Information non renseignée pour l'instant.";
+  R.sort((x, y) => y[1] - x[1]); const eg = R.filter(r => r[1] === R[0][1]);
+  let t = eg.length > 1 ? `Aucune réponse ne domine : ${eg.slice(0, 3).map(r => r[0]).join(", ")}${eg.length > 3 ? "…" : ""} ${eg.length > 1 ? "sont" : "est"} à égalité (${R[0][1]} jeune${R[0][1] > 1 ? "s" : ""} chacun).` : `${lead} : ${R[0][0]}, ${R[0][1]} jeune${R[0][1] > 1 ? "s" : ""} sur ${n}${anPct(R[0][1], n)}.`;
+  if (nr) t += ` Non renseigné : ${nr}.`;
+  return t;
+}
+function anBarres(L, n, color){ const top = Math.max(1, ...L.map(r => r[1]));
+  return `<div class="an-bars">${L.slice(0, 12).map(([l, k]) => `<div class="an-row${l === AN_NR ? " nr" : ""}"><span class="an-l">${esc(l)}</span><span class="an-b"><span style="width:${Math.max(2, k * 100 / top)}%;background:${l === AN_NR ? "#B8C4C7" : color}"></span></span><span class="an-n num">${k}${n >= AN_SEUIL ? `<small>${Math.round(k * 100 / n)} %</small>` : ""}</span></div>`).join("")}${L.length > 12 ? `<p class="sub2" style="margin:4px 0 0">… et ${L.length - 12} autre${L.length - 12 > 1 ? "s" : ""}.</p>` : ""}</div>`; }
+const anSitLib = j => { const c = catEff(j); return c === "autre" ? "À classer" : (SITUATIONS.find(s => s[0] === c) || [0, c])[1]; };
+const anRes = j => !j.paysRes ? AN_NR : estDiaspora(j) ? "Diaspora" : j.paysRes === PAYS_CI ? "Côte d'Ivoire" : "Pays à vérifier";
+function anDonnees(){
+  const F = S.filters, T = all().filter(j => (!F.anSexe || j.sexe === F.anSexe) && (!F.anSit || catEff(j) === F.anSit) && (!F.anTr || tranche(age(j.naissance)) === F.anTr) && (!F.anRes || anRes(j) === F.anRes));
+  const n = T.length, ages = T.map(j => age(j.naissance)).filter(a => a !== "" && !isNaN(a)).map(Number).sort((a, b) => a - b);
+  const med = ages.length ? (ages.length % 2 ? ages[(ages.length - 1) / 2] : (ages[ages.length / 2 - 1] + ages[ages.length / 2]) / 2) : null;
+  const actifs = T.filter(j => catEff(j) === "actif"), nonAct = T.filter(j => catEff(j) !== "actif"), cho = T.filter(j => catEff(j) === "chomage");
+  const mois = new Map(); T.forEach(j => { const m = String(j.cree || "").slice(0, 7) || AN_NR; mois.set(m, (mois.get(m) || 0) + 1); });
+  const moisL = [...mois.entries()].sort((a, b) => a[0] === AN_NR ? 1 : b[0] === AN_NR ? -1 : a[0].localeCompare(b[0])).map(([m, k]) => [m === AN_NR ? m : maj1(new Date(m + "-01T00:00:00").toLocaleDateString("fr-FR", { month:"long", year:"numeric" })), k]);
+  const langues = j => String(j.langues || "").split(/[,;/]| et /i).map(s => s.trim()).filter(Boolean).map(s => maj1(s.toLowerCase()));
+  const S1 = [
+    { id:"sexe", t:"Sexe", L:anCompter(T, j => j.sexe === "F" ? "Femmes" : j.sexe === "M" ? "Hommes" : "", ["Femmes", "Hommes"]), q:"Le sexe le plus représenté", c:"#0D5C63" },
+    { id:"age", t:"Tranches d'âge", L:anCompter(T, j => { const a = age(j.naissance); return a === "" ? "" : inRange(j) ? tranche(a) : "Hors 15–45 ans"; }, [...TRANCHES, "Hors 15–45 ans"]), q:"La tranche la plus représentée", c:"#E6A04A" },
+    { id:"sit", t:"Situation (telle que comptée par le site)", L:anCompter(T, anSitLib, ["En activité", "Au chômage", "Élève", "Étudiant", "Apprentissage / formation", "À classer"]), q:"La situation la plus fréquente", c:"#16324A" },
+    { id:"res", t:"Pays de résidence", L:anCompter(T, anRes), q:"Le lieu de résidence le plus fréquent", c:"#60387C" },
+    { id:"ville", t:"Ville de résidence", L:anCompter(T, j => anNorm(j.villeRes).toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, s, c) => s + c.toUpperCase())), q:"La ville la plus citée", c:"#60387C" },
+    { id:"niv", t:"Niveau d'études", L:anCompter(T, j => j.niveau, [...NIVEAUX]), q:"Le niveau le plus fréquent", c:"#0D5C63" },
+    { id:"appui", t:"Appui souhaité", L:anCompter(T, j => j.appui), q:"L'appui le plus demandé", c:"#C0392B" },
+    { id:"dom", t:"Domaine d'insertion souhaité (jeunes non actifs)", L:anCompter(nonAct, j => j.domaine), q:"Le domaine le plus souhaité", c:"#E6A04A", n:nonAct.length },
+    { id:"sect", t:"Secteur d'activité (jeunes actifs)", L:anCompter(actifs, j => j.secteur), q:"Le secteur le plus représenté", c:"#16324A", n:actifs.length },
+    { id:"type", t:"Type d'emploi (jeunes actifs)", L:anCompter(actifs, j => j.typeEmploi), q:"Le type d'emploi le plus fréquent", c:"#16324A", n:actifs.length },
+    { id:"mat", t:"Situation matrimoniale", L:anCompter(T, j => j.matrimonial), q:"La situation la plus fréquente", c:"#0D5C63" },
+    { id:"lang", t:"Langues parlées", L:anCompter(T, j => langues(j).length ? langues(j) : ""), q:"langue", c:"#60387C", multi:true },
+    { id:"permis", t:"Permis de conduire", L:anCompter(T, j => j.permis), q:"La réponse la plus fréquente", c:"#C0392B" },
+    { id:"ins", t:"Inscriptions par mois", L:moisL, q:"mois", c:"#0D5C63", brut:true }
+  ];
+  const B = bins().filter(b => T.some(j => j.id === b.id)), choM = cho.filter(j => binOfFilleul(j.id)).length;
+  return { n, T, ages, med, moy:ages.length ? ages.reduce((a, b) => a + b, 0) / ages.length : null, f:T.filter(j => j.sexe === "F").length, h:T.filter(j => j.sexe === "M").length, dia:T.filter(estDiaspora).length,
+    act:actifs.length, cho:cho.length, choM, B:B.length, S1 };
+}
+function vAnalyse(){
+  const F = S.filters, D = anDonnees(), tot = all().length, filtre = !!(F.anSexe || F.anSit || F.anTr || F.anRes), fx = (k, n) => n >= AN_SEUIL ? ` · ${Math.round(k * 100 / n)} %` : "";
+  const sel = (id, v, L, lab) => `<label class="an-f"><span>${lab}</span><select class="field" data-anf="${id}"><option value="">Tous</option>${L.map(([k, l]) => `<option value="${esc(k)}" ${v === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  return `<section class="view an">
+  <div class="view-head"><div><h2>Analyse des données</h2><p>Les statistiques clés de la jeunesse ${esc(de(S.config.village || "Assomlan") + (S.config.village || "Assomlan"))}, calculées à l'instant depuis le recensement. Uniquement des totaux, aucun nom.</p></div>
+    <div class="actions">${canDownload() ? `<button class="btn primary" id="anPdf">${ICON.pdf} Exporter en PDF</button>` : ""}</div></div>
+  <div class="an-filtres panel">${sel("anSexe", F.anSexe || "", [["F", "Femmes"], ["M", "Hommes"]], "Sexe")}${sel("anSit", F.anSit || "", [...SITUATIONS.filter(s => s[0] !== "autre"), ["autre", "À classer"]], "Situation")}${sel("anTr", F.anTr || "", TRANCHES.map(t => [t, t]), "Tranche d'âge")}${sel("anRes", F.anRes || "", [["Côte d'Ivoire", "Côte d'Ivoire"], ["Diaspora", "Diaspora (hors Côte d'Ivoire)"], [AN_NR, AN_NR]], "Résidence")}
+    ${filtre ? `<button class="btn ghost" data-anreset="1">Effacer les filtres</button>` : ""}<span class="an-eff">${filtre ? `${D.n} jeune${D.n > 1 ? "s" : ""} sur ${tot} recensés` : `${tot} jeune${tot > 1 ? "s" : ""} recensé${tot > 1 ? "s" : ""}`}</span></div>
+  ${D.n && D.n < AN_SEUIL ? `<div class="an-alerte">Effectif faible (${D.n} jeune${D.n > 1 ? "s" : ""}) : les chiffres sont donnés en nombres, sans pourcentage. Ils ne permettent pas encore de dégager des tendances ; ils deviendront parlants au fil du recensement.</div>` : ""}
+  <div class="kpis an-kpis">
+    <div class="kpi"><span class="lab">Effectif</span><span class="val num">${D.n}</span><span class="hint">${D.f} femme${D.f > 1 ? "s" : ""} · ${D.h} homme${D.h > 1 ? "s" : ""}${D.n - D.f - D.h ? ` · ${D.n - D.f - D.h} non renseigné` : ""}</span></div>
+    <div class="kpi"><span class="lab">Âge</span><span class="val num">${D.med === null ? "—" : String(D.med).replace(".", ",") + " ans"}</span><span class="hint">${D.ages.length ? `âge médian · de ${D.ages[0]} à ${D.ages[D.ages.length - 1]} ans` : "dates de naissance non renseignées"}</span></div>
+    <div class="kpi nuit"><span class="lab">En activité</span><span class="val num">${D.act}</span><span class="hint">sur ${D.n}${fx(D.act, D.n)}</span></div>
+    <div class="kpi lag"><span class="lab">Au chômage</span><span class="val num">${D.cho}</span><span class="hint">dont ${D.choM} avec un mentor</span></div>
+    <div class="kpi ocre"><span class="lab">Diaspora</span><span class="val num">${D.dia}</span><span class="hint">vivant hors de Côte d'Ivoire${fx(D.dia, D.n)}</span></div>
+  </div>
+  ${D.n ? `<div class="an-grid">${D.S1.map(s => { const n = s.n !== undefined ? s.n : D.n; return `<div class="panel an-c" id="an-${s.id}"><h3>${esc(s.t)}</h3><p class="an-ph">${s.brut ? (s.L.length ? `${D.n} inscription${D.n > 1 ? "s" : ""} au total ; le mois le plus actif : ${esc(s.L.filter(r => r[0] !== AN_NR).sort((a, b) => b[1] - a[1])[0] ? s.L.filter(r => r[0] !== AN_NR).sort((a, b) => b[1] - a[1])[0][0] : "—")}.` : "") : s.multi ? (s.L.length && s.L[0][0] !== AN_NR ? `Langue la plus citée : ${esc(s.L[0][0])} (${s.L[0][1]} jeune${s.L[0][1] > 1 ? "s" : ""} sur ${n}). Un jeune peut en citer plusieurs.` : "Information non renseignée pour l'instant.") : esc(anPhrase(s.L, n, s.q))}</p>
+      ${n ? anBarres(s.L, s.multi || s.brut ? 0 : n, s.c) : ""}<span class="an-base">Base : ${n} jeune${n > 1 ? "s" : ""}</span></div>`; }).join("")}</div>`
+    : `<div class="panel"><div class="empty-state"><h3>Aucun jeune dans cette sélection</h3><span>Changez les filtres ou recensez des jeunes.</span></div></div>`}
+  <p class="sub2" style="margin-top:14px">Mentorat : ${plural(D.B, "binôme")} dans cette sélection. Les finances et les cotisations restent dans leurs rubriques et dans le Rapport de gestion.</p>
+  </section>`;
+}
+document.addEventListener("change", e => { const t = e.target; if (t && t.dataset && t.dataset.anf) { S.filters[t.dataset.anf] = t.value; render(); } });
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-anreset],#anPdf"); if (!t) return;
+  if (t.dataset.anreset) { ["anSexe", "anSit", "anTr", "anRes"].forEach(k => S.filters[k] = ""); render(); } else analysePDF(); });
+async function analysePDF(){
+  try { const jsPDF = await loadPDF(), doc = new jsPDF({ unit:"mm", format:"a4" }), W = 210, H = 297, MG = 16, D = anDonnees(), v = S.config.village || "Assomlan", F = S.filters;
+    const tx = s => String(s).replace(/[–—]/g, "-").replace(/[’]/g, "'").replace(/ /g, " ");
+    const filt = [F.anSexe ? (F.anSexe === "F" ? "Femmes" : "Hommes") : "", F.anSit ? (F.anSit === "autre" ? "À classer" : (SITUATIONS.find(s => s[0] === F.anSit) || [0, F.anSit])[1]) : "", F.anTr || "", F.anRes || ""].filter(Boolean).join(", ");
+    let y = 0; const tete = () => { doc.setFillColor(15, 43, 69); doc.rect(0, 0, W, 26, "F"); doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.text(tx(`Analyse des données de la jeunesse ${de(v) + v}`), MG, 12);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(tx(`Situation au ${new Date().toLocaleDateString("fr-FR")} · ${D.n} jeune${D.n > 1 ? "s" : ""}${filt ? " · sélection : " + filt : ""} · totaux seulement, aucun nom`), MG, 19); doc.setTextColor(20); y = 34; };
+    const place = h => { if (y + h > H - 14) { doc.addPage(); tete(); } };
+    tete();
+    if (D.n < AN_SEUIL) { doc.setFont("helvetica", "italic"); doc.setFontSize(9); doc.setTextColor(150, 60, 30); doc.text(doc.splitTextToSize(tx(`Effectif faible (${D.n}) : nombres seulement, sans pourcentage ; pas encore de tendance à tirer.`), W - 2 * MG), MG, y); y += 8; doc.setTextColor(20); }
+    const kp = [["Effectif", D.n], ["Femmes", D.f], ["Hommes", D.h], ["En activité", D.act], ["Au chômage", D.cho], ["Diaspora", D.dia], ["Âge médian", D.med === null ? "-" : String(D.med).replace(".", ",") + " ans"]];
+    const kw = (W - 2 * MG) / kp.length; kp.forEach(([l, k], i) => { doc.setFillColor(243, 246, 245); doc.rect(MG + i * kw + 1, y, kw - 2, 16, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text(tx(String(k)), MG + i * kw + 3, y + 7); doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.text(tx(l), MG + i * kw + 3, y + 13); }); y += 24;
+    D.S1.forEach(s => { const n = s.n !== undefined ? s.n : D.n, L = s.L.slice(0, 12), hh = 12 + L.length * 5.6 + 6; place(hh);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(15, 43, 69); doc.text(tx(s.t), MG, y); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(110); doc.text(tx(`Base : ${n} jeune${n > 1 ? "s" : ""}`), W - MG, y, { align:"right" }); y += 5;
+      doc.setTextColor(40); doc.setFontSize(8.6); const ph = s.brut ? "" : s.multi ? "Un jeune peut citer plusieurs langues." : anPhrase(s.L, n, s.q); if (ph) { const pl = doc.splitTextToSize(tx(ph), W - 2 * MG); doc.text(pl, MG, y + 1); y += pl.length * 4 + 2; }
+      const top = Math.max(1, ...L.map(r => r[1])), bx = MG + 62, bw = W - MG - bx - 22;
+      L.forEach(([l, k]) => { doc.setFontSize(8.4); doc.setTextColor(40); doc.text(tx(doc.splitTextToSize(l, 60)[0]), MG, y + 3.4); const c = l === AN_NR ? [184, 196, 199] : (s.c.match(/\w\w/g) || ["0D", "5C", "63"]).map(h => parseInt(h, 16));
+        doc.setFillColor(...c); doc.rect(bx, y, Math.max(1, k * bw / top), 4, "F"); doc.text(tx(`${k}${!s.multi && !s.brut && n >= AN_SEUIL ? "  (" + Math.round(k * 100 / n) + " %)" : ""}`), bx + Math.max(1, k * bw / top) + 2, y + 3.4); y += 5.6; });
+      y += 6; });
+    const nb = doc.getNumberOfPages(); for (let i = 1; i <= nb; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(130); doc.text(tx(`Jeunesse ${de(v) + v} · Analyse des données · page ${i}/${nb}`), W / 2, H - 7, { align:"center" }); }
+    const ok = await saveFile(`Analyse-jeunesse-${slugify(v)}-${today()}.pdf`, doc.output("arraybuffer"), "application/pdf"); if (ok) { toast("Analyse exportée."); journal("Export", `Analyse des données exportée en PDF (${D.n} jeunes${filt ? ", " + filt : ""}).`); }
+  } catch(e) { toast(errText(e)); }
+}
 function vTableau(){
   if (role() === "commission") return vTableauCommission();
   const J = all(), act = list("actif"), cho = list("chomage"), B = bins(), c = charges();
@@ -8450,7 +8555,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227090947";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227092050";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
