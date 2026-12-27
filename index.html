@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227150000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227153000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -484,6 +484,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lagune);outline-
 .subtabs{border-radius:0!important;box-shadow:none!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;padding:0!important;gap:4px!important;width:100%}
 .subtabs button{border-radius:0!important;background:transparent!important;color:var(--muted)!important;font-weight:600;padding:10px 14px!important}
 .subtabs button.on{color:var(--lagune)!important;box-shadow:inset 0 -3px 0 var(--lagune)!important}
+/* Finances : les sept volets sur une seule ligne dès que l'écran le permet ; sur téléphone ils passent à la ligne */
+@media(min-width:1000px){.subtabs.une-ligne{container-type:inline-size;width:100%!important;flex-wrap:nowrap;gap:2px!important;justify-content:space-between;overflow-x:auto;scrollbar-width:thin}.subtabs.une-ligne button{white-space:nowrap;flex:none;padding:10px clamp(4px,.8cqw,14px)!important;font-size:clamp(.72rem,1.46cqw,.95rem)}}
 .kpis{overflow:hidden}.kpi{margin:0 -1px -1px 0}
 .chip{border-radius:3px}
 /* pied de page */
@@ -2779,7 +2781,7 @@ function vFinances(){
     ${COMPTES.map((c, i) => `<div class="kpi ${["ocre", "lag", ""][i]}"><span class="lab">${esc(c)}</span><span class="val num" style="font-size:1.6rem">${fmtN(soldeCompte(c))}</span><span class="hint">F CFA</span></div>`).join("")}
   </div>
   ${att.length ? `<div class="banner local"><b>${plural(att.length, "sortie")} d'argent en cours</b> pour ${fmtF(att.reduce((s, o) => s + +o.montant, 0))} : ${att.filter(o => opEtape(o) === "demande").length} en attente du président, ${att.filter(o => opEtape(o) === "accordee").length} à payer par le trésorier. Elles ne comptent dans les soldes qu'une fois payées.</div>` : ""}
-  <nav class="subtabs" aria-label="Volets des finances">${FTABS.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" data-ftab="${k}" aria-pressed="${k === tab}">${l}</button>`).join("")}</nav>
+  <nav class="subtabs une-ligne" aria-label="Volets des finances">${FTABS.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" data-ftab="${k}" aria-pressed="${k === tab}">${l}</button>`).join("")}</nav>
   ${body}</section>`;
 }
 
@@ -9130,7 +9132,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227150000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227153000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
