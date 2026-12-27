@@ -12,7 +12,7 @@ service cloud.firestore {
     /* le compte du président (adresse de mise en service) n'est jamais bloqué */
     function president() { return request.auth != null && request.auth.token.email == "valdo@jeunesse-assomlan.app"; }
     function total() { return membre() && (president() || m().get("total", false) == true); }
-    function base(col) { return col in ["config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"]; }
+    function base(col) { return col in ["annonces", "config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"]; }
     function lit(col) { return total() || (membre() && (base(col) || col in m().get("lire", []))); }
     function ecrit(col) { return total() || (membre() && col in m().get("ecrire", [])); }
 
@@ -117,10 +117,39 @@ service cloud.firestore {
       allow read: if lit("votes") || (jeuneCode() && resource.data.jeuneId == espJ().jeuneId);
       allow update, delete: if ecrit("votes");
     }
+    /* « Je parle à mon président » (27/12/2026) : un message n'est lu que par son auteur (sa fiche du recensement)
+       et par le titulaire du poste choisi (sa fiche) ; personne d'autre, même avec l'accès total. */
+    function auteurJ() { return membre() ? m().get("jeuneId", "") : (jeuneCode() ? espJ().jeuneId : ""); }
+    function estAuteur(d) { return request.auth != null && auteurJ() != "" && d.deJeuneId == auteurJ(); }
+    function estDest(d) { return membre() && ((d.aJeuneId != "" && m().get("jeuneId", "") == d.aJeuneId) || (d.a == "president" && president())); }
+    function postesD() { return get(/databases/$(db)/documents/postes/directs).data; }
+    match /postes/{d} {
+      allow read: if membre() || jeuneCode();
+      allow write: if total();
+    }
+    match /messages/{id} {
+      function msgOk(d) { return d.keys().hasOnly(["a","aLib","aJeuneId","aNom","deJeuneId","deNom","sujet","texte","cree","maj","fil","luDest","luAuteur"])
+        && d.a in ["president","vp1","vp2","vp3","vp4","sg"] && d.aJeuneId is string && d.aJeuneId != "" && d.aJeuneId == postesD()[d.a].jeuneId
+        && d.texte is string && d.texte.size() > 0 && d.texte.size() <= 2000 && ch(d,"sujet",120) && ch(d,"deNom",120) && ch(d,"aNom",120) && ch(d,"aLib",60)
+        && d.fil is list && d.fil.size() == 0 && d.luDest == false; }
+      allow read: if estAuteur(resource.data) || estDest(resource.data);
+      allow create: if estAuteur(request.resource.data) && msgOk(request.resource.data);
+      allow update: if (estAuteur(resource.data) || estDest(resource.data))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["fil","luDest","luAuteur","maj"])
+        && request.resource.data.fil is list && request.resource.data.fil.size() <= 40
+        && (request.resource.data.fil == resource.data.fil
+            || (request.resource.data.fil.size() == resource.data.fil.size() + 1
+                && request.resource.data.fil.hasAll(resource.data.fil)
+                && request.resource.data.fil[resource.data.fil.size()].keys().hasOnly(["qui","texte","le"])
+                && request.resource.data.fil[resource.data.fil.size()].texte is string && request.resource.data.fil[resource.data.fil.size()].texte.size() <= 2000
+                && request.resource.data.fil[resource.data.fil.size()].qui == (estDest(resource.data) ? "dest" : "auteur")));
+      allow delete: if false;
+    }
     /* toutes les autres collections : lecture et écriture selon les droits du poste */
+    /* (les messages et l'annuaire n'ont que leurs propres règles ci-dessus, même pour un compte à accès total) */
     match /{col}/{doc} {
-      allow read: if lit(col);
-      allow write: if ecrit(col);
+      allow read: if !(col in ["messages", "annuaire"]) && lit(col);
+      allow write: if !(col in ["messages", "annuaire"]) && ecrit(col);
     }
   }
 }

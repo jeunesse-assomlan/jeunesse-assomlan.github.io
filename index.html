@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227041325"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227043644"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -1043,6 +1043,8 @@ dl.regles dt{font-weight:700;color:var(--lagune)} dl.regles dd{margin:0}
   </div>
   <nav class="tabs" aria-label="Sections">
       <a href="#tableau" data-v="tableau"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Tableau de bord</span></a>
+      <a href="#annonces" data-v="annonces"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span class="lbl">Annonces</span><span class="count" id="cAnn" hidden></span></a>
+      <a href="#parle" data-v="parle"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="lbl">Je parle à mon président</span><span class="count" id="cParle" hidden></span></a>
       <span class="tab-sep">Jeunesse</span>
       <a href="#recensement" data-v="recensement"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg><span class="lbl">Recensement</span> <span class="count" id="cRec">0</span></a>
       <a href="#cv" data-v="cv"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><circle cx="10" cy="12" r="2"/><path d="M7 17c.5-1.6 1.6-2.4 3-2.4s2.5.8 3 2.4M15 12h2M15 15h2"/></svg><span class="lbl">CV des jeunes</span></a>
@@ -1190,7 +1192,7 @@ const optLabel = (f, v) => Array.isArray(f.o && f.o[0]) ? ((f.o.find(o => o[0] =
 const S = {
   mode:"init", canWrite:true, assets:null, downloads:null, db:null,
   jeunes:new Map(), binomes:new Map(), config:{ village:"Assomlan", animation:true },
-  mod:{ attribs:new Map(), corbeille:new Map(), partenaires:new Map(), commpub:new Map(), commcfg:new Map(), diaspora:new Map(), idees:new Map(), votes:new Map(), tachesmod:new Map(), cvjeune:new Map(), cvpj:new Map(), engagements:new Map(), objectifs:new Map(), operations:new Map(), activites:new Map(), accompagnements:new Map(), bureau:new Map(), patrimoine:new Map(), rapprochements:new Map(), budgets:new Map(), actions:new Map(), eleves:new Map(), volontaires:new Map(), seances:new Map(), evaluations:new Map() },
+  mod:{ annonces:new Map(), attribs:new Map(), corbeille:new Map(), partenaires:new Map(), commpub:new Map(), commcfg:new Map(), diaspora:new Map(), idees:new Map(), votes:new Map(), tachesmod:new Map(), cvjeune:new Map(), cvpj:new Map(), engagements:new Map(), objectifs:new Map(), operations:new Map(), activites:new Map(), accompagnements:new Map(), bureau:new Map(), patrimoine:new Map(), rapprochements:new Map(), budgets:new Map(), actions:new Map(), eleves:new Map(), volontaires:new Map(), seances:new Map(), evaluations:new Map() },
   loaded:{ jeunes:false, binomes:false, comptes:false }, journal:[], comptes:new Map(), session:null, authShown:null, lastAct:0, jLimit:300, jUnsub:null, uid:null, user:null, names:{}, view:"tableau", shown:null, drawing:false, preview:null, lastMsg:null, filters:{}
 };
 
@@ -1318,7 +1320,7 @@ const SESSION_KEY = "mentorat-assomlan-session", SESSION_MAX_MIN = 30;
 /* Fonctions au sein du bureau : seules celles marquees « delivre » permettent, avec le statut d'administrateur, de delivrer les statuts. */
 const FONCTIONS = ["1er Vice-président", "2ème Vice-président", "3ème Vice-président", "4ème Vice-président", "Secrétaire général", "1er Secrétaire général adjoint", "2ème Secrétaire général adjoint", "3ème Secrétaire général adjoint", "Secrétaire général adjoint", "Trésorier", "Trésorier adjoint", "Porte-parole", "Porte-parole adjoint", "Commissaire aux comptes", "Commissaire adjoint aux comptes", "Responsable de commission", "Adjoint au responsable de commission", "Membre de commission", "Membre de la commission Discipline et Civisme", "Membre du Conseil des sages", "Gestionnaire du site", "Membre de la jeunesse"];
 const FONCTIONS_DELIVRANTES = ["1er Vice-président", "2ème Vice-président", "3ème Vice-président", "4ème Vice-président", "Vice-président", "Secrétaire général"];
-const TOUTES_VUES = ["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","monmodule","soutien","historique","parametres","administration"];
+const TOUTES_VUES = ["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","monmodule","soutien","historique","parametres","administration"];
 /* Fonctionnalites secondaires attribuables, une a une, aux utilisateurs. */
 const PERMS = [
   ["recensement", "Consulter le recensement, les fiches et les CV des jeunes", ["recensement", "actifs", "chomage", "cv", "cartes"]],
@@ -1337,7 +1339,7 @@ const PERM = Object.fromEntries(PERMS.map(([k, l, v]) => [k, { l, v }]));
 const PERMS_DEFAUT = ["recensement", "programme"];
 const PERM_DEP = { saisieActivites:"programme", saisieRencontres:"mentorat", saisieSoutien:"soutien" };
 const VIEWS_ROLE = {
-  controle:["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","monmodule","soutien","historique"],
+  controle:["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","monmodule","soutien","historique"],
   admin:TOUTES_VUES, president:TOUTES_VUES
 };
 
@@ -1375,10 +1377,10 @@ const vuesCommission = c => [...VUES_GENERALES, ...VUES_COMMISSION, ...(COMM_VUE
 const GENERALES_ACT = ["Assemblée générale", "Assemblée générale d'évaluation", "Festival de la Jeunesse"];
 const actDeMaComm = a => !!maComm() && (canonComm(a.responsable || "") === maComm() || a.responsable === porteurComm(maComm()) || piloteActivite(a) === "C:" + maComm());
 const actVisible = a => !maComm() || actDeMaComm(a) || GENERALES_ACT.includes(a.type);
-const allowed = v => { if (!S.session) return false; if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
+const allowed = v => { if (!S.session) return false; if (v === "annonces" || v === "parle") return true; if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
 
 /* ---------- verrou de la base : droits lus par les règles Firestore (membres/{uid}) ---------- */
-const DB_BASE = ["config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"];
+const DB_BASE = ["annonces", "config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"];
 const DB_VUES = { recensement:["jeunes", "binomes", "accompagnements"], actifs:["jeunes", "binomes", "accompagnements"], chomage:["jeunes", "binomes", "accompagnements"],
   tirage:["jeunes", "binomes"], binomes:["jeunes", "binomes"], accompagnements:["jeunes", "accompagnements"], cv:["jeunes", "cvjeune", "cvpj", "cvfichier"], cartes:["jeunes"],
   soutien:["jeunes", "eleves", "volontaires", "seances", "evaluations", "profs", "cours"], finances:["operations", "patrimoine", "rapprochements", "budgets", "jeunes", "espace"],
@@ -1400,7 +1402,8 @@ function droitsBase(c){
       if (r === "poste") { add(["tachesmod", "actions"]); const sf = SAISIE_FONCTION[c.fonction || ""] || []; if (sf.includes("activite")) add(DB_ECR_ACT); if (sf.includes("finances")) add(DB_ECR_FIN); }
       if (r === "commission") { add(["tachesmod", "actions", ...DB_ECR_ACT]); const cm = c.commission || ""; if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
       if (r === "utilisateur") { const P = permsDe(c); if (P.includes("saisieActivites")) add(DB_ECR_ACT); if (P.includes("saisieSoutien")) add(["eleves", "seances", "evaluations", "volontaires"]); if (P.includes("saisieRencontres")) add(["binomes"]); }
-      if (r !== "utilisateur" && ok("communication")) add(DB_ECR_COMM);
+      if (r !== "utilisateur" && r !== "controle" && ok("communication")) add(DB_ECR_COMM);
+      if (typeof annPeutC === "function" && annPeutC(c)) add(["annonces", "public"]);
     } finally { S.session = sv; S.canWrite = cw; if (had) S.comptes.set(c.id, old); else S.comptes.delete(c.id); }
     ecr.forEach(x => { if (x !== "annuaire") lire.add(x); });
   }
@@ -1725,7 +1728,7 @@ function cmVRappels(){
   return `<p class="sub2" style="margin:0 0 12px">Le site repère les activités à annoncer dans les 7 jours et les comptes rendus à publier dans les 48 heures qui suivent. Chaque message est déjà rédigé : relisez, envoyez, puis cliquez sur « Publié ».</p>
   ${R.length ? `<div class="cm-list">${R.map(r => `<article class="panel cm-rap ${r.urgent ? "urg" : ""}"><div class="cm-rap-h"><span class="chip ${r.k === "annonce" ? "info" : r.retard ? "warn" : "ok"}">${r.k === "annonce" ? "Annonce" : "Compte rendu"}</span><b>${esc(r.a.titre || r.a.type)}</b><span class="sub2">${esc(r.lib)}${r.retard ? " · délai de 48 h dépassé" : ""}</span></div>
     <textarea rows="${r.k === "annonce" ? 7 : 6}" data-cmtxt="${esc(r.a.id + "-" + r.k)}">${esc(r.texte)}</textarea>
-    <div class="cm-btns"><a class="btn wa" target="_blank" rel="noopener" data-cmwa="${esc(r.a.id + "-" + r.k)}" href="${cmWa(r.texte)}">WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="${cmFb(lienSite())}">Facebook</a><button class="btn" data-cmcopie="${esc(r.a.id + "-" + r.k)}">Copier</button>${r.k === "annonce" ? `<button class="btn" data-cmaff="${esc(r.a.id)}">Faire l'affiche</button>` : ""}${CMW() ? `<button class="btn primary" data-cmfait="${esc(r.a.id + "|" + r.k)}">Publié</button>` : ""}</div></article>`).join("")}</div>`
+    <div class="cm-btns">${r.k === "annonce" && annPeut() ? `<button class="btn primary" data-cmann="${esc(r.a.id)}">Publier dans Annonces</button>` : ""}<a class="btn wa" target="_blank" rel="noopener" data-cmwa="${esc(r.a.id + "-" + r.k)}" href="${cmWa(r.texte)}">WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="${cmFb(lienSite())}">Facebook</a><button class="btn" data-cmcopie="${esc(r.a.id + "-" + r.k)}">Copier</button>${r.k === "annonce" ? `<button class="btn" data-cmaff="${esc(r.a.id)}">Faire l'affiche</button>` : ""}${CMW() ? `<button class="btn primary" data-cmfait="${esc(r.a.id + "|" + r.k)}">Publié</button>` : ""}</div></article>`).join("")}</div>`
     : `<div class="empty-state">Rien à publier pour le moment : toutes les annonces et tous les comptes rendus récents sont faits.</div>`}
   ${faits.length ? `<h3 style="margin:18px 0 8px">Dernières publications</h3><ul class="cm-faits">${faits.map(f => `<li>${esc(fmtDate(dayOf(f.le)))} · ${esc(f.k === "annonce" ? "Annonce" : "Compte rendu")} — ${esc(f.titre || "")} <span class="sub2">(${esc(f.par || "")})</span></li>`).join("")}</ul>` : ""}`;
 }
@@ -5542,7 +5545,7 @@ function panneauDiaspora(J){
     ${L.length ? `<div class="dsp-l">${L.map(([p, n]) => `<button class="chip info" data-rpaysf="${esc(p)}">${esc(p)} · ${n}</button>`).join("")}</div>` : ""}</div>`;
 }
 
-const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","monmodule","soutien","historique","parametres","administration"];
+const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","annonces","parle","monmodule","soutien","historique","parametres","administration"];
 function route(){ const h = location.hash.replace("#", ""); if (h === "modules" && S.view !== "modules") S.filters.mod = ""; S.view = VIEWS.includes(h) ? h : "tableau"; render(); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", route);
 function go(v){ if (location.hash === "#" + v) route(); else location.hash = v; }
@@ -5660,7 +5663,7 @@ function render(){
   $("#banners").innerHTML = b ? `<div style="display:grid;gap:8px;margin-bottom:16px">${b}</div>` : "";
   if (!(S.loaded.jeunes && S.loaded.binomes)) { $("#app").innerHTML = `<p class="loading">Chargement des registres…</p>`; return; }
   const ae = document.activeElement, fid = ae && ae.id, pos = ae && ae.selectionStart;
-  $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, taches:vTaches, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, nomination:vNomination, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
+  $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, taches:vTaches, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, nomination:vNomination, annonces:vAnnonces, parle:vParle, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
   monterCarrousel();
   if (fid) { const el = document.getElementById(fid); if (el && el !== ae) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch(e) {} } }
 }
@@ -5746,6 +5749,148 @@ function panneauScolaires(){
     <details${f ? " open" : ""}><summary>Voir la liste${f ? ` : ${esc(f)}` : ""} (${V.length})</summary><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>Jeune</th><th>Situation</th><th>Appui souhaité</th><th></th></tr></thead><tbody>${V.map(j => `<tr class="rowlink" tabindex="0" data-fiche="${esc(j.id)}"><td><b>${esc(full(j))}</b> <span class="mono sub2">${esc(j.id)}</span></td><td>${esc(SIT[catBase(j)])}</td><td>${esc(ap(j))}</td><td><button class="btn ghost" data-fiche="${esc(j.id)}">Fiche</button></td></tr>`).join("")}</tbody></table></div></details></div>`;
 }
 document.addEventListener("click", e => { const t = e.target.closest("[data-scolap]"); if (!t) return; S.filters.scolAp = t.dataset.scolap; render(); });
+
+/* =================== ANNONCES (27/12/2026) =================== */
+const ANN_CAT = ["Information", "Réunion", "Activité", "Emploi et stage", "Formation", "Urgent"];
+const ANN_CHIP = { "Urgent":"bad", "Réunion":"info", "Activité":"ok", "Emploi et stage":"warn", "Formation":"ok", "Information":"full" };
+/* Valdez (27/12/2026) : seuls les comptes à accès total, le Porte-parole (et son adjoint) et la commission Communication publient */
+const ANN_FONCTIONS = ["Porte-parole", "Porte-parole adjoint"], ANN_COMM = "Communication et Relations extérieures";
+const annPeutC = c => !!c && (accesTotal(c) || (c.role === "admin" && ANN_FONCTIONS.includes(c.fonction || "")) || (c.role === "commission" && (c.commission || "") === ANN_COMM));
+const annPeut = () => S.canWrite && annPeutC(monCompte());
+const annActives = () => M("annonces").filter(a => !a.retiree && (!a.fin || a.fin >= today())).sort((a, b) => (!!b.epingle - !!a.epingle) || String(b.le).localeCompare(String(a.le)));
+const annVues = () => { try { return JSON.parse(localStorage.getItem("annVues") || "[]"); } catch(e) { return []; } };
+const annNouv = () => { const v = new Set(annVues()); return annActives().filter(a => !v.has(a.id)).length; };
+async function annPublier(){
+  if (!fsx()) return;
+  const liste = annActives().slice(0, 60).map(a => ({ id:a.id, titre:a.titre, categorie:a.categorie, texte:a.texte, le:a.le, fin:a.fin || "", lien:a.lien || "", epingle:!!a.epingle, par:a.parFonction || "Bureau de la jeunesse" }));
+  try { await firebase.firestore().doc("public/annonces").set({ liste, maj:new Date().toISOString() }); } catch(e) { toast("Annonce enregistrée ; la page publique sera mise à jour par un responsable."); }
+}
+function vAnnonces(){
+  const F = S.filters, f = F.annCat || "", L = annActives().filter(a => !f || a.categorie === f), vieilles = M("annonces").filter(a => !a.retiree && a.fin && a.fin < today()).sort((a, b) => String(b.le).localeCompare(String(a.le))).slice(0, 10);
+  setTimeout(() => { try { localStorage.setItem("annVues", JSON.stringify(annActives().map(a => a.id))); majBadgesParle(); } catch(e) {} }, 400);
+  const carte = a => `<article class="panel" style="border-left:5px solid var(--${a.categorie === "Urgent" ? "bad" : a.epingle ? "ocre" : "lagune"})"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${ANN_CHIP[a.categorie] || "full"}">${esc(a.categorie || "Information")}</span>${a.epingle ? `<span class="chip warn">Épinglée</span>` : ""}<span class="sub2">${esc(fmtDate(dayOf(a.le)))} · ${esc(a.parFonction || "Bureau")}${a.fin ? ` · jusqu'au ${esc(fmtDate(a.fin))}` : ""}</span></div>
+    <h3 style="margin:8px 0 6px">${esc(a.titre)}</h3><p style="white-space:pre-line;margin:0">${esc(a.texte)}</p>${a.lien ? `<p style="margin:8px 0 0"><a href="${esc(a.lien)}" target="_blank" rel="noopener">${esc(a.lien)}</a></p>` : ""}
+    ${annPeut() ? `<div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" data-annmod="${esc(a.id)}">Modifier</button><button class="btn ghost" data-annret="${esc(a.id)}">Retirer</button></div>` : ""}</article>`;
+  return `<section class="view"><div class="view-head"><div><h2>Annonces de la jeunesse</h2><p>Toutes les annonces du bureau, réunions, activités, offres d'emploi ou de stage et formations. Elles sont lues par tous les membres du bureau et par tous les jeunes du village sur la page publique des annonces.</p></div>
+    <div class="actions"><a class="btn" href="annonces.html" target="_blank" rel="noopener">Page publique des annonces</a>${annPeut() ? `<button class="btn primary" data-annnew="1">${ICON.plus} Nouvelle annonce</button>` : ""}</div></div>
+    <div class="toolbar"><select id="annCat" class="field" aria-label="Catégorie"><option value="">Toutes les catégories</option>${ANN_CAT.map(c => `<option ${f === c ? "selected" : ""}>${c}</option>`).join("")}</select><span class="sub2">${plural(L.length, "annonce")}</span></div>
+    ${L.length ? `<div style="display:grid;gap:12px">${L.map(carte).join("")}</div>` : `<div class="empty-state"><h3>Aucune annonce pour le moment</h3>${annPeut() ? "<span>Publiez la première avec « Nouvelle annonce ».</span>" : ""}</div>`}
+    ${vieilles.length && annPeut() ? `<details class="panel" style="margin-top:14px"><summary>Annonces passées (${vieilles.length})</summary><ul>${vieilles.map(a => `<li>${esc(fmtDate(dayOf(a.le)))} · ${esc(a.titre)}</li>`).join("")}</ul></details>` : ""}</section>`;
+}
+function openAnnonce(id, pre){
+  const a = id ? S.mod.annonces.get(id) : null, d = a || pre || {};
+  sheet.peut = annPeut();
+  const err = sheet("fAnn", a ? "Modifier l'annonce" : "Nouvelle annonce",
+    fld("Titre", inp("anTit", d.titre, "text", 'maxlength="120" required'), "full") + fld("Catégorie", sel("anCat", ANN_CAT, d.categorie || "Information")) + fld("Afficher jusqu'au (facultatif)", inp("anFin", d.fin, "date"))
+    + fld("Texte de l'annonce", txa("anTxt", d.texte, 7), "full") + fld("Lien (facultatif)", inp("anLien", d.lien, "url", 'placeholder="https://"'), "full")
+    + `<label class="f full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="anEp" ${d.epingle ? "checked" : ""} style="min-height:auto"> <span>Épingler en tête de liste</span></label>
+    <p class="sub2 full" style="margin:0">L'annonce est publique : elle apparaît aussi sur la page des annonces ouverte à tous les jeunes. N'y mettez ni numéro de téléphone personnel ni donnée sur un jeune.</p>`);
+  $("#fAnn").onsubmit = async e => { e.preventDefault();
+    const t = val("anTit"), x = val("anTxt"), l = val("anLien");
+    if (!t || !x) return err("Indiquez le titre et le texte de l'annonce.");
+    if (l && !/^https?:\/\//i.test(l)) return err("Le lien doit commencer par https://");
+    const c = monCompte() || {}, r = { ...(a || {}), id:a ? a.id : "ANN-" + Date.now().toString(36), titre:t, categorie:val("anCat"), texte:x, fin:val("anFin"), lien:l, epingle:val("anEp"),
+      le:a ? a.le : new Date().toISOString(), modifie:new Date().toISOString(), par:S.session.nom, parFonction:c.fonction || (role() === "president" ? "Président de la jeunesse" : "Bureau de la jeunesse") };
+    await Store.putDoc("annonces", r); S.mod.annonces.set(r.id, r); journal("Annonces", `${a ? "Annonce modifiée" : "Annonce publiée"} : ${t}.`);
+    closeLayer(); toast(a ? "Annonce modifiée." : "Annonce publiée."); await annPublier(); render(); };
+}
+document.addEventListener("change", e => { if (e.target && e.target.id === "annCat") { S.filters.annCat = e.target.value; render(); } });
+document.addEventListener("click", async e => { const t = e.target.closest && e.target.closest("[data-annnew],[data-annmod],[data-annret],[data-cmann]"); if (!t) return;
+  if (t.dataset.annnew) return openAnnonce();
+  if (t.dataset.annmod) return openAnnonce(t.dataset.annmod);
+  if (t.dataset.cmann) { const a = S.mod.activites.get(t.dataset.cmann), x = document.querySelector(`[data-cmtxt="${t.dataset.cmann}-annonce"]`);
+    return openAnnonce(null, { titre:a ? a.titre || a.type : "", categorie:"Activité", texte:x ? x.value.replace(/^📣[^\n]*\n/, "") : "", fin:a ? dayOf(a.date) : "" }); }
+  if (t.dataset.annret) { const a = S.mod.annonces.get(t.dataset.annret); if (!a) return;
+    confirmBox("Retirer cette annonce ?", `<p style="margin:0">« ${esc(a.titre)} » ne sera plus affichée, ni dans le site ni sur la page publique.</p>`, "Retirer", async () => {
+      const r = { ...a, retiree:true, modifie:new Date().toISOString() }; await Store.putDoc("annonces", r); S.mod.annonces.set(r.id, r); journal("Annonces", `Annonce retirée : ${a.titre}.`); await annPublier(); render(); toast("Annonce retirée."); }); }
+});
+
+/* =================== JE PARLE À MON PRÉSIDENT (27/12/2026) ===================
+   Collection messages (champs en clair, lus par les règles) : seuls l'auteur (par sa fiche du recensement) et le destinataire
+   (titulaire du poste choisi, par sa fiche) peuvent lire un message, même un compte à accès total ne lit pas les autres.
+   Annuaire des destinataires : postes/directs, écrit à chaque connexion d'un compte à accès total. */
+const PARLE_POSTES = [["president", "Président", "Le président de la jeunesse"], ["vp1", "1er Vice-président", "Le 1er vice-président"], ["vp2", "2ème Vice-président", "Le 2ème vice-président"],
+  ["vp3", "3ème Vice-président", "Le 3ème vice-président"], ["vp4", "4ème Vice-président", "Le 4ème vice-président"], ["sg", "Secrétaire général", "Le secrétaire général"]];
+const PL = { dir:null, recus:[], miens:[], off:[], pret:false, ouvert:"" };
+const fsx = () => (S.mode === "db" && window.firebase && firebase.apps && firebase.apps.length && firebase.firestore) ? firebase.firestore() : null;
+const monJid = () => (monCompte() || {}).jeuneId || "";
+const estPresidentFB = () => { try { return /^valdo@jeunesse-assomlan\.app$/i.test((firebase.auth().currentUser || {}).email || ""); } catch(e) { return false; } };
+function annuairePostes(){
+  const B = M("bureau"), o = {};
+  PARLE_POSTES.forEach(([k, poste]) => { const b = B.find(x => x.poste === poste && !x.vacant && x.jeuneId);
+    const c = b ? [...S.comptes.values()].find(x => x.jeuneId === b.jeuneId && x.actif !== false) : null;
+    o[k] = b ? { jeuneId:b.jeuneId, nom:b.nom || full(S.jeunes.get(b.jeuneId)) || "", compte:!!c } : { jeuneId:"", nom:"", compte:false, vacant:true }; });
+  return o;
+}
+function majAnnuairePostes(){
+  const f = fsx(); if (!f || !S.session || !accesTotal(monCompte()) || !S.modLoaded || !S.modLoaded.bureau || !S.loaded.comptes || S.canWrite === false) return;
+  const o = annuairePostes(), strip = x => JSON.stringify(PARLE_POSTES.map(([k]) => (x || {})[k] || null)), sg = strip(o);
+  if (sg === PL.dirSig || !PL.dirLu) return; PL.dirSig = sg;
+  if (strip(PL.dir) !== sg) f.doc("postes/directs").set({ ...o, maj:new Date().toISOString() }).catch(() => { PL.dirSig = ""; });
+}
+function parleEcouter(){
+  PL.off.forEach(u => { try { u(); } catch(e) {} }); PL.off = []; PL.recus = []; PL.miens = []; PL.pret = false;
+  const f = fsx(); if (!f || !S.session) return;
+  PL.off.push(f.doc("postes/directs").onSnapshot(s => { PL.dir = s.exists ? s.data() : null; PL.dirLu = true; PL.dirSig = ""; if (S.view === "parle") render(); }, () => { PL.dirLu = false; }));
+  const jid = monJid(), R = {}, maj = () => { const u = new Map(); Object.values(R).forEach(L => L.forEach(m => u.set(m.id, m))); PL.recus = [...u.values()]; PL.pret = true; majBadgesParle(); if (S.view === "parle") render(); };
+  const lis = s => s.docs.map(d => ({ ...d.data(), id:d.id }));
+  if (jid) { PL.off.push(f.collection("messages").where("deJeuneId", "==", jid).onSnapshot(s => { PL.miens = lis(s); maj(); }, () => {}));
+    PL.off.push(f.collection("messages").where("aJeuneId", "==", jid).onSnapshot(s => { R.j = lis(s); maj(); }, () => {})); }
+  if (estPresidentFB()) PL.off.push(f.collection("messages").where("a", "==", "president").onSnapshot(s => { R.p = lis(s); maj(); }, () => {}));
+  if (!jid && !estPresidentFB()) PL.pret = true;
+}
+function majBadgesParle(){
+  const n = PL.recus.filter(m => !m.luDest).length + PL.miens.filter(m => !m.luAuteur).length, b = document.getElementById("cParle");
+  if (b) { b.textContent = n; b.hidden = !n; }
+  const a = document.getElementById("cAnn"), k = S.session ? annNouv() : 0; if (a) { a.textContent = k; a.hidden = !k; }
+}
+const plDate = d => d ? new Date(d).toLocaleString("fr-FR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
+function plFil(m, cote){
+  const lu = cote === "dest" ? m.luDest : m.luAuteur;
+  return `<article class="panel" style="border-left:5px solid var(--${lu ? "line" : "ocre"})"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${lu ? "" : `<span class="chip warn">Nouveau</span>`}<b>${esc(m.sujet || "Message")}</b><span class="sub2">${cote === "dest" ? `de ${esc(m.deNom)}` : `à ${esc(m.aLib)}${m.aNom ? " (" + esc(m.aNom) + ")" : ""}`} · ${esc(plDate(m.cree))}</span></div>
+    <p style="white-space:pre-line;margin:8px 0 0">${esc(m.texte)}</p>
+    ${(m.fil || []).map(r => `<div class="rep" style="border-left:4px solid var(--${r.qui === "dest" ? "lagune" : "ocre"});padding:6px 0 6px 12px;margin:8px 0 0"><span class="sub2">${r.qui === "dest" ? esc(m.aLib) : esc(m.deNom)} · ${esc(plDate(r.le))}</span><p style="white-space:pre-line;margin:4px 0 0">${esc(r.texte)}</p></div>`).join("")}
+    ${(m.fil || []).length < 40 ? `<form data-plrep="${esc(m.id)}" data-cote="${cote}" style="display:grid;gap:6px;margin-top:10px"><textarea rows="2" maxlength="2000" placeholder="${cote === "dest" ? "Votre réponse" : "Ajouter un message"}"></textarea><div><button class="btn">Envoyer</button></div></form>` : ""}</article>`;
+}
+function vParle(){
+  const D = PL.dir, jid = monJid(), f = fsx(), recoit = PL.recus.length || (D && PARLE_POSTES.some(([k]) => D[k] && D[k].jeuneId && D[k].jeuneId === jid)) || estPresidentFB();
+  setTimeout(() => marquerLus(), 600);
+  const dest = PARLE_POSTES.map(([k, poste, lib]) => { const p = D && D[k]; const ok = p && p.jeuneId && p.jeuneId !== jid;
+    return `<label class="opt" style="display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:3px;padding:8px 12px;${ok ? "" : "opacity:.55"}"><input type="radio" name="plA" value="${k}" ${ok ? "" : "disabled"} style="min-height:auto"><span><b>${esc(lib)}</b>${p && p.nom ? ` · ${esc(p.nom)}` : ""}<br><span class="sub2">${!p || p.vacant || !p.jeuneId ? "Poste à pourvoir : choisissez un autre destinataire." : p.jeuneId === jid ? "C'est vous." : p.compte ? "Recevra votre message dans le site." : "N'a pas encore de compte : il lira votre message dès qu'il en aura un."}</span></span></label>`; }).join("");
+  return `<section class="view"><div class="view-head"><div><h2>Je parle à mon président</h2><p>Écrivez directement au président de la jeunesse, à un vice-président ou au secrétaire général. Seuls vous et la personne choisie pouvez lire le message et ses réponses. Les jeunes sans compte du bureau écrivent depuis « Ma situation ».</p></div></div>
+    ${!f ? `<div class="empty-state">Ce module fonctionne dans le site en ligne.</div>` : `
+    ${recoit ? `<div class="panel"><h3>Messages reçus</h3>${PL.recus.length ? `<div style="display:grid;gap:10px">${PL.recus.slice().sort((a, b) => String(b.maj || b.cree).localeCompare(String(a.maj || a.cree))).map(m => plFil(m, "dest")).join("")}</div>` : `<p class="sub2" style="margin:0">Aucun message reçu.</p>`}</div>` : ""}
+    <div class="panel"><h3>Écrire un message</h3>${!jid ? `<p class="sub2">Votre compte n'est relié à aucune fiche du recensement : vous ne pouvez pas écrire ici.</p>` : !D ? `<p class="sub2">La liste des destinataires n'est pas encore prête : elle se met à jour à la prochaine connexion du président, d'un vice-président, du secrétaire général ou du gestionnaire du site.</p>` : `
+      <form id="plForm" style="display:grid;gap:10px"><div style="display:grid;gap:6px">${dest}</div>
+      <label class="f"><span>Objet</span><input id="plSuj" class="field" style="min-height:44px" maxlength="120" placeholder="En quelques mots"></label>
+      <label class="f"><span>Votre message</span><textarea id="plTxt" rows="5" maxlength="2000" placeholder="Écrivez votre message, votre question ou votre proposition."></textarea></label>
+      <p class="form-err" id="plErr" role="alert" hidden></p><div><button class="btn primary">Envoyer le message</button></div></form>`}</div>
+    <div class="panel"><h3>Mes messages envoyés</h3>${PL.miens.length ? `<div style="display:grid;gap:10px">${PL.miens.slice().sort((a, b) => String(b.maj || b.cree).localeCompare(String(a.maj || a.cree))).map(m => plFil(m, "auteur")).join("")}</div>` : `<p class="sub2" style="margin:0">Vous n'avez encore envoyé aucun message.</p>`}</div>`}</section>`;
+}
+async function marquerLus(){
+  const f = fsx(); if (!f || S.view !== "parle") return;
+  for (const m of PL.recus.filter(m => !m.luDest)) { try { await f.doc("messages/" + m.id).update({ luDest:true }); } catch(e) {} }
+  for (const m of PL.miens.filter(m => !m.luAuteur)) { try { await f.doc("messages/" + m.id).update({ luAuteur:true }); } catch(e) {} }
+}
+document.addEventListener("submit", async e => {
+  const t = e.target; if (!t) return;
+  if (t.id === "plForm") { e.preventDefault(); const x = document.getElementById("plErr"), ko = m => { x.textContent = m; x.hidden = false; };
+    const a = (t.querySelector('input[name="plA"]:checked') || {}).value, txt = $("#plTxt").value.trim(), suj = $("#plSuj").value.trim(), D = PL.dir || {};
+    if (!a) return ko("Choisissez à qui vous écrivez."); if (txt.length < 5) return ko("Écrivez votre message.");
+    const p = D[a], lib = PARLE_POSTES.find(z => z[0] === a)[2], j = S.jeunes.get(monJid()), now = new Date().toISOString();
+    t.querySelector("button.primary").disabled = true;
+    try { await fsx().collection("messages").add({ a, aLib:lib, aJeuneId:p.jeuneId, aNom:p.nom || "", deJeuneId:monJid(), deNom:full(j) || S.session.nom, sujet:suj, texte:txt, cree:now, maj:now, fil:[], luDest:false, luAuteur:true });
+      toast("Message envoyé."); render(); }
+    catch(x2) { t.querySelector("button.primary").disabled = false; ko("L'envoi n'a pas abouti. Réessayez dans un instant."); }
+    return; }
+  if (t.dataset && t.dataset.plrep) { e.preventDefault(); const txt = t.querySelector("textarea").value.trim(); if (!txt) return;
+    const L = t.dataset.cote === "dest" ? PL.recus : PL.miens, m = L.find(z => z.id === t.dataset.plrep); if (!m) return;
+    const now = new Date().toISOString(), fil = [...(m.fil || []), { qui:t.dataset.cote, texte:txt, le:now }];
+    try { await fsx().doc("messages/" + m.id).update(t.dataset.cote === "dest" ? { fil, maj:now, luAuteur:false, luDest:true } : { fil, maj:now, luDest:false, luAuteur:true }); toast("Envoyé."); }
+    catch(x2) { toast("L'envoi n'a pas abouti."); } }
+});
+let plSess = "";
+setInterval(() => { const k = S.session && S.mode === "db" ? S.session.id + "|" + monJid() : ""; if (k !== plSess) { plSess = k; parleEcouter(); } majBadgesParle(); majAnnuairePostes(); }, 2000);
 function vTableau(){
   if (role() === "commission") return vTableauCommission();
   const J = all(), act = list("actif"), cho = list("chomage"), B = bins(), c = charges();
@@ -7989,7 +8134,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227041325";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227043644";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){

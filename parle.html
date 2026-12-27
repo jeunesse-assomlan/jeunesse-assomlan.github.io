@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Je parle à mon président — Jeunesse d'Assomlan</title>
+<meta name="description" content="Écrire au président de la jeunesse d'Assomlan, à ses vice-présidents ou au secrétaire général.">
+<meta property="og:title" content="Je parle à mon président — Jeunesse d'Assomlan"><meta property="og:description" content="Écrire au président de la jeunesse d'Assomlan, à ses vice-présidents ou au secrétaire général."><meta property="og:image" content="photos/plage-assomlan-1.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{--lagune:#0D5C63;--nuit:#16324A;--ocre:#E6A04A;--bg:#F3F6F5;--card:#fff;--fg:#13252B;--mut:#5A6B70;--line:#D3DEDD;--ok:#1E7A4A;--okbg:#DDF1E5;--bad:#A3261A;--badbg:#F8DEDA}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1E26;--card:#16303B;--fg:#EAF2F1;--mut:#A8BBBF;--line:#2A4652;--ok:#5ED394;--okbg:#18392A;--bad:#FF9C8F;--badbg:#45221D}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+header{background:var(--lagune);color:#fff;padding:20px 16px 56px}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2{font-family:"Roboto",system-ui,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(26px,6vw,36px)}
+header p{margin:4px 0 0;color:#CFE6E4}
+.w{max-width:720px;margin:0 auto}
+main{padding:0 16px 32px;margin-top:-40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:grid;gap:6px;font-weight:600;margin-bottom:12px}
+input{font:16px "Source Sans 3",system-ui;padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px;background:var(--card);color:var(--fg)}
+button{font:700 16px "Source Sans 3",system-ui;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:var(--lagune);color:#fff;cursor:pointer}
+button.l{background:transparent;color:inherit;border:1px solid currentColor}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--ocre);outline-offset:2px}
+.msg{font-weight:600;margin:8px 0 0;color:var(--bad)}
+.big{font-family:"Roboto",system-ui;font-size:clamp(30px,8vw,44px);font-weight:800;line-height:1.05;margin:4px 0}
+.st{border-radius:14px;padding:16px 18px;margin:12px 0}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.bad{background:var(--badbg);color:var(--bad)}
+.st p{margin:0;color:var(--fg)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.kv b{display:block;font-size:20px}.kv span{font-size:14px;color:var(--mut)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:8px}
+.months span{text-align:center;padding:8px 2px;border-radius:8px;font-size:14px;font-weight:600}
+.months .p{background:var(--okbg);color:var(--ok)}.months .d{background:var(--badbg);color:var(--bad)}.months .f{border:1px dashed var(--line);color:var(--mut)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}th{font-size:14px;color:var(--mut)}td:last-child,th:last-child{text-align:right}
+.note{font-size:14px;color:var(--mut)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:420px){.kv{grid-template-columns:1fr 1fr}}
+
+textarea{font:16px "Source Sans 3",system-ui;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);min-height:88px;resize:vertical}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}legend{font-weight:700;padding:0 6px}
+.row{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.row .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.small{font-size:14px;min-height:36px;padding:4px 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.ok{color:var(--ok);font-weight:600}
+@media(max-width:480px){.row .two{grid-template-columns:1fr}}
+/* charte institutionnelle */
+header{background:linear-gradient(180deg,rgba(15,43,69,.72),rgba(15,43,69,.9)),url("photos/plage-assomlan-1.jpg") center 55%/cover #0F2B45;border-bottom:3px solid var(--lagune)}
+header h1{font-weight:700;letter-spacing:-.01em}
+.kick{display:block;color:#F2C58A;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.card{border-radius:6px}fieldset{border-radius:6px}.row{border-radius:6px}
+input,textarea{border-radius:3px}button{border-radius:3px;letter-spacing:.02em}
+legend{font-family:"Roboto",system-ui,sans-serif}
+footer.sf{background:#0F2B45;color:#C9D6E2;text-align:center;font-size:13px;padding:18px 16px;margin-top:8px}footer.sf b{color:#fff}
+</style>
+<link rel="icon" type="image/png" sizes="64x64" href="logo/logo-64.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<style data-justif>p,li{text-align:justify;-webkit-hyphens:auto;hyphens:auto}td p,th p,button p,[style*="text-align:center"] p{text-align:inherit}</style>
+<style data-centre>header .w > div:first-of-type,header .w .who > div{text-align:center;margin-inline:auto;flex:1}header .w > div:first-of-type p,header .w .who > div p{text-align:center}</style>
+<style data-comm>
+select{font:16px "Source Sans 3",system-ui;padding:10px 12px;border:1px solid var(--line);border-radius:3px;min-height:44px;background:var(--card);color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips input{min-height:auto}.chips label{display:flex;align-items:center;gap:8px;font-weight:500;border:1px solid var(--line);border-radius:3px;padding:6px 10px;margin:0;min-height:40px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px}.pill.ok{background:var(--okbg);color:var(--ok)}.pill.av{background:#FCEBD3;color:#8A5300}.pill.re{background:var(--badbg);color:var(--bad)}.pill.co{background:#DCEBF5;color:#16324A}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}.kpi div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;text-align:center}.kpi b{display:block;font:800 30px Roboto,system-ui;color:var(--lagune)}.kpi span{font-size:14px;color:var(--mut)}
+.prog{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--lagune),#1E7A4A)}
+.eng{display:grid;grid-template-columns:1fr;gap:12px}.eng article{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;overflow:hidden}
+.eng article.ok{border-left-color:var(--ok)}.eng article.re{border-left-color:var(--bad)}.eng article.co{border-left-color:var(--ocre)}
+.eng .t{padding:14px 16px}.eng h3{margin:6px 0 4px;font:700 17px/1.3 Roboto,system-ui}.eng .m{font-size:14px;color:var(--mut)}
+.eng img{display:block;width:100%;max-height:360px;object-fit:contain;background:#0F2B45}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.filt button{background:var(--card);color:var(--fg);border:1px solid var(--line);min-height:40px;font-size:15px}.filt button[aria-pressed="true"]{background:var(--lagune);color:#fff;border-color:var(--lagune)}
+.bar2{display:grid;grid-template-columns:minmax(90px,1fr) 2fr 44px;gap:8px;align-items:center;margin:6px 0}.bar2 .f{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.bar2 .f i{display:block;height:100%;background:var(--lagune)}
+.rep{border-left:4px solid var(--lagune);padding:6px 0 6px 12px;margin:8px 0 0}
+.opt{display:flex;align-items:center;gap:10px;font-weight:500;border:1px solid var(--line);border-radius:3px;padding:8px 12px;margin:0 0 8px}
+a.bt{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--lagune);color:#fff;font-weight:700;text-decoration:none}a.bt.wa{background:#1E8E4E}
+</style>
+</head>
+<body>
+<header><div class="w"><div><img src="logo/logo-192.png" width="64" height="64" alt="Logo de la jeunesse d'Assomlan" style="display:block;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff;margin:0 auto 10px"><span class="kick">Jeunesse d'Assomlan · Travail — Honneur — Unité</span><h1>Je parle à mon président</h1><p>Écrivez au président de la jeunesse, à un vice-président ou au secrétaire général</p></div></div></header>
+<main class="w">
+<div id="me"><section class="card"><p class="note">Chargement…</p></section></div>
+</main>
+<footer class="sf"><b>Jeunesse d'Assomlan</b> · Assomlan, S/P d'Adiaké, Côte d'Ivoire<br><a href="./" style="color:#F2C58A">Site de la jeunesse</a> · <a href="promis.html" style="color:#F2C58A">Promis, tenu</a> · <a href="diaspora.html" style="color:#F2C58A">Diaspora</a> · <a href="idees.html" style="color:#F2C58A">Idées et sondages</a> · <a href="annonces.html" style="color:#F2C58A">Annonces</a></footer>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const fmt = d => d ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" }) : "";
+const ok = !!(window.FIREBASE_CONFIG && window.firebase);
+const app = ok ? firebase.initializeApp(window.FIREBASE_CONFIG) : null, fs = ok ? app.firestore() : null;
+const lire = async id => { try { const s = await fs.doc("public/" + id).get(); return s.exists ? s.data() : null; } catch(e) { return null; } };
+const lien = location.origin + location.pathname;
+const auth = ok ? app.auth() : null; let E = null, JID = "", D = null, MI = [];
+const POSTES = [["president", "Le président de la jeunesse"], ["vp1", "Le 1er vice-président"], ["vp2", "Le 2ème vice-président"], ["vp3", "Le 3ème vice-président"], ["vp4", "Le 4ème vice-président"], ["sg", "Le secrétaire général"]];
+const dt = d => d ? new Date(d).toLocaleString("fr-FR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
+function vue(){
+  const dest = POSTES.map(([k, lib]) => { const p = D && D[k], okp = p && p.jeuneId && p.jeuneId !== JID;
+    return `<label class="opt" style="${okp ? "" : "opacity:.55"}"><input type="radio" name="a" value="${k}" ${okp ? "" : "disabled"} style="min-height:auto"> <span><b>${lib}</b>${p && p.nom ? " · " + esc(p.nom) : ""}<br><span class="note">${!p || !p.jeuneId ? "Poste à pourvoir" : p.jeuneId === JID ? "C'est vous" : p.compte ? "" : "Lira votre message dès qu'il aura son compte"}</span></span></label>`; }).join("");
+  const fil = m => `<div style="border-top:1px solid var(--line);padding:12px 0">${m.luAuteur ? "" : '<span class="pill av">Nouvelle réponse</span> '}<b>${esc(m.sujet || "Message")}</b> <span class="note">à ${esc(m.aLib)} · ${dt(m.cree)}</span><p style="white-space:pre-line;margin:6px 0 0">${esc(m.texte)}</p>
+    ${(m.fil || []).map(r => `<p class="rep" style="white-space:pre-line"><span class="note">${r.qui === "dest" ? esc(m.aLib) : "Vous"} · ${dt(r.le)}</span><br>${esc(r.texte)}</p>`).join("")}
+    <form data-m="${esc(m.id)}" style="margin-top:8px"><textarea rows="2" maxlength="2000" placeholder="Ajouter un message"></textarea><button>Envoyer</button></form></div>`;
+  $("me").innerHTML = `<section class="card"><h2 style="margin-bottom:6px">Écrire un message</h2><p class="note" style="margin:0 0 12px">Seuls vous et la personne choisie pouvez lire ce message et ses réponses.</p>
+    ${D ? `<form id="f"><div>${dest}</div><label>Objet<input id="suj" maxlength="120" placeholder="En quelques mots"></label><label>Votre message<textarea id="txt" maxlength="2000" rows="5" placeholder="Votre question, votre proposition ou votre difficulté."></textarea></label><button id="go">Envoyer</button><p class="msg" id="err" role="alert"></p></form>` : `<p>La liste des responsables n'est pas encore disponible. Réessayez plus tard.</p>`}</section>
+    <section class="card"><h2 style="margin-bottom:6px">Mes messages</h2>${MI.length ? MI.slice().sort((a, b) => String(b.maj || b.cree).localeCompare(String(a.maj || a.cree))).map(fil).join("") : '<p class="note">Aucun message pour le moment.</p>'}</section>`;
+  const f = $("f"); if (f) f.onsubmit = async e => { e.preventDefault(); const a = (f.querySelector('input[name="a"]:checked') || {}).value, t = $("txt").value.trim(), er = $("err"); er.textContent = "";
+    if (!a) { er.textContent = "Choisissez à qui vous écrivez."; return; } if (t.length < 5) { er.textContent = "Écrivez votre message."; return; }
+    $("go").disabled = true; const p = D[a], now = new Date().toISOString();
+    try { await fs.collection("messages").add({ a, aLib:POSTES.find(x => x[0] === a)[1], aJeuneId:p.jeuneId, aNom:p.nom || "", deJeuneId:JID, deNom:String(E.nom || "Jeune " + JID).slice(0, 120), sujet:$("suj").value.trim(), texte:t, cree:now, maj:now, fil:[], luDest:false, luAuteur:true }); await charger(); }
+    catch(x) { $("go").disabled = false; er.textContent = "L'envoi n'a pas abouti. Votre code a peut-être expiré : reconnectez-vous dans Ma situation."; } };
+  document.querySelectorAll("form[data-m]").forEach(fm => fm.onsubmit = async e => { e.preventDefault(); const t = fm.querySelector("textarea").value.trim(); if (!t) return;
+    const m = MI.find(x => x.id === fm.dataset.m), now = new Date().toISOString();
+    try { await fs.doc("messages/" + m.id).update({ fil:[...(m.fil || []), { qui:"auteur", texte:t, le:now }], maj:now, luDest:false, luAuteur:true }); await charger(); } catch(x) { alert("L'envoi n'a pas abouti. Reconnectez-vous dans Ma situation."); } });
+}
+async function charger(){
+  try { const s = await fs.doc("postes/directs").get(); D = s.exists ? s.data() : null; } catch(x) { D = null; }
+  try { const q = await fs.collection("messages").where("deJeuneId", "==", JID).get(); MI = q.docs.map(d => ({ ...d.data(), id:d.id })); } catch(x) { MI = []; }
+  vue();
+  for (const m of MI.filter(m => !m.luAuteur)) { try { await fs.doc("messages/" + m.id).update({ luAuteur:true }); } catch(x) {} }
+}
+(async () => { if (!ok) { $("me").innerHTML = `<section class="card"><p>Le service est momentanément indisponible.</p></section>`; return; }
+  auth.onAuthStateChanged(async u => { E = null; JID = "";
+    if (u) { try { const s = await fs.doc("espace/" + u.uid).get(); E = s.exists ? s.data() : null; } catch(x) { E = null; } }
+    if (E && E.jeuneId) { JID = String(E.jeuneId); charger(); }
+    else $("me").innerHTML = `<section class="card"><h2>Vous êtes un jeune d'Assomlan ?</h2><p>Connectez-vous d'abord dans « Ma situation » avec votre numéro et le code reçu du bureau : vous pourrez ensuite écrire au président, à un vice-président ou au secrétaire général.</p><p><a class="bt" href="ma-situation.html">Aller à Ma situation</a></p></section>`; }); })();
+}
+</script>
+</body>
+</html>
