@@ -78,6 +78,17 @@ function docRef(path){
 const membreDoc = c => { let d = null; try { d = window.droitsBase ? window.droitsBase(c) : null; } catch(e) {} return d || { compte:c.id }; };
 /* ---- comptes : chaque compte de la plateforme a son compte Firebase ---- */
 let mdpEnAttente = null; // { hash, pwd } : dernier mot de passe choisi dans la plateforme
+let mdpSession = null; // mot de passe de la connexion en cours, gardé en mémoire seulement
+/* Firebase refuse de changer un mot de passe si la connexion date de plus de quelques minutes : on se reconnecte alors tout seul. */
+async function changerMonMdp(nouveau){
+  try { await user.updatePassword(nouveau); }
+  catch(e) {
+    if (e.code !== "auth/requires-recent-login" || !mdpSession) throw e;
+    user = (await connexionAvecCode(auth, user.email, mdpSession)).user;
+    await user.updatePassword(nouveau);
+  }
+  mdpSession = nouveau;
+}
 const emailDe = async ident => { try { const s = await fs.doc("annuaire/" + ident).get(); if (s.exists && s.data().email) return s.data(); } catch(e) {} return { email:ident + "@" + DOMAINE }; };
 let second = null;
 const appSeconde = () => second || (second = firebase.initializeApp(CFG, "creation"));
@@ -112,7 +123,7 @@ async function synchroCompte(c){
   const estMoi = info && info.uid === user.uid;
   if (nouveauMdp) {
     mdpEnAttente = null;
-    if (estMoi) { await user.updatePassword(nouveauMdp); }
+    if (estMoi) { await changerMonMdp(nouveauMdp); }
     else { const n = await creerAuth(c.identifiant, nouveauMdp);
       if (info && info.uid) await fs.doc("membres/" + info.uid).delete().catch(() => {});
       await fs.doc("annuaire/" + c.identifiant).set(n);
@@ -186,17 +197,20 @@ window.FB = {
   },
   async majEspace(uid, d){ if (!user) return; await fs.doc("espace/" + uid).set(d); },
   noterMdp(pwd, h){ mdpEnAttente = { pwd, hash:h.hash }; },
+  noterActuel(pwd){ mdpSession = pwd; },
+  erreurLogin:"", // code Firebase du dernier échec de connexion
   async login(ident, pwd, pret2){
+    this.erreurLogin = "";
     try {
       if (user) { await auth.signOut(); user = null; }
       const { email } = await emailDe(ident);
       const cred = await connexionAvecCode(auth, email, pwd);
-      user = cred.user;
+      user = cred.user; mdpSession = pwd;
       const m = await fs.doc("membres/" + user.uid).get();
       if (!m.exists) { await auth.signOut(); user = null; droits = null; rebrancher(); return false; }
       droits = m.data();
       rebrancher(); await attendre(() => [...ecoutes].every(e => e.recu !== false)); if (pret2) await attendre(pret2); return true;
-    } catch(e) { return false; }
+    } catch(e) { this.erreurLogin = (e && e.code) || "inconnue"; return false; }
   },
   /* droits de chaque compte pour les règles (appelé par un compte à accès total) ; comptes sans _acces réécrits */
   async majDroits(L){
