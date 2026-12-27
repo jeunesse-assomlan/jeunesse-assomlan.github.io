@@ -58,12 +58,9 @@ input,textarea{border-radius:3px}button{border-radius:3px;letter-spacing:.02em}
 legend{font-family:"Roboto",system-ui,sans-serif}
 footer.sf{background:#0F2B45;color:#C9D6E2;text-align:center;font-size:13px;padding:18px 16px;margin-top:8px}footer.sf b{color:#fff}
 </style>
-<link rel="icon" type="image/png" sizes="64x64" href="logo/logo-64.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
-<style data-justif>p,li{text-align:justify;-webkit-hyphens:auto;hyphens:auto}td p,th p,button p,[style*="text-align:center"] p{text-align:inherit}</style>
-<style data-centre>header .w > div:first-of-type,header .w .who > div{text-align:center;margin-inline:auto;flex:1}header .w > div:first-of-type p,header .w .who > div p{text-align:center}</style>
 </head>
 <body>
-<header><div class="w"><div><img src="logo/logo-192.png" width="64" height="64" alt="Logo de la jeunesse d'Assomlan" style="display:block;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff;margin:0 auto 10px"><span class="kick">Jeunesse d'Assomlan · Travail — Honneur — Unité</span><h1>Mon CV</h1><p>Mon curriculum vitae, gardé par la jeunesse d'Assomlan</p></div><a href="ma-situation.html" style="color:#fff">Ma situation</a></div></header>
+<header><div class="w"><div><span class="kick">Jeunesse d'Assomlan · Travail — Honneur — Unité</span><h1>Mon CV</h1><p>Mon curriculum vitae, gardé par la jeunesse d'Assomlan</p></div><a href="ma-situation.html" style="color:#fff">Ma situation</a></div></header>
 <main class="w">
 <div id="v"><section class="card"><p>Chargement…</p></section></div>
 <p class="note" style="text-align:center">Votre CV n'est visible que par vous et par le bureau de la jeunesse. Il n'est jamais publié.</p>
@@ -106,7 +103,7 @@ const ligneE = e => { const i = n++; return `<div class="row" data-r="e"><label>
 function formulaire(){
   const F = liste(cv.formations), X = liste(cv.experiences), C = liste(cv.certifications), fin = +E.codeExpire || 0, h = Math.max(0, Math.floor((fin * 1000 - Date.now()) / 36e5));
   V.innerHTML = `<section class="card"><p class="note" style="margin:0">CV de</p><div class="big" style="font-size:28px">${esc(E.nom || "")}</div>
-    <p class="note">Remplissez ce que vous pouvez, puis appuyez sur « Enregistrer ». Le bureau voit votre CV et peut vous aider à le compléter. ${fin ? `Vous pouvez le modifier encore ${h > 1 ? `environ ${h} heures` : "pendant moins d'une heure"} avec ce code ; ensuite, demandez un nouveau code au bureau.` : ""}</p>
+    <p class="note">Remplissez ce que vous pouvez, puis appuyez sur « Enregistrer ». Le bureau voit votre CV et peut vous aider à le compléter. Vous pouvez le modifier quand vous voulez depuis ce téléphone.</p>
     ${cv.majLe ? `<p class="note">Dernière mise à jour : ${esc(String(cv.majLe).slice(0, 10).split("-").reverse().join("/"))}.</p>` : ""}</section>
   <form id="f" class="card" novalidate>
     <p class="note" style="margin-top:0">Une rubrique laissée vide n'apparaît pas sur votre CV.</p>
