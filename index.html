@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227100206"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227100821"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -181,7 +181,7 @@ main.wrap:focus{outline:none}
 .mod-tile:focus-visible{outline:2px solid var(--lagune);outline-offset:2px}
 .mod-t{font-weight:700;line-height:1.25}
 .mod-p{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600}.mod-p .cap-bar{flex:1}
-.pa-grp{display:grid;gap:8px}.pa-grp h4 .count{opacity:.8}.pa-s .sub2{display:block;margin-top:2px}
+.pa-grp{display:grid;gap:8px}.sv-qui{justify-self:start;font-size:.8rem;font-weight:600;color:var(--lagune)}.pa-grp h4 .count{opacity:.8}.pa-s .sub2{display:block;margin-top:2px}
 .pa-plus{font-size:.84rem;color:var(--muted)}.pa-plus summary{cursor:pointer;color:var(--lagune);padding:4px 0}
 #suiviTaches .seg{border:0;overflow:visible;border-radius:0}#suiviTaches .pa-row .btn{border:1px solid var(--line);min-height:38px}
 @media (max-width:760px){#suiviTaches .pa-row{grid-template-columns:minmax(0,1fr) auto}#suiviTaches .pa-t{grid-column:1 / -1;grid-row:1}#suiviTaches .pa-ech{grid-column:1;grid-row:2}#suiviTaches .pa-s{grid-column:2;grid-row:2;text-align:right}#suiviTaches .pa-row .btn{grid-column:1 / -1;grid-row:3;min-height:44px}}
@@ -801,6 +801,7 @@ table.flux td:first-child{white-space:normal;min-width:230px}
 .statut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 .statut-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-weight:400;color:var(--fg)}
 .statut-opt:has(input:checked){border-color:var(--nuit);box-shadow:inset 0 0 0 1px var(--nuit)}
+.statut-opt input{flex:none;width:auto;min-height:0;margin:3px 0 0}.pa-t .tm-aj,.pa-t .tm-prop{justify-self:start;margin-left:0}
 .statut-opt small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
 .perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 16px;font-size:.92rem}
 .banner.auto{background:var(--lagune-soft);color:var(--lagune)}
@@ -1427,7 +1428,7 @@ const SAISIE_FONCTION = { "Secrétaire général adjoint":["activite"], "1er Sec
 const vuesPoste = c => [...VUES_TOUS, ...((c && VUES_FONCTION[c.fonction || ""]) || [])];
 const saisiePoste = k => role() === "poste" && S.canWrite && ((SAISIE_FONCTION[(monCompte() || {}).fonction || ""]) || []).includes(k);
 const VUE_LIB = { tableau:"Tableau de bord", programme:"Programme", bureau:"Bureau", evenements:"Événements", phototheque:"Photothèque", magazine:"Magazine", activites:"Activités", modules:"Commissions et postes (suivi des tâches)", bilan:"Bilan", finances:"Finances", communication:"Communication", historique:"Historique", monmodule:"Mon module" };
-const role = () => { if (!S.session) return null; const r = S.session.role; if (r === "admin" && !accesTotal(S.comptes.get(S.session.id))) return "poste"; return r; };
+const role = () => { if (!S.session) return null; const r = S.session.role; if (r === "admin") { const c = S.comptes.get(S.session.id); if (!accesTotal(c)) return roleEff(c) === "commission" ? "commission" : "poste"; } return r; };
 const isAdmin = () => role() === "admin" || role() === "president";
 const isPresident = () => role() === "president";
 const CAN = () => S.canWrite && (isAdmin() || (S.view === "finances" && saisiePoste("finances")));
@@ -1439,7 +1440,7 @@ const VUES_GENERALES = ["tableau", "programme", "bureau"], VUES_COMMISSION = ["a
 const COMM_VUES = { "Éducation et Soutien scolaire":["soutien"], "Mentorat et Insertion":["actifs", "chomage", "tirage", "binomes", "cv"],
   "Emploi-Formation et Entrepreneuriat":["chomage", "accompagnements", "cv"], "Organisation et Relation avec la chefferie":["recensement", "actifs", "chomage", "cv", "cartes"] };
 const commAcces = () => [...COMMISSIONS, "Discipline et Civisme"];
-const maComm = () => role() === "commission" ? ((monCompte() || {}).commission || "") : "";
+const maComm = () => role() === "commission" ? commDe(monCompte()) : "";
 const porteurComm = c => "Commission " + c;
 const estMaPorteur = p => !!maComm() && (p || "").replace(" (intitulé à confirmer)", "") === porteurComm(maComm());
 const vuesCommission = c => [...VUES_GENERALES, ...VUES_COMMISSION, ...(COMM_VUES[c] || [])];
@@ -1447,6 +1448,39 @@ const GENERALES_ACT = ["Assemblée générale", "Assemblée générale d'évalua
 const actDeMaComm = a => !!maComm() && (canonComm(a.responsable || "") === maComm() || a.responsable === porteurComm(maComm()) || piloteActivite(a) === "C:" + maComm());
 const actVisible = a => !maComm() || actDeMaComm(a) || GENERALES_ACT.includes(a.type);
 const allowed = v => { if (!S.session) return false; if (v === "annonces" || v === "parle" || v === "messagerie") return true; if (v === "analyse") return allowed("recensement"); if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
+
+/* ---------- niveau « Responsable de commission » (27/12/2026) ----------
+   Enregistré comme rôle « commission » + fonction Responsable ou Adjoint : les comptes déjà créés suivent sans reprise, et les règles Firestore ne changent pas.
+   Un rôle « administrateur » posé sur une fonction de commission n'ouvre que cette commission (sauf la fiche du concepteur). */
+const FCT_RESP = ["Responsable de commission", "Adjoint au responsable de commission"], FCT_COMM = [...FCT_RESP, "Membre de commission", "Membre de la commission Discipline et Civisme"];
+ROLES.resp = "Responsable de commission"; ROLE_CHIP.resp = "ok";
+const NIV_ACCES = ["president", "admin", "controle", "resp", "commission", "utilisateur"];
+const commDe = c => { if (!c) return ""; if (c.commission || !c.jeuneId) return c.commission || ""; const b = [...S.mod.bureau.values()].find(b => b.jeuneId === c.jeuneId && b.instance === "Commission" && !b.vacant); return b ? canonComm(b.commission || "") : ""; };
+const roleEff = c => !c ? null : c.role === "admin" && !accesTotal(c) && FCT_COMM.includes(c.fonction || "") && commDe(c) ? "commission" : c.role;
+const niveauDe = c => { const r = roleEff(c); return r === "commission" && FCT_RESP.includes(c.fonction || "") ? "resp" : r; };
+/* Gère la commission : responsable, adjoint, et les membres élus de Discipline et Civisme (elle n'a pas de responsable). */
+const gereComm = () => role() === "commission" && (niveauDe(monCompte()) === "resp" || maComm() === "Discipline et Civisme");
+/* Membres d'un module. Un compte de commission ne lit pas le recensement : il reçoit les seuls noms de son équipe (commcfg/equipes), recopiés par un compte à accès total. */
+function equipeCalc(m){
+  const L = new Map(); modAffectes(m).forEach(j => L.set(j.id, full(j)));
+  modDirigeants(m).forEach(b => { if (!b.vacant && b.jeuneId) L.set(b.jeuneId, b.nom); });
+  if (m.type !== "Bureau exécutif") S.comptes.forEach(c => { if (c.actif !== false && c.jeuneId && FCT_COMM.includes(c.fonction || "") && commDe(c) === m.l.replace(/^Commission /, "")) L.set(c.jeuneId, S.jeunes.has(c.jeuneId) ? full(S.jeunes.get(c.jeuneId)) : c.nom); });
+  return [...L].map(([id, nom]) => ({ id, nom })).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
+const equipeDe = m => { if (accesTotal(monCompte())) return equipeCalc(m); const e = S.mod.commcfg.get("equipes"); return (e && e.l && e.l[m.k]) || []; };
+let equipesSig = "";
+async function majEquipes(){
+  if (!S.session || !S.canWrite || !accesTotal(monCompte()) || !S.loaded.jeunes || !S.loaded.comptes || (S.mode === "db" && !(S.modLoaded && S.modLoaded.bureau && S.modLoaded.commcfg))) return;
+  const l = Object.fromEntries(MODULES.map(m => [m.k, equipeCalc(m)]).filter(x => x[1].length)), sg = JSON.stringify(l), e = S.mod.commcfg.get("equipes");
+  if (sg === equipesSig) return; equipesSig = sg; if (e && JSON.stringify(e.l) === sg) return;
+  try { await Store.putDoc("commcfg", { id:"equipes", l, maj:new Date().toISOString() }); } catch(x) { equipesSig = ""; }
+}
+setInterval(majEquipes, 4000);
+/* Tâche confiée à un membre : il en met à jour l'avancement, sans toucher au reste. */
+const maTache = x => S.canWrite && role() === "commission" && !!x && !!x.assigneA && x.assigneA === (monCompte() || {}).jeuneId;
+const selAssigne = (id, m, x) => { const E = m ? equipeDe(m) : [], L = x.assigneA && !E.some(e => e.id === x.assigneA) ? [{ id:x.assigneA, nom:x.assigneNom || x.assigneA }, ...E] : E;
+  return `<select id="${id}"><option value="">Toute l'équipe</option>${L.map(e => `<option value="${esc(e.id)}" ${e.id === x.assigneA ? "selected" : ""}>${esc(e.nom)}</option>`).join("")}</select>${L.length ? "" : `<small>Aucun membre n'est encore affecté.</small>`}`; };
+const lireAssigne = id => { const s = $("#" + id); return !s ? {} : { assigneA:s.value, assigneNom:s.value ? s.options[s.selectedIndex].text : "" }; };
 
 /* ---------- verrou de la base : droits lus par les règles Firestore (membres/{uid}) ---------- */
 const DB_BASE = ["annonces", "config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"];
@@ -1469,7 +1503,7 @@ function droitsBase(c){
       DB_TOUTES_VUES().filter(ok).forEach(v => (DB_VUES[v] || []).forEach(x => lire.add(x)));
       const r = role(), add = L => L.forEach(x => ecr.add(x));
       if (r === "poste") { add(["tachesmod", "actions"]); const sf = SAISIE_FONCTION[c.fonction || ""] || []; if (sf.includes("activite")) add(DB_ECR_ACT); if (sf.includes("finances")) add(DB_ECR_FIN); }
-      if (r === "commission") { add(["tachesmod", "actions", ...DB_ECR_ACT]); const cm = c.commission || ""; if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
+      if (r === "commission") { add(["tachesmod", "actions"]); if (gereComm()) add(DB_ECR_ACT); const cm = commDe(c); if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
       if (r === "utilisateur") { const P = permsDe(c); if (P.includes("saisieActivites")) add(DB_ECR_ACT); if (P.includes("saisieSoutien")) add(["eleves", "seances", "evaluations", "volontaires"]); if (P.includes("saisieRencontres")) add(["binomes"]); }
       if (r !== "utilisateur" && r !== "controle" && ok("communication")) add(DB_ECR_COMM);
       if (typeof annPeutC === "function" && annPeutC(c)) add(["annonces", "public"]);
@@ -1495,9 +1529,9 @@ const delivre = c => !!c && c.actif !== false && (c.role === "president" || (c.r
 const canGrant = () => S.canWrite && delivre(monCompte());
 /* Saisies secondaires ouvertes aux utilisateurs habilites. */
 const canAct = k => CAN() || (k === "activite" && saisiePoste("activite")) || (S.canWrite && (aPerm(k === "activite" ? "saisieActivites" : k === "soutien" ? "saisieSoutien" : "saisieRencontres")
-  || (role() === "commission" && (k === "activite" || (k === "soutien" ? maComm() === "Éducation et Soutien scolaire" : maComm() === "Mentorat et Insertion")))));
+  || (role() === "commission" && (k === "activite" ? gereComm() : (k === "soutien" ? maComm() === "Éducation et Soutien scolaire" : maComm() === "Mentorat et Insertion")))));
 const canExport = () => (role() !== "utilisateur" && role() !== "commission") || aPerm("exports");
-const canPact = a => CAN() || (S.canWrite && role() === "poste" && !!a && !!monModule() && piloteAction(a) === monModule().k) || (S.canWrite && role() === "commission" && !!a && (estMaPorteur(a.porteur) || piloteAction(a) === "C:" + maComm()));
+const canPact = a => CAN() || (S.canWrite && role() === "poste" && !!a && !!monModule() && piloteAction(a) === monModule().k) || (S.canWrite && role() === "commission" && !!a && (gereComm() || maTache(a)) && (estMaPorteur(a.porteur) || piloteAction(a) === (monModule() || {}).k));
 const comptes = () => [...S.comptes.values()].sort((a, b) => ROLE_ORDRE.indexOf(a.role) - ROLE_ORDRE.indexOf(b.role) || (a.nom || "").localeCompare(b.nom || "", "fr"));
 const fonctionDe = c => c.role === "president" ? "Président de la jeunesse" : estGP(c) ? [c.fonction, "Gestionnaire principal du site"].filter(Boolean).join(" · ") : (c.fonction || "");
 /* Ce que l'auteur peut faire sur un compte donne. */
@@ -2018,30 +2052,30 @@ function vAdministration(){
   const gest = C.filter(c => c.role === "president" || c.role === "admin");
   const sens = J.filter(estSensible).slice(0, 12);
   const types = ["Recensement","Tirage","Mentorat","Accompagnement","Activité","Finances","Programme","Comptes","Annulation","Retrait"];
-  const rows = C.filter(c => (!F.gst || c.role === F.gst) && (!F.get || (F.get === "suspendu" ? c.actif === false : c.actif !== false)) && (!F.gq || `${c.nom} ${c.identifiant} ${c.fonction}`.toLowerCase().includes(F.gq.toLowerCase())));
+  const rows = C.filter(c => (!F.gst || niveauDe(c) === F.gst) && (!F.get || (F.get === "suspendu" ? c.actif === false : c.actif !== false)) && (!F.gq || `${c.nom} ${c.identifiant} ${c.fonction}`.toLowerCase().includes(F.gq.toLowerCase())));
   const nb = r => C.filter(c => c.role === r && c.actif !== false).length;
   const delivreurs = C.filter(delivre);
   return `<section class="view">
-  <div class="view-head"><div><h2>Gestionnaires et statuts</h2><p>Les statuts sont délivrés par le président de la jeunesse, les vice-présidents et le secrétaire général. Les administrateurs ont accès à toutes les fonctionnalités ; les utilisateurs n'accèdent qu'aux fonctionnalités secondaires qui leur sont attribuées.</p></div>
+  <div class="view-head"><div><h2>Gestionnaires et statuts</h2><p>Les statuts sont délivrés par le président de la jeunesse, les vice-présidents et le secrétaire général. L'accès total est réservé au président, aux vice-présidents, au secrétaire général et au concepteur du site. Un responsable de commission gère sa seule commission ; les utilisateurs n'accèdent qu'aux fonctionnalités secondaires qui leur sont attribuées.</p></div>
     <div class="actions">${G ? `<button class="btn primary" id="newCompte">${ICON.plus} Créer un compte</button>` : ""}</div></div>
   ${G ? "" : `<div class="banner ro"><b>Consultation.</b> En tant qu'administrateur, vous voyez la liste des gestionnaires ; seuls le président, les vice-présidents et le secrétaire général délivrent ou retirent les statuts.</div>`}
   ${panneauGP()}
   ${panneauARelier()}
   <div class="kpis">
     <div class="kpi ocre"><span class="lab">Délivrent les statuts</span><span class="val num">${delivreurs.length}</span><span class="hint">${delivreurs.map(c => esc(c.nom)).join(", ") || "—"}</span></div>
-    <div class="kpi nuit"><span class="lab">Administrateurs</span><span class="val num">${nb("admin") + nb("president")}</span><span class="hint">accès total</span></div>
+    <div class="kpi nuit"><span class="lab">Accès total</span><span class="val num">${C.filter(c => c.actif !== false && accesTotal(c)).length}</span><span class="hint">${C.filter(c => c.actif !== false && niveauDe(c) === "resp").length} responsable(s) ou adjoint(s) de commission</span></div>
     <div class="kpi lag"><span class="lab">Utilisateurs</span><span class="val num">${nb("utilisateur")}</span><span class="hint">fonctionnalités secondaires</span></div>
     <div class="kpi"><span class="lab">Commissaires aux comptes</span><span class="val num">${nb("controle")}</span><span class="hint">${C.filter(c => c.actif === false).length} compte(s) suspendu(s)</span></div>
   </div>
   <div class="panel"><h3>Comptes d'accès</h3>
     <div class="toolbar" style="margin-bottom:10px"><input type="search" id="gq" placeholder="Nom, identifiant, fonction…" value="${esc(F.gq || "")}" aria-label="Rechercher un compte">
-      <select id="gst" class="field" aria-label="Statut"><option value="">Tous les statuts</option>${ROLE_ORDRE.map(r => `<option value="${r}" ${F.gst === r ? "selected" : ""}>${ROLES[r]}</option>`).join("")}</select>
+      <select id="gst" class="field" aria-label="Statut"><option value="">Tous les statuts</option>${NIV_ACCES.map(r => `<option value="${r}" ${F.gst === r ? "selected" : ""}>${ROLES[r]}</option>`).join("")}</select>
       <select id="get" class="field" aria-label="État"><option value="">Actifs et suspendus</option><option value="actif" ${F.get === "actif" ? "selected" : ""}>Actifs</option><option value="suspendu" ${F.get === "suspendu" ? "selected" : ""}>Suspendus</option></select>
       <span class="num" style="color:var(--muted);font-size:.88rem">${rows.length} sur ${C.length}</span></div>
     <div class="table-wrap"><table><thead><tr><th>Titulaire</th><th>Identifiant</th><th>Statut</th><th>Accès</th><th>État</th><th>Dernière connexion</th><th>Délivré par</th><th></th></tr></thead><tbody>
     ${rows.map(c => { const d = droitsSur(c); return `<tr><td><b>${esc(c.nom)}</b>${c.role !== "president" && !compteRelie(c) ? ` <span class="chip bad">à relier au recensement</span>` : c.jeuneId && S.jeunes.has(c.jeuneId) ? `<div class="sub2 mono">${esc(c.jeuneId)}</div>` : ""}${fonctionDe(c) ? `<div class="sub2">${esc(fonctionDe(c))}</div>` : ""}</td><td class="mono">${esc(c.identifiant)}</td>
-      <td><span class="chip ${ROLE_CHIP[c.role]}">${esc(posteLib(c))}</span>${posteDe(c) && c.role !== "president" ? `<div class="sub2">${esc(ROLES[c.role])}</div>` : ""}${delivre(c) ? `<div class="sub2" style="color:var(--ocre);font-weight:600">délivre les statuts</div>` : ""}</td>
-      <td style="font-size:.82rem;min-width:180px">${c.role === "commission" ? `Commission ${esc(c.commission || "—")} : ses menus et les informations générales` : c.role === "utilisateur" ? (permsDe(c).map(p => PERM[p] ? PERM[p].l : p).map(esc).join(" · ") || "Tableau de bord seulement") : c.role === "controle" ? "Menus communs + " + menusLib(VUES_CONTROLE) + " (consultation)" : accesTotal(c) ? "Toutes les fonctionnalités" : "Menus communs + " + (menusLib((VUES_FONCTION[c.fonction || ""]) || []) || "aucun menu propre")}</td>
+      <td><span class="chip ${ROLE_CHIP[niveauDe(c)]}">${esc(posteLib(c))}</span>${posteDe(c) && c.role !== "president" ? `<div class="sub2">${esc(ROLES[niveauDe(c)])}</div>` : ""}${delivre(c) ? `<div class="sub2" style="color:var(--ocre);font-weight:600">délivre les statuts</div>` : ""}</td>
+      <td style="font-size:.82rem;min-width:180px">${roleEff(c) === "commission" ? `Commission ${esc(commDe(c) || "—")} : ${niveauDe(c) === "resp" ? "gère ses tâches, ses activités et ses comptes rendus" : "consultation et tâches qui lui sont confiées"}` : c.role === "utilisateur" ? (permsDe(c).map(p => PERM[p] ? PERM[p].l : p).map(esc).join(" · ") || "Tableau de bord seulement") : c.role === "controle" ? "Menus communs + " + menusLib(VUES_CONTROLE) + " (consultation)" : accesTotal(c) ? "Toutes les fonctionnalités" : "Menus communs + " + (menusLib((VUES_FONCTION[c.fonction || ""]) || []) || "aucun menu propre")}</td>
       <td>${c.actif === false ? `<span class="chip bad">Suspendu</span>` : `<span class="chip ok">Actif</span>`}${c.doitChanger ? `<div class="sub2">mot de passe provisoire</div>` : ""}</td>
       <td class="num" style="white-space:nowrap">${c.derniereConnexion ? esc(fmtDT(c.derniereConnexion)) : "Jamais"}</td>
       <td style="font-size:.82rem">${esc(c.statutPar || c.creePar || "—")}${c.statutLe ? `<div class="sub2">${fmtDate(c.statutLe)}</div>` : ""}</td>
@@ -2075,8 +2109,8 @@ function vAdministration(){
 function openCompte(id){
   const c = id ? S.comptes.get(id) : null, d = droitsSur(c);
   if (!d.ok || (c && d.soiMeme)) { toast(d.motif || "Utilisez « Mon compte » pour votre propre compte."); return; }
-  const P = isPresident(), roleAct = c ? c.role : "utilisateur", perms = c ? permsDe(c) : PERMS_DEFAUT;
-  const statuts = ROLE_ORDRE.filter(r => r !== "president" || P || estConcepteur());
+  const P = isPresident(), roleAct = c ? niveauDe(c) : "utilisateur", perms = c ? permsDe(c) : PERMS_DEFAUT;
+  const statuts = NIV_ACCES.filter(r => r !== "president" || P || estConcepteur());
   const fonctions = FONCTIONS.filter(f => P || estConcepteur() || !FONCTIONS_DELIVRANTES.includes(f) || (c && c.fonction === f));
   $("#layer").innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="ccT"><form class="sheet wide" id="ccForm" novalidate>
     <header><h3 id="ccT">${c ? "Gérer le compte" : "Créer un compte"}</h3>${c ? `<span class="mono" style="margin-left:auto;color:var(--muted)">${esc(c.identifiant)}</span>` : ""}</header>
@@ -2087,8 +2121,8 @@ function openCompte(id){
       <label class="f"><span>Fonction au sein de la jeunesse</span><select id="ccFonction" ${c && c.role === "president" ? "disabled" : ""}><option value="">—</option>${fonctions.map(f => `<option ${c && c.fonction === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
         <small>${P ? "Les fonctions « Vice-président » et « Secrétaire général », avec le statut d'administrateur, permettent de délivrer les statuts." : "Seul le président attribue les fonctions de vice-président et de secrétaire général."}</small></label>
       ${c ? "" : `<label class="f"><span>Identifiant de connexion</span><input type="text" id="ccId" maxlength="40" autocapitalize="none" spellcheck="false"><small>Lettres sans accent, chiffres, point ou tiret (3 à 40 caractères).</small></label>`}
-      <label class="f full"><span>Niveau d'accès</span><div class="statut-grid">${statuts.map(r => `<label class="statut-opt"><input type="radio" name="ccRole" value="${r}" ${roleAct === r ? "checked" : ""}><span><b>${ROLES[r]}</b><small>${{ president:"Passation de la présidence : accès total et délivrance des statuts.", admin:"Accès total à toutes les fonctionnalités.", controle:"Consultation de tous les états, finances et historique compris, sans saisie.", commission:"Menus de sa commission (tâches, activités, outils propres) et informations générales.", utilisateur:"Accès limité aux fonctionnalités secondaires cochées ci-dessous." }[r]}</small></span></label>`).join("")}</div></label>
-      <fieldset class="full" id="ccCommW" ${roleAct === "commission" ? "" : "hidden"}><legend>Commission du titulaire</legend>
+      <label class="f full"><span>Niveau d'accès</span><div class="statut-grid">${statuts.map(r => `<label class="statut-opt"><input type="radio" name="ccRole" value="${r}" ${roleAct === r ? "checked" : ""}><span><b>${ROLES[r]}</b><small>${{ president:"Passation de la présidence : accès total et délivrance des statuts.", admin:"Accès total pour les vice-présidents et le secrétaire général ; pour les autres postes, menus de leur fonction.", controle:"Consultation de tous les états, finances et historique compris, sans saisie.", resp:"Gère sa seule commission : ajoute, confie et suit les tâches, saisit les activités et les comptes rendus, voit ses membres. Vaut aussi pour l'adjoint.", commission:"Consulte sa commission et met à jour les tâches qui lui sont confiées.", utilisateur:"Accès limité aux fonctionnalités secondaires cochées ci-dessous." }[r]}</small></span></label>`).join("")}</div></label>
+      <fieldset class="full" id="ccCommW" ${["resp", "commission"].includes(roleAct) ? "" : "hidden"}><legend>Commission du titulaire</legend>
         <label class="f"><span>Commission</span><select id="ccComm"><option value="">—</option>${commAcces().map(x => `<option ${c && c.commission === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
         <small>Le titulaire n'accède qu'aux menus de cette commission — son plan d'actions, ses activités et, le cas échéant, ses outils propres — ainsi qu'au tableau de bord, au programme et au bureau.</small></label></fieldset>
       <fieldset class="full" id="ccPermsW" ${roleAct === "utilisateur" ? "" : "hidden"}><legend>Fonctionnalités secondaires attribuées</legend>
@@ -2102,13 +2136,16 @@ function openCompte(id){
   $("#ccNom").focus(); $("#ccCancel").onclick = closeLayer;
   if ($("#ccJeune")) $("#ccJeune").onchange = () => { const j = S.jeunes.get($("#ccJeune").value); if (j) $("#ccNom").value = full(j); const k = j && posteNomme(j.id); if (k && $("#ccPoste") && !$("#ccPoste").value && SPK[k] && (SPK[k].role !== "president" || isPresident() || estConcepteur())) { $("#ccPoste").value = k; appliquerPoste(); } };
   if ($("#ccPoste")) { $("#ccPoste").onchange = appliquerPoste; if ($("#ccPoste").value) appliquerPoste(); }
-  document.querySelectorAll('input[name="ccRole"]').forEach(x => x.onchange = () => { const rr = document.querySelector('input[name="ccRole"]:checked').value; $("#ccPermsW").hidden = rr !== "utilisateur"; $("#ccCommW").hidden = rr !== "commission"; });
+  document.querySelectorAll('input[name="ccRole"]').forEach(x => x.onchange = e => { const rr = document.querySelector('input[name="ccRole"]:checked').value, F = $("#ccFonction"); $("#ccPermsW").hidden = rr !== "utilisateur"; $("#ccCommW").hidden = !["resp", "commission"].includes(rr);
+    if (e.isTrusted && !F.disabled) { if (rr === "resp" && !FCT_RESP.includes(F.value)) F.value = FCT_RESP[0]; else if (rr === "commission" && (FCT_RESP.includes(F.value) || !FCT_COMM.includes(F.value))) F.value = "Membre de commission"; else if (!["resp", "commission"].includes(rr) && FCT_COMM.includes(F.value)) F.value = ""; accorderPoste(); } });
+  $("#ccFonction").onchange = () => { const f = $("#ccFonction").value, concept = $("#ccJeune") && $("#ccJeune").value === FICHE_CONCEPTEUR, n = concept ? "admin" : FCT_RESP.includes(f) ? "resp" : FCT_COMM.includes(f) ? "commission" : /^Commissaire/.test(f) ? "controle" : f === "Membre de la jeunesse" ? "utilisateur" : f ? "admin" : "", x = n && document.querySelector(`input[name="ccRole"][value="${n}"]`); if (x) { x.checked = true; x.dispatchEvent(new Event("change")); } if (f === FCT_COMM[3]) $("#ccComm").value = "Discipline et Civisme"; accorderPoste(); };
+  $("#ccComm").onchange = accorderPoste;
   document.querySelectorAll("[data-perm]").forEach(x => x.onchange = () => { const dep = PERM_DEP[x.dataset.perm]; if (x.checked && dep) document.querySelector(`[data-perm="${dep}"]`).checked = true;
     if (!x.checked) Object.entries(PERM_DEP).forEach(([k, v]) => { if (v === x.dataset.perm) document.querySelector(`[data-perm="${k}"]`).checked = false; }); });
   $("#ccForm").onsubmit = async e => {
     e.preventDefault();
     const err = t => { const x = $("#ccErr"); x.textContent = t; x.hidden = false; };
-    const nom = $("#ccNom").value.trim(), fonction = c && c.role === "president" ? (c.fonction || "") : $("#ccFonction").value, r = document.querySelector('input[name="ccRole"]:checked').value, pwd = $("#ccPwd").value, actif = $("#ccActif") ? $("#ccActif").checked : true;
+    const nom = $("#ccNom").value.trim(), fonction = c && c.role === "president" ? (c.fonction || "") : $("#ccFonction").value, nv = document.querySelector('input[name="ccRole"]:checked').value, r = nv === "resp" ? "commission" : nv, pwd = $("#ccPwd").value, actif = $("#ccActif") ? $("#ccActif").checked : true;
     const pr = [...document.querySelectorAll("[data-perm]:checked")].map(x => x.dataset.perm);
     const comm = $("#ccComm").value;
     const jid = $("#ccJeune") ? $("#ccJeune").value : (c ? c.jeuneId || "" : "");
@@ -2116,7 +2153,10 @@ function openCompte(id){
     if (jid && [...S.comptes.values()].some(x => x.jeuneId === jid && (!c || x.id !== c.id))) return err("Ce jeune a déjà un compte d'accès.");
     if (!nom) return err("Renseignez le nom du titulaire.");
     if (r === "commission" && !comm) return err("Choisissez la commission du titulaire.");
-    { const pk = $("#ccPoste") ? $("#ccPoste").value : "", p = SPK[pk];
+    if (FCT_COMM.includes(fonction) && r !== "commission" && jid !== FICHE_CONCEPTEUR) return err(`Le niveau « ${ROLES[nv]} » ne correspond pas à la fonction « ${fonction} » : choisissez « ${FCT_RESP.includes(fonction) ? ROLES.resp : ROLES.commission} ».`);
+    if (nv === "resp" && !FCT_RESP.includes(fonction)) return err("Le niveau « Responsable de commission » demande la fonction de responsable ou d'adjoint au responsable.");
+    if (nv === "commission" && FCT_RESP.includes(fonction)) return err("Un responsable ou son adjoint reçoit le niveau « Responsable de commission ».");
+    { const pk = $("#ccPoste") ? $("#ccPoste").value : "", p = SPK[pk] || (fonction === FCT_RESP[0] && comm ? SPK["resp:" + comm] : null);
       if (p && (roleDuPoste(p, jid) !== r || (r !== "president" && p.f !== fonction) || (p.comm && p.comm !== comm))) return err("Le statut et la fonction ne correspondent plus au poste choisi : choisissez « Réglage manuel » ou reprenez le poste.");
       if (p && p.uniq && r !== "president") { const autre = [...S.comptes.values()].find(x => x.actif !== false && (!c || x.id !== c.id) && posteDe(x) === p); if (autre) return err(`Le poste « ${p.l} » est déjà attribué à ${autre.nom}. Retirez-le d'abord de son compte.`); } }
     if (!P && !estConcepteur() && (r === "president" || (FONCTIONS_DELIVRANTES.includes(fonction) && (!c || c.fonction !== fonction)))) return err("Seuls le président et le concepteur du site attribuent la présidence, la vice-présidence et le secrétariat général.");
@@ -2139,8 +2179,8 @@ function openCompte(id){
       if (pwd) Object.assign(rec, await hashPwd(pwd), { doitChanger:true });
       await Store.putCompte(rec); S.comptes.set(rec.id, rec);
       const ch = [];
-      if (!c) ch.push(`création du compte de ${nom} (${ident}) : statut ${ROLES[r].toLowerCase()}${fonction ? `, fonction ${fonction.toLowerCase()}` : ""}${r === "utilisateur" ? ` ; accès : ${pr.map(p => PERM[p].l.toLowerCase()).join(", ") || "tableau de bord seulement"}` : ""}${r === "commission" ? ` ; commission : ${comm}` : ""}`);
-      else { if (c.nom !== nom) ch.push(`nom : ${c.nom} → ${nom}`); if (c.role !== r) ch.push(`statut : ${ROLES[c.role]} → ${ROLES[r]}`);
+      if (!c) ch.push(`création du compte de ${nom} (${ident}) : statut ${ROLES[nv].toLowerCase()}${fonction ? `, fonction ${fonction.toLowerCase()}` : ""}${r === "utilisateur" ? ` ; accès : ${pr.map(p => PERM[p].l.toLowerCase()).join(", ") || "tableau de bord seulement"}` : ""}${r === "commission" ? ` ; commission : ${comm}` : ""}`);
+      else { if (c.nom !== nom) ch.push(`nom : ${c.nom} → ${nom}`); if (niveauDe(c) !== nv) ch.push(`statut : ${ROLES[niveauDe(c)]} → ${ROLES[nv]}`);
         if ((c.fonction || "") !== fonction) ch.push(`fonction : ${c.fonction || "—"} → ${fonction || "—"}`);
         if (r === "commission" && (c.commission || "") !== comm) ch.push(`commission : ${c.commission || "—"} → ${comm}`);
         if (r === "utilisateur" && JSON.stringify(permsDe(c)) !== JSON.stringify(pr)) ch.push(`accès : ${pr.map(p => PERM[p].l.toLowerCase()).join(", ") || "tableau de bord seulement"}`);
@@ -2150,6 +2190,12 @@ function openCompte(id){
       closeLayer(); toast(c ? "Compte mis à jour." : "Compte créé. Communiquez l'identifiant et le mot de passe provisoire à son titulaire."); render();
     } catch(x) { $("#ccSave").disabled = false; err(errText(x)); }
   };
+}
+/* Réglage à la main : la liste « Statut : poste au bureau » suit la fonction, le niveau et la commission choisis. */
+function accorderPoste(){
+  const P = $("#ccPoste"); if (!P) return; const n = document.querySelector('input[name="ccRole"]:checked').value;
+  const q = n === "president" ? null : posteDe({ role:n === "resp" ? "commission" : n, fonction:$("#ccFonction").value, commission:$("#ccComm").value, jeuneId:$("#ccJeune") ? $("#ccJeune").value : "" }); P.value = q ? q.k : "";
+  const i = $("#ccPosteInfo"); if (i) i.textContent = q ? `Accès : ${n === "admin" && q.comm ? "Toutes les fonctionnalités (concepteur du site)" : accesPoste(q)}.${moduleDePoste(q) ? ` Module : ${moduleDePoste(q)}.` : ""}` : "Réglage manuel : statut et fonction ci-dessous.";
 }
 function basculerSuspension(id){
   const c = S.comptes.get(id), d = droitsSur(c); if (!c || !d.ok || d.soiMeme) { toast(d.motif || "Action impossible."); return; }
@@ -3786,11 +3832,11 @@ function openActionPlan(id){
   const a = S.mod.actions.get(id); if (!a) return;
   sheet.peut = canPact(a); const err = sheet("fPact", "Mettre à jour une action",
     `<div class="full"><p style="margin:0 0 4px"><b>${esc(a.porteur)}</b></p><p style="margin:0">${esc(a.action)}</p><p class="sub2" style="margin:6px 0 0">Échéance : ${esc(a.echeanceLib)}${echeanceAction(a) ? ` (${fmtDate(echeanceAction(a))})` : ""} · Livrable : ${esc(a.livrable)}</p></div>`
-    + fld("Commission ou poste pilote", selPilote("paPil", piloteAction(a), CAN() ? "" : "disabled"), "full") + fld("État", sel("paStat", ASTAT, a.statut || "À faire")) + fld("Réalisée le", inp("paDate", a.realiseLe, "date", `max="${today()}"`))
+    + fld("Commission ou poste pilote", selPilote("paPil", piloteAction(a), CAN() ? "" : "disabled"), "full") + (CAN() || gereComm() || role() === "poste" ? fld("Confiée à", selAssigne("paAss", MODK[piloteAction(a)] || monModule(), a), "full") : "") + fld("État", sel("paStat", ASTAT, a.statut || "À faire")) + fld("Réalisée le", inp("paDate", a.realiseLe, "date", `max="${today()}"`))
     + fld("Commentaire ou référence du livrable", txa("paCom", a.commentaire, 2), "full"));
   $("#fPact").onsubmit = async ev => { ev.preventDefault(); if (!canPact(a)) return;
     const stt = val("paStat"); if (stt === "Réalisée" && !val("paDate")) return err("Indiquez la date de réalisation.");
-    const d = { ...a, ...(CAN() ? { pilote:val("paPil") } : {}), statut:stt, realiseLe:stt === "Réalisée" ? val("paDate") : "", commentaire:val("paCom"), majPar:moi().nom, majLe:new Date().toISOString() };
+    const d = { ...a, ...(CAN() ? { pilote:val("paPil") } : {}), ...lireAssigne("paAss"), statut:stt, realiseLe:stt === "Réalisée" ? val("paDate") : "", commentaire:val("paCom"), majPar:moi().nom, majLe:new Date().toISOString() };
     try { await saveDoc("actions", d, "Bureau", `Plan d'actions — ${a.porteur} : « ${a.action} » ${stt === "Réalisée" ? `réalisée le ${fmtDate(d.realiseLe)}` : `passe à l'état « ${stt} »`}.`); } catch(x) { err(errText(x)); } };
 }
 
@@ -3843,13 +3889,13 @@ const STATUTS_POSTE = (() => { const L = [], A = (g, k, l, role, f, o) => L.push
 const SPK = Object.fromEntries(STATUTS_POSTE.map(p => [p.k, p]));
 const roleDuPoste = (p, jid) => p.comm && jid === FICHE_CONCEPTEUR ? "admin" : p.role;
 const posteDe = c => { if (!c) return null; if (c.role === "president") return SPK.president;
-  return STATUTS_POSTE.find(p => p.k !== "president" && roleDuPoste(p, c.jeuneId) === c.role && p.f === (c.fonction || "") && (!p.comm || p.comm === (c.commission || ""))) || null; };
-const posteLib = c => { const p = posteDe(c); return p ? p.l : (ROLES[c.role] + (c.fonction ? " · " + c.fonction : "")); };
+  return STATUTS_POSTE.find(p => p.k !== "president" && roleDuPoste(p, c.jeuneId) === roleEff(c) && p.f === (c.fonction || "") && (!p.comm || p.comm === commDe(c))) || null; };
+const posteLib = c => { const p = posteDe(c); return p ? p.l : (ROLES[niveauDe(c)] + (c.fonction ? " · " + c.fonction : "")); };
 const menusLib = L => L.map(v => VUE_LIB[v] || v).join(", ");
 const accesPoste = p => p.role === "president" ? "Toutes les fonctionnalités, passation de la présidence" : p.role === "admin" && FONCTIONS_TOTALES.includes(p.f) ? "Toutes les fonctionnalités"
   : p.role === "admin" ? `Menus communs + ${VUES_FONCTION[p.f] ? menusLib(VUES_FONCTION[p.f]) : "aucun menu propre"}${SAISIE_FONCTION[p.f] ? ` (saisie : ${SAISIE_FONCTION[p.f].includes("finances") ? "finances" : "activités et comptes rendus"})` : ""}`
   : p.role === "controle" ? `Menus communs + ${menusLib(VUES_CONTROLE)} (consultation, sans saisie)`
-  : p.role === "commission" ? `Menus de la commission ${p.comm}, tableau de bord, programme et bureau` : p.perms ? "Tableau de bord, programme, bureau (consultation)" : "Accès cochés un à un";
+  : p.role === "commission" ? (FCT_RESP.includes(p.f) || p.comm === "Discipline et Civisme" ? `Gère la commission ${p.comm} (tâches, activités, comptes rendus), sans accès aux autres` : `Consulte la commission ${p.comm} et met à jour les tâches qui lui sont confiées`) : p.perms ? "Tableau de bord, programme, bureau (consultation)" : "Accès cochés un à un";
 const moduleDePoste = p => { if (p.role === "president") return "Président de la jeunesse"; if (p.comm) return p.comm === "Discipline et Civisme" ? "Commission Discipline et Civisme" : "Commission " + p.comm;
   const m = MODULES.find(m => (m.type === "Bureau exécutif" && m.poste === p.f) || (m.s && (m.s.postes || []).includes(p.f))); return m ? m.l : ""; };
 /* poste du jeune s'il est deja nomme dans le bureau */
@@ -3867,7 +3913,7 @@ function posteSelect(c){ const cur = posteDe(c), P = isPresident(), grp = [...ne
   return `<label class="f full"><span>Statut : poste au bureau</span><select id="ccPoste"><option value="">Réglage manuel (statut et fonction ci-dessous)</option>${grp.map(g => `<optgroup label="${esc(g)}">${STATUTS_POSTE.filter(p => p.g === g).map(p => `<option value="${esc(p.k)}" ${cur && cur.k === p.k ? "selected" : ""} ${p.role === "president" && !P && !estConcepteur() ? "disabled" : ""}>${esc(p.l)}</option>`).join("")}</optgroup>`).join("")}</select>
     <small id="ccPosteInfo">Choisir le poste règle d'un coup le statut, la fonction, la commission et le module du titulaire.</small></label>`; }
 function appliquerPoste(){ const k = $("#ccPoste") ? $("#ccPoste").value : ""; const p = SPK[k], info = $("#ccPosteInfo"); if (!p) { if (info) info.textContent = "Réglez ci-dessous le statut et la fonction."; return; }
-  const jid0 = $("#ccJeune") ? $("#ccJeune").value : ""; const r = document.querySelector(`input[name="ccRole"][value="${roleDuPoste(p, jid0)}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change")); }
+  const jid0 = $("#ccJeune") ? $("#ccJeune").value : ""; const r = document.querySelector(`input[name="ccRole"][value="${(x => x === "commission" && FCT_RESP.includes(p.f) ? "resp" : x)(roleDuPoste(p, jid0))}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change")); }
   const f = $("#ccFonction"); if (f && !f.disabled) f.value = p.f; if (p.comm && $("#ccComm")) $("#ccComm").value = p.comm;
   if (p.perms) document.querySelectorAll("[data-perm]").forEach(x => { x.checked = p.perms.includes(x.dataset.perm); });
   if (info) { const md = moduleDePoste(p); info.textContent = `Accès : ${roleDuPoste(p, jid0) === "admin" && p.comm ? "Toutes les fonctionnalités (concepteur du site)" : accesPoste(p)}.${md ? ` Module : ${md}.` : ""}${FONCTIONS_DELIVRANTES.includes(p.f) || p.role === "president" ? " Délivre les statuts." : ""}`; } }
@@ -3878,7 +3924,7 @@ function panneauPostes(){ const C = comptes().filter(c => c.actif !== false), gr
     ${grp.map(g => `<tr><th colspan="4" style="background:var(--surface-2,#f3f5f6);text-align:left">${esc(g)}</th></tr>${STATUTS_POSTE.filter(p => p.g === g).map(ligne).join("")}`).join("")}
     <tr><th colspan="4" style="background:var(--surface-2,#f3f5f6);text-align:left">Commissions (pour chacune des ${COMMISSIONS.length} commissions)</th></tr>
     ${["Responsable de la commission", "Adjoint au responsable", "Membre de la commission"].map((l, i) => { const ks = STATUTS_POSTE.filter(p => p.k.startsWith(["resp:", "adj:", "mbr:"][i])), t = C.filter(c => ks.includes(posteDe(c)));
-      return `<tr><td><b>${l}</b></td><td style="font-size:.85rem">Menus de sa commission, tableau de bord, programme et bureau</td><td style="font-size:.85rem">Module de sa commission</td><td style="font-size:.85rem">${t.length ? t.map(c => `${esc(c.nom)} <span class="sub2">(${esc(c.commission || "")})</span>`).join(", ") : `<span class="sub2">aucun compte</span>`}</td></tr>`; }).join("")}
+      return `<tr><td><b>${l}</b></td><td style="font-size:.85rem">${i < 2 ? "Gère sa commission : tâches, activités, comptes rendus, membres" : "Consulte sa commission, met à jour les tâches qui lui sont confiées"}</td><td style="font-size:.85rem">Module de sa commission</td><td style="font-size:.85rem">${t.length ? t.map(c => `${esc(c.nom)} <span class="sub2">(${esc(c.commission || "")})</span>`).join(", ") : `<span class="sub2">aucun compte</span>`}</td></tr>`; }).join("")}
     </tbody></table></div></div>`; }
 
 const modLabel = k => { const m = MODK[k]; return !m ? "" : m.type === "Commission" ? "Commission " + m.l : m.l; };
@@ -4060,21 +4106,22 @@ function suiviStats(m){
   return { L, total:L.length, fait:n("fait"), cours:n("cours"), retard:L.filter(x => x.retard).length, bientot:suite.filter(x => x.ech >= today() && x.ech <= lim).length, suite, prochaine:suite.find(x => !x.retard), taux:L.length ? n("fait") / L.length : 0 };
 }
 const svChip = x => x.retard ? `<span class="chip bad">En retard</span>` : `<span class="chip ${(x.a ? ASTAT_CHIP : TM_CHIP)[x.statut] || "full"}">${esc(x.statut)}</span>`;
+const svQui = x => !x.assigneA ? "" : `<span class="sv-qui">${x.assigneA === (monCompte() || {}).jeuneId ? "Confiée à vous" : "Confiée à " + esc(x.assigneNom || x.assigneA)}</span>`;
 function suiviLigne(m, x){
   const cl = `pa-row ${x.retard ? "late" : ""} ${x.etat === "fait" ? "done" : ""}`, enCours = x.retard && x.etat === "cours" ? `<span class="sub2">commencée</span>` : "";
   if (x.a) { const a = x.a, port = modDeTexte(a.porteur), d = [["Livrable attendu", a.livrable], ["Appui", a.appui], ["Indicateur", a.indicateur]].filter(z => z[1]);
-    return `<div class="${cl}"><div class="pa-t"><span class="pa-txt">${esc(a.action)}</span>${x.ailleurs ? `<span class="sub2">Pilotée par : ${esc(modLabel(x.ailleurs))} (comptée dans son suivi)</span>` : port !== m.k ? `<span class="sub2">Inscrite au plan de : ${esc(labelPorteur(a.porteur))}</span>` : ""}${a.commentaire ? `<span class="sub2">${esc(a.commentaire)}</span>` : ""}
+    return `<div class="${cl}"><div class="pa-t"><span class="pa-txt">${esc(a.action)}</span>${x.ailleurs ? `<span class="sub2">Pilotée par : ${esc(modLabel(x.ailleurs))} (comptée dans son suivi)</span>` : port !== m.k ? `<span class="sub2">Inscrite au plan de : ${esc(labelPorteur(a.porteur))}</span>` : ""}${svQui(a)}${a.commentaire ? `<span class="sub2">${esc(a.commentaire)}</span>` : ""}
       ${d.length ? `<details class="pa-plus"><summary>Livrable, appui et indicateur</summary>${d.map(([k, v]) => `<div><b>${k} :</b> ${esc(v)}</div>`).join("")}</details>` : ""}</div>
       <div class="pa-ech"><span class="pa-date ${x.retard ? "bad" : ""}">${x.ech ? fmtDate(x.ech) : esc(a.echeanceLib || "À fixer")}</span>${x.ech ? `<span class="sub2">${esc(a.echeanceLib || "")}</span>` : ""}</div>
       <div class="pa-s">${svChip(x)}${enCours}${a.realiseLe ? `<span class="sub2 num">${fmtDate(a.realiseLe)}</span>` : ""}</div>${canPact(a) ? `<button type="button" class="btn ghost" data-pact="${esc(a.id)}">Mettre à jour</button>` : ""}</div>`; }
   const t = x.t;
-  return `<div class="${cl}"><div class="pa-t"><span class="pa-txt">${esc(t.txt)}</span>${t.src === "propose" && !t.validee ? `<span class="tm-prop">Proposée · à valider</span>` : ""}${t.src === "ajout" ? `<span class="tm-aj">Ajoutée</span>` : ""}${t.src === "commun" ? `<span class="tm-aj">Toutes les commissions</span>` : ""}${t.note ? `<span class="sub2">${esc(t.note)}</span>` : ""}</div>
+  return `<div class="${cl}"><div class="pa-t"><span class="pa-txt">${esc(t.txt)}</span>${t.src === "propose" && !t.validee ? `<span class="tm-prop">Proposée · à valider</span>` : ""}${t.src === "ajout" ? `<span class="tm-aj">Ajoutée</span>` : ""}${t.src === "commun" ? `<span class="tm-aj">Toutes les commissions</span>` : ""}${svQui(t)}${t.note ? `<span class="sub2">${esc(t.note)}</span>` : ""}</div>
     <div class="pa-ech"><span class="pa-date ${x.retard ? "bad" : ""}">${esc(echLabel(t))}</span><span class="sub2">${esc(t.per || "")}${t.echPropose && t.ech ? " · proposée" : ""}</span></div>
-    <div class="pa-s">${svChip(x)}${enCours}${t.dernier ? `<span class="sub2 num">${fmtDate(t.dernier)}</span>` : ""}</div>${canTM(m) ? `<button type="button" class="btn ghost" data-tm="${esc(t.id)}" data-tmm="${esc(m.k)}">Mettre à jour</button>` : ""}</div>`;
+    <div class="pa-s">${svChip(x)}${enCours}${t.dernier ? `<span class="sub2 num">${fmtDate(t.dernier)}</span>` : ""}</div>${canTM(m) || (maTache(t) && (monModule() || {}).k === m.k) ? `<button type="button" class="btn ghost" data-tm="${esc(t.id)}" data-tmm="${esc(m.k)}">Mettre à jour</button>` : ""}</div>`;
 }
 function suiviPanel(m, att){
-  const X = suiviDe(m), s = suiviStats(m), ti = titreMod(m), F = S.filters, cal = F.tmVue !== "attr", st = SV_ETATS.some(e => e[0] === F.tstat) ? F.tstat : "";
-  const garde = (x, e) => !e || (e === "retard" ? x.retard : x.etat === e), L = X.filter(x => garde(x, st)), pct = Math.round(s.taux * 100), G = [];
+  const X = suiviDe(m), s = suiviStats(m), ti = titreMod(m), F = S.filters, cal = F.tmVue !== "attr", jid = (monCompte() || {}).jeuneId, miennes = x => !!jid && (x.a || x.t).assigneA === jid, etats = X.some(miennes) ? [["moi", "Mes tâches"], ...SV_ETATS] : SV_ETATS, st = etats.some(e => e[0] === F.tstat) ? F.tstat : "";
+  const garde = (x, e) => !e || (e === "moi" ? miennes(x) : e === "retard" ? x.retard : x.etat === e), L = X.filter(x => garde(x, st)), pct = Math.round(s.taux * 100), G = [];
   const met = (k, x) => { let g = G.find(z => z[0] === k); if (!g) G.push(g = [k, []]); g[1].push(x); };
   if (cal) L.slice().sort((x, y) => (x.etat === "fait") - (y.etat === "fait") || (x.ech || "9999").localeCompare(y.ech || "9999")).forEach(x => met(x.etat === "fait" ? "Terminées" : x.retard ? "En retard" : x.ech ? maj1(new Date(x.ech.slice(0, 7) + "-15T12:00:00").toLocaleDateString("fr-FR", { month:"long", year:"numeric" })) : "Au besoin ou à fixer", x));
   else L.forEach(x => met(x.a ? "Plan de la première année" : "Tâches liées aux attributions", x));
@@ -4082,9 +4129,9 @@ function suiviPanel(m, att){
   return `<div class="panel pa-panel" id="suiviTaches"><div class="pa-top"><div><h3 style="margin:0">Suivi des tâches</h3><p class="sub2" style="margin:4px 0 0">Toutes les tâches de ${m.type === "Commission" || m.type === "Organe de contrôle" ? "la commission" : "la fonction"} : celles de ses attributions et celles du plan de la première année. Les échéances marquées « proposée » sont à confirmer ou à changer.</p></div>
     <div class="pa-ring" style="--p:${pct}"><b>${pct} %</b><span>${s.fait}/${s.total}</span></div></div>
     ${!S.config.installation && X.some(x => x.a) ? `<div class="banner local"><b>Date d'installation non renseignée.</b> Les tâches du plan de la première année seront datées dès qu'elle sera saisie dans Paramètres.</div>` : ""}
-    <div class="seg" role="group" aria-label="État des tâches">${SV_ETATS.map(([v, l]) => `<button type="button" class="${v === st ? "on" : ""}" data-tstat="${v}" aria-pressed="${v === st}">${l} <span class="count">${X.filter(x => garde(x, v)).length}</span></button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="État des tâches">${etats.map(([v, l]) => `<button type="button" class="${v === st ? "on" : ""}" data-tstat="${v}" aria-pressed="${v === st}">${l} <span class="count">${X.filter(x => garde(x, v)).length}</span></button>`).join("")}</div>
     <div class="pa-tools"><div class="seg" role="group" aria-label="Classement"><button type="button" class="${cal ? "on" : ""}" data-tmvue="cal" aria-pressed="${cal}">Par échéance</button><button type="button" class="${cal ? "" : "on"}" data-tmvue="attr" aria-pressed="${!cal}">Par origine</button></div>
-      ${canTM(m) ? `<button type="button" class="btn primary" data-tmadd="${esc(m.k)}">${ICON.plus} Ajouter une tâche</button>` : ""}${canAttr() && ti ? `<button type="button" class="btn ghost" data-attred="${esc(ti)}">Modifier les attributions</button>` : ""}</div>
+      ${role() === "commission" && !gereComm() ? `<span class="sub2">Vous mettez à jour les tâches qui vous sont confiées. Le responsable gère les autres.</span>` : ""}${canTM(m) ? `<button type="button" class="btn primary" data-tmadd="${esc(m.k)}">${ICON.plus} Ajouter une tâche</button>` : ""}${canAttr() && ti ? `<button type="button" class="btn ghost" data-attred="${esc(ti)}">Modifier les attributions</button>` : ""}</div>
     ${L.length ? `<div class="pa-list">${G.map(([k, l]) => `<div class="pa-grp"><h4>${esc(k)} <span class="count">${l.length}</span></h4>${l.map(x => suiviLigne(m, x)).join("")}</div>`).join("")}</div>` : `<p class="muted-p">${X.length ? "Aucune tâche dans cet état." : "Aucune tâche écrite pour cette fonction."}</p>`}
     ${att && att.limite ? `<p class="attr-lim" style="margin-top:12px"><b>Limite de compétence.</b> ${esc(att.limite)}</p>` : ""}
     <p class="sub2" style="margin:8px 0 0">Source des attributions : ${mo && !mo.supprime ? `attributions modifiées sur le site (${esc(mo.majPar || "")})` : ATTRIB_REF}.</p></div>`;
@@ -4112,8 +4159,17 @@ function supervisionPanel(m){
     ${S2.map(x => { const v = suiviStats(x);
       return `<tr><td><button class="btn ghost" data-mod="${esc(x.k)}" style="min-height:30px;padding:3px 8px;font-size:.86rem;text-align:left">${esc(x.l)} ›</button></td><td style="min-width:110px">${bar(v.taux)}</td><td class="num">${v.fait}/${v.total}</td><td>${v.retard ? `<span class="chip bad">${v.retard}</span>` : `<span class="chip ok">0</span>`}</td><td class="num">${v.prochaine ? fmtDate(v.prochaine.ech) : "—"}</td></tr>`; }).join("")}</tbody></table></div></div>`;
 }
+/* Membre de commission : avancement de la tâche qui lui est confiée, rien d'autre. */
+function avancerTache(m, id){
+  const t = tachesDe(m).find(x => x.id === id), doc = S.mod.tachesmod.get(id); if (!t || !doc || !maTache(t) || (monModule() || {}).k !== m.k) return;
+  sheet.peut = true;
+  const err = sheet("fTm", "Où en est ma tâche ?", `<div class="full"><p style="margin:0"><b>${esc(t.txt)}</b></p><p class="sub2" style="margin:4px 0 0">${esc(modLabel(m.k))} · échéance : ${esc(echLabel(t))}</p></div>`
+    + fld("État", sel("tmStat", TM_STAT, t.statut || "À organiser")) + fld("Dernière fois réalisée le", inp("tmDate", t.dernier, "date", `max="${today()}"`)) + fld("Note (facultatif)", txa("tmNote", t.note, 2), "full"));
+  $("#fTm").onsubmit = async ev => { ev.preventDefault(); const st = val("tmStat"), dt = val("tmDate"); if (dt && dt > today()) return err("La date de réalisation ne peut pas être dans le futur.");
+    try { await saveDoc("tachesmod", { ...doc, statut:st, dernier:dt || "", note:val("tmNote").trim(), majPar:moi().nom, majLe:new Date().toISOString() }, "Bureau", `${modLabel(m.k)} — tâche « ${t.txt} » : ${st}.`); } catch(x) { err(errText(x)); } };
+}
 function openTacheMod(mk, id){
-  const m = MODK[mk]; if (!m || !canTM(m)) return;
+  const m = MODK[mk]; if (!m) return; if (!canTM(m)) { avancerTache(m, id); return; }
   const nouv = !id, t = nouv ? { id:uid("TM"), mod:mk, src:"ajout", statut:"À organiser", txt:"", ech:"", per:"Une fois" } : tachesDe(m).find(x => x.id === id); if (!t) return;
   const PER = ["Une fois", "Une fois, puis suivi", "Chaque semaine", "Chaque mois", "Chaque trimestre", "Chaque semestre", "Chaque année", "Chaque année scolaire", "En continu, mise à jour chaque mois", "En continu, bilan à chaque assemblée semestrielle", "Au besoin"];
   sheet.peut = true;
@@ -4122,7 +4178,7 @@ function openTacheMod(mk, id){
     + fld("Tâche", txa("tmTxt", t.txt, 2), "full")
     + fld("Échéance", inp("tmEch", t.ech || "", "date")) + fld("Périodicité", sel("tmPer", PER.includes(t.per) ? PER : [t.per, ...PER], t.per || "Une fois"))
     + fld("Où en est la tâche ?", sel("tmStat", TM_STAT, t.statut || "À organiser")) + fld("Dernière fois réalisée le", inp("tmDate", t.dernier, "date", `max="${today()}"`))
-    + fld("Note (facultatif)", txa("tmNote", t.note, 2), "full")
+    + fld("Confiée à", selAssigne("tmAss", m, t), "full") + fld("Note (facultatif)", txa("tmNote", t.note, 2), "full")
     + (t.src === "propose" ? fld("Tâche proposée", sel("tmVal", ["À valider", "Validée"], t.validee ? "Validée" : "À valider"), "full") : ""),
     !nouv ? `<button type="button" class="btn danger" id="tmDel" style="margin-right:auto">Supprimer la tâche</button>` : "");
   if ($("#tmDel")) $("#tmDel").onclick = () => confirmBox("Supprimer cette tâche ?", `<p style="margin:0">${esc(t.txt)}</p>${t.attrTxt ? `<p class="sub2" style="margin:8px 0 0">Elle disparaît du plan d'actions. L'attribution reste écrite ; pour la retirer aussi, utilisez « Modifier les attributions ».</p>` : ""}`, "Supprimer", async () => { await Store.putDoc("tachesmod", { ...t, retiree:true, majLe:new Date().toISOString(), majPar:moi().nom }); journal("Bureau", `Tâche supprimée — ${modLabel(mk)} : « ${t.txt} ».`); toast("Tâche supprimée."); });
@@ -4131,7 +4187,7 @@ function openTacheMod(mk, id){
     const st = val("tmStat"), dt = val("tmDate"); if (dt && dt > today()) return err("La date de réalisation ne peut pas être dans le futur.");
     const ech = val("tmEch"), per = val("tmPer"); if (!ech && per !== "Au besoin") return err("Fixez une échéance (ou choisissez la périodicité « Au besoin »).");
     const v = $("#tmVal") ? val("tmVal") : null;
-    const d = { id:t.id, mod:mk, src:t.src, txt, statut:st, dernier:dt || "", note:val("tmNote").trim(), echeance:ech, periodicite:per, majPar:moi().nom, majLe:new Date().toISOString(), cree:t.cree || new Date().toISOString(),
+    const d = { id:t.id, mod:mk, src:t.src, txt, statut:st, dernier:dt || "", note:val("tmNote").trim(), echeance:ech, periodicite:per, ...lireAssigne("tmAss"), majPar:moi().nom, majLe:new Date().toISOString(), cree:t.cree || new Date().toISOString(),
       ...(t.src !== "ajout" && txt !== t.attrTxt ? { txtMod:txt } : {}), ...(t.attrId ? { attrId:t.attrId } : {}), ...(t.src === "propose" ? { validee:v === "Validée" } : {}) };
     try { await saveDoc("tachesmod", d, "Bureau", `${modLabel(mk)} — ${nouv ? "tâche ajoutée" : "tâche"} « ${txt} » : ${st}, échéance ${ech ? fmtDate(ech) : per.toLowerCase()}.`); } catch(x) { err(errText(x)); } };
 }
@@ -4191,7 +4247,7 @@ const moiGP = () => estGP(monCompte());
 const canTM = m => {
   if (!S.canWrite) return false;
   if (m.type === "Bureau exécutif") { const c = monCompte(); return isPresident() || moiGP() || (!!c && c.role === "admin" && c.fonction === m.poste); }
-  return CAN() || ((role() === "commission" || role() === "poste") && !!monModule() && monModule().k === m.k);
+  return CAN() || ((gereComm() || role() === "poste") && !!monModule() && monModule().k === m.k);
 };
 const canAttr = () => S.canWrite && (isPresident() || moiGP() || (CAN() && delivre(monCompte())));
 function openAttrib(titre){
@@ -4221,7 +4277,7 @@ function monModule(){ const c = monCompte(); if (!c) return null; if (role() ===
   if (c.role === "admin" && c.commission && MODK["C:" + c.commission]) return MODK["C:" + c.commission];
   const f = c.role === "president" ? "Président" : c.fonction || ""; return MODULES.find(m => (m.type === "Bureau exécutif" && m.poste === f) || (m.s && (m.s.postes || []).includes(f))) || null; }
 function vModule(m){
-  const D = modDirigeants(m), J = modAffectes(m), att = attribMod(m), sv = suiviStats(m);
+  const D = modDirigeants(m), EQ = role() === "commission" ? equipeDe(m) : null, J = EQ || modAffectes(m), att = attribMod(m), sv = suiviStats(m);
   const acts = M("activites").filter(a => piloteActivite(a) === m.k).sort((x, y) => dayOf(y.date).localeCompare(dayOf(x.date)));
   const sup = m.type === "Commission" ? COMM_SUPERVISION[m.l] : m.type === "Bureau exécutif" ? POLE_VP[m.poste] : (D.find(b => b.rattache) || {}).rattache;
   return `<section class="view">
@@ -4239,7 +4295,7 @@ function vModule(m){
   <div class="grid2 mod-g1">
     <div style="display:grid;gap:16px;align-content:start">
       <div class="panel"><h3>Équipe dirigeante</h3>${D.length ? `<div class="table-wrap"><table><tbody>${D.map(b => `<tr><td style="font-size:.88rem">${esc(b.poste)}</td><td style="font-size:.88rem"><b style="font-weight:600">${nomOuVacant(b.nom)}</b>${b.tel ? `<div class="sub2">${esc(b.tel)}</div>` : ""}</td><td>${CAN() ? `<button class="btn ghost" data-mbr="${esc(b.id)}">Modifier</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted-p">Composition non encore chargée : ouvrez le menu Bureau.</p>`}</div>
-      ${!avecAffectation(m) ? "" : `<div class="panel"><h3>Jeunes affectés</h3>${J.length ? `<div class="table-wrap"><table><thead><tr><th>Jeune</th><th>Téléphone</th><th>Situation</th><th></th></tr></thead><tbody>${J.map(j => `<tr><td><b style="font-weight:600">${esc(full(j))}</b><div class="sub2 mono">${esc(j.id)}</div></td><td style="font-size:.88rem">${esc(j.tel || "—")}</td><td style="font-size:.88rem">${esc(sitLib(j) || "—")}</td><td>${CAN() ? `<button class="btn ghost" data-desaff="${esc(j.id)}">Retirer</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted-p">Aucun jeune affecté pour l'instant.${CAN() ? " Utilisez « Affecter un jeune »." : ""}</p>`}</div>`}
+      ${EQ ? `<div class="panel"><h3>Membres de la commission</h3>${EQ.length ? `<div class="table-wrap"><table><thead><tr><th>Jeune</th><th>Tâches confiées</th><th>Terminées</th></tr></thead><tbody>${EQ.map(j => { const l = sv.L.filter(x => (x.a || x.t).assigneA === j.id); return `<tr><td><b style="font-weight:600">${esc(j.nom)}</b></td><td class="num">${l.length}</td><td class="num">${l.filter(x => x.etat === "fait").length}</td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted-p">Aucun membre affecté pour l'instant. Le bureau affecte les jeunes à la commission.</p>`}</div>` : !avecAffectation(m) ? "" : `<div class="panel"><h3>Jeunes affectés</h3>${J.length ? `<div class="table-wrap"><table><thead><tr><th>Jeune</th><th>Téléphone</th><th>Situation</th><th></th></tr></thead><tbody>${J.map(j => `<tr><td><b style="font-weight:600">${esc(full(j))}</b><div class="sub2 mono">${esc(j.id)}</div></td><td style="font-size:.88rem">${esc(j.tel || "—")}</td><td style="font-size:.88rem">${esc(sitLib(j) || "—")}</td><td>${CAN() ? `<button class="btn ghost" data-desaff="${esc(j.id)}">Retirer</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted-p">Aucun jeune affecté pour l'instant.${CAN() ? " Utilisez « Affecter un jeune »." : ""}</p>`}</div>`}
       ${acts.length ? `<div class="panel"><h3>Dernières activités</h3><div class="jlist">${acts.slice(0, 5).map(a => `<button type="button" class="jrow fb-btn" data-bfv="${esc(a.id)}"><span class="chip ${AG_CHIP[AGROUPE[a.type]] || "full"}">${esc(a.type)}</span><span>${esc(a.titre || "")}</span><span class="fb-go" aria-hidden="true">›</span><time>${fmtDate(a.date)}</time></button>`).join("")}</div></div>` : ""}
     </div>
   </div>
@@ -5065,7 +5121,7 @@ function vNomination(){
   const B = postesNom(), occ = B.filter(b => !b.vacant && b.jeuneId), J = all().filter(j => !j.profVol), nommes = new Set(occ.map(b => b.jeuneId)), sans = J.filter(j => !nommes.has(j.id));
   const sansCpt = occ.filter(b => !compteDe(b.jeuneId)).length, F = S.filters, q = (F.nomQ || "").toLowerCase();
   const ligne = b => { const c = b.vacant ? null : compteDe(b.jeuneId), pe = peutNommer(b), k = cleDuDoc(b), p = SPK[k];
-    return `<tr><td><b>${esc(b.poste)}</b>${b.instance === "Commission Discipline et Civisme" ? ` <span class="sub2">— Discipline et Civisme</span>` : ""}${estSage(b) ? `<div class="sub2">désigné par la jeunesse et les notables (page Bureau)</div>` : nomReserve(b) ? `<div class="sub2">nommé par le président seul</div>` : ""}</td>
+    return `<tr><td><b>${esc(b.poste)}</b>${b.instance === "Commission Discipline et Civisme" ? ` <span class="sub2">— Discipline et Civisme</span>` : ""}${estSage(b) ? `<div class="sub2">désigné par la jeunesse et les notables (page Bureau)</div>` : nomReserve(b) ? `<div class="sub2">nommé par le président ou le concepteur du site</div>` : ""}</td>
       <td>${b.vacant || !b.jeuneId ? `<span class="chip warn">À désigner</span>` : `<b>${esc(b.nom)}</b><div class="sub2 mono">${esc(b.jeuneId)}${b.depuis ? ` · depuis le ${fmtDate(b.depuis)}` : ""}</div>`}</td>
       <td style="font-size:.84rem">${b.vacant || !b.jeuneId ? `<span class="sub2">—</span>` : c ? `${esc(c.identifiant)} · ${esc(posteLib(c))}` : `<span class="chip full">pas de compte</span>${canDonnerCompte() ? ` <button class="lnkbtn" data-nomcpt="${esc(b.jeuneId)}">Donner un compte</button>` : ""}`}</td>
       <td style="white-space:nowrap">${pe ? `<button class="btn ghost" data-nomer="${esc(b.id)}">${b.vacant ? "Nommer" : "Changer"}</button>${!b.vacant ? ` <button class="btn ghost" data-nomret="${esc(b.id)}">Retirer</button>` : ""}` : ""}</td></tr>`; };
@@ -5752,7 +5808,7 @@ function render(){
   $("#sepAdm").hidden = !["historique", "parametres", "administration"].some(allowed);
   majSync();
   const ini = (S.session.nom || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-  $("#hdrUser").innerHTML = `<button class="me" id="btnCompte" title="Mon compte : changer le mot de passe" style="cursor:pointer;font:inherit;color:inherit"><span class="me-av">${esc(ini)}</span><span style="text-align:left"><b>${esc(S.session.nom)}</b><small>${(() => { const f = fonctionDe(monCompte() || { role:role() }); return esc(f && f !== ROLES[role()] ? `${f} · ${ROLES[role()]}` : ROLES[role()]); })()}</small></span></button><button class="btn ghost icon-btn" id="btnLogout" title="Se déconnecter" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>`;
+  $("#hdrUser").innerHTML = `<button class="me" id="btnCompte" title="Mon compte : changer le mot de passe" style="cursor:pointer;font:inherit;color:inherit"><span class="me-av">${esc(ini)}</span><span style="text-align:left"><b>${esc(S.session.nom)}</b><small>${(() => { const f = fonctionDe(monCompte() || { role:role() }); const rl = ROLES[role() === "commission" ? niveauDe(monCompte()) : role()]; return esc(f && f !== rl ? `${f} · ${rl}` : rl); })()}</small></span></button><button class="btn ghost icon-btn" id="btnLogout" title="Se déconnecter" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg></button>`;
   $("#appTitle").textContent = `Jeunesse ${de(v)}${v}`;
   document.title = "Mentorat Jeunesse " + v;
   $("#modeChip").innerHTML = S.mode === "db" ? `<span class="chip ok">Registres partagés</span>` : S.mode === "local" ? `<span class="chip warn">${window.claude ? "Mode local" : "Sur cet ordinateur"}</span>` : "";
@@ -5765,7 +5821,7 @@ function render(){
   if (S.mode === "local") b += window.claude ? `<div class="banner local"><b>Mode local.</b> Les données restent dans ce navigateur et ne sont pas partagées. Ouvrez l'application depuis claude.ai, connecté, pour des registres communs.</div>`
     : `<div class="banner local"><b>Données enregistrées dans ce navigateur.</b> Elles restent sur cet appareil. Téléchargez une sauvegarde après chaque séance (onglet Paramètres).</div>`;
   if (role() === "controle") b += `<div class="banner ro"><b>Commissaires aux comptes.</b> Vous consultez l'ensemble des états de la plateforme, y compris les finances et l'historique des opérations ; la saisie est réservée aux administrateurs.</div>`;
-  else if (role() === "commission") b += `<div class="banner ro"><b>Commission ${esc(maComm())}.</b> Vous accédez aux menus de votre commission — son plan d'actions, ses activités${(COMM_VUES[maComm()] || []).length ? " et ses outils propres" : ""} — ainsi qu'aux informations générales : tableau de bord, programme et bureau. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
+  else if (role() === "commission") b += `<div class="banner ro"><b>${niveauDe(monCompte()) === "resp" ? esc((monCompte() || {}).fonction) + " · " : ""}Commission ${esc(maComm())}.</b> ${gereComm() ? "Vous gérez votre commission : ses tâches, ses activités et ses comptes rendus" : "Vous consultez votre commission et mettez à jour les tâches qui vous sont confiées"}${(COMM_VUES[maComm()] || []).length ? " ; ses outils propres sont dans le menu" : ""}. Vous voyez aussi les informations générales : tableau de bord, programme et bureau. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (role() === "poste") b += `<div class="banner ro"><b>${esc((monCompte() || {}).fonction || "Compte du bureau")}.</b> Vous accédez aux menus communs à tous les membres et à ceux de votre fonction : ${esc(menusLib((VUES_FONCTION[(monCompte() || {}).fonction || ""]) || []) || "aucun menu propre")}. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (!isAdmin()) b += `<div class="banner ro"><b>Compte utilisateur.</b> Vous accédez aux fonctionnalités qui vous ont été attribuées : ${permsDe(monCompte()).map(p => PERM[p] ? PERM[p].l.toLowerCase() : p).join(", ") || "tableau de bord"}. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (S.mode === "db" && !S.canWrite) b += `<div class="banner ro"><b>Consultation seule.</b> Votre niveau de partage sur claude.ai ne permet pas de modifier les registres : demandez au propriétaire de vous donner le niveau Contributeur ou Éditeur.</div>`;
@@ -5862,7 +5918,7 @@ const ANN_CAT = ["Information", "Réunion", "Activité", "Emploi et stage", "For
 const ANN_CHIP = { "Urgent":"bad", "Réunion":"info", "Activité":"ok", "Emploi et stage":"warn", "Formation":"ok", "Information":"full" };
 /* Valdez (27/12/2026) : seuls les comptes à accès total, le Porte-parole (pas son adjoint, Valdez 27/12) et la commission Communication publient */
 const ANN_FONCTIONS = ["Porte-parole"], ANN_COMM = "Communication et Relations extérieures";
-const annPeutC = c => !!c && (accesTotal(c) || (c.role === "admin" && ANN_FONCTIONS.includes(c.fonction || "")) || (c.role === "commission" && (c.commission || "") === ANN_COMM));
+const annPeutC = c => !!c && (accesTotal(c) || (c.role === "admin" && ANN_FONCTIONS.includes(c.fonction || "")) || (roleEff(c) === "commission" && commDe(c) === ANN_COMM));
 const annPeut = () => S.canWrite && annPeutC(monCompte());
 const annActives = () => M("annonces").filter(a => !a.retiree && (!a.fin || a.fin >= today())).sort((a, b) => (!!b.epingle - !!a.epingle) || String(b.le).localeCompare(String(a.le)));
 const annVues = () => { try { return JSON.parse(localStorage.getItem("annVues") || "[]"); } catch(e) { return []; } };
@@ -8037,7 +8093,7 @@ async function construireClasseur(prog, opts = {}){
       sub(as, "A3:I3", "Statuts délivrés par le président, les vice-présidents et le secrétaire général. Aucun mot de passe n'est exporté.");
       header(as, 4, ["Titulaire", "Identifiant", "Fonction", "Statut", "Accès", "État", "Dernière connexion", "Opérations", "Statut délivré par"]);
       comptes().forEach((c, i) => { const r = 5 + i, row = as.getRow(r); row.height = 20;
-        [c.nom, c.identifiant, fonctionDe(c), ROLES[c.role] + (delivre(c) ? " (délivre les statuts)" : ""), c.role === "utilisateur" ? permsDe(c).map(p => PERM[p] ? PERM[p].l : p).join(" ; ") || "Tableau de bord seulement" : c.role === "controle" ? "Consultation de tout, historique compris" : "Toutes les fonctionnalités",
+        [c.nom, c.identifiant, fonctionDe(c), ROLES[niveauDe(c)] + (delivre(c) ? " (délivre les statuts)" : ""), c.role === "utilisateur" ? permsDe(c).map(p => PERM[p] ? PERM[p].l : p).join(" ; ") || "Tableau de bord seulement" : c.role === "controle" ? "Consultation de tout, historique compris" : roleEff(c) === "commission" ? `Commission ${commDe(c) || "—"}` : accesTotal(c) ? "Toutes les fonctionnalités" : "Menus de sa fonction",
           c.actif === false ? "Suspendu" : "Actif", c.derniereConnexion ? fmtDT(c.derniereConnexion) : "Jamais", S.journal.filter(e => e.par === c.id && e.type !== "Connexion").length, [c.statutPar || c.creePar || "", c.statutLe ? fmtDate(c.statutLe) : ""].filter(Boolean).join(", ")]
           .forEach((v, k) => { const x = row.getCell(k + 1); x.value = v; x.border = box; x.font = fnt({ b:k === 0 }); x.alignment = k === 4 || k <= 2 || k === 8 ? left : center; }); row.height = 30; });
     }
@@ -8516,7 +8572,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227100206";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227100821";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
