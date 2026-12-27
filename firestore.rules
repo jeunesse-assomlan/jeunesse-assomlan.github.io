@@ -18,8 +18,8 @@ service cloud.firestore {
 
     match /public/{d} {
       allow read: if true;
-      allow create: if fondateur() || ecrit("public");
-      allow update, delete: if ecrit("public");
+      allow create: if fondateur() || (ecrit("public") && (d != "annonces" || ecrit("annonces")));
+      allow update, delete: if ecrit("public") && (d != "annonces" || ecrit("annonces"));
     }
     match /annuaire/{id} {
       allow read: if true;
@@ -146,11 +146,73 @@ service cloud.firestore {
                 && request.resource.data.fil[resource.data.fil.size()].qui == (estDest(resource.data) ? "dest" : "auteur")));
       allow delete: if false;
     }
+    /* CV déjà fait, chargé par le jeune lui-même depuis « Mon CV » (27/12/2026) : PDF, Word, OpenDocument, JPEG, PNG, 600 Ko au plus. */
+    function cvJeune(jid) { return jeuneCode() && espJ().jeuneId == jid; }
+    function cvType(t) { return t in ["application/pdf","image/jpeg","image/png","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.oasis.opendocument.text"]; }
+    match /cvfichier/{jid} {
+      allow read: if lit("cvfichier") || cvJeune(jid);
+      allow create, update: if ecrit("cvfichier") || (cvJeune(jid) && request.resource.data.keys().hasOnly(["id","data","type","nom"]) && request.resource.data.id == jid
+        && cvType(request.resource.data.type) && request.resource.data.data is string && request.resource.data.data.size() <= 830000 && ch(request.resource.data,"nom",120));
+      allow delete: if ecrit("cvfichier") || cvJeune(jid);
+    }
+    match /cvpj/{jid} {
+      allow read: if lit("cvpj") || cvJeune(jid);
+      allow create, update: if ecrit("cvpj") || (cvJeune(jid) && request.resource.data.keys().hasOnly(["id","nom","type","taille","le","par"]) && request.resource.data.id == jid
+        && cvType(request.resource.data.type) && request.resource.data.taille is int && request.resource.data.taille <= 614400 && request.resource.data.par == "jeune"
+        && ch(request.resource.data,"nom",120) && ch(request.resource.data,"le",40));
+      allow delete: if ecrit("cvpj") || cvJeune(jid);
+    }
+    /* Messagerie de la jeunesse (27/12/2026) : tout jeune recensé (compte du bureau relié à sa fiche, ou code « Ma situation »).
+       Une conversation n'est lue que par ses participants ; le salon « general » par tous. Personne d'autre, même avec l'accès total.
+       Le bureau (accès total) ne voit que les messages signalés, recopiés et vérifiés dans « signalements ». */
+    function moiJ() { return auteurJ(); }
+    function ident() { return request.auth != null && moiJ() != ""; }
+    function bloque(par, qui) { return exists(/databases/$(db)/documents/blocages/$(par)) && qui in get(/databases/$(db)/documents/blocages/$(par)).data.l; }
+    function autreDuo(d) { return d.membres[0] == moiJ() ? d.membres[1] : d.membres[0]; }
+    function voit(d) { return ident() && (d.ouvert == true || moiJ() in d.membres); }
+    match /discussions/{id} {
+      function discOk(d) { return d.keys().hasOnly(["type","titre","membres","creePar","cree","maj","dernier","ouvert"]) && d.ouvert == false && d.creePar == moiJ()
+        && d.membres is list && moiJ() in d.membres && d.membres.size() >= 2 && d.membres.size() <= 80 && ch(d,"titre",80) && d.dernier == null
+        && ((d.type == "duo" && d.membres.size() == 2 && id == "d_" + d.membres[0] + "_" + d.membres[1] && !bloque(autreDuo(d), moiJ())) || d.type == "groupe"); }
+      function dernierOk(d) { return d.dernier.keys().hasOnly(["de","nom","texte","le"]) && d.dernier.de == moiJ() && d.dernier.texte is string && d.dernier.texte.size() <= 140 && ch(d.dernier,"nom",120); }
+      allow read: if (resource == null && ident()) || voit(resource.data);
+      allow create: if (total() && id == "general" && request.resource.data.ouvert == true && request.resource.data.type == "general")
+        || (ident() && discOk(request.resource.data));
+      allow update: if (voit(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["dernier","maj"]) && dernierOk(request.resource.data))
+        || (ident() && resource.data.type == "groupe" && resource.data.creePar == moiJ() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["membres","titre","maj"])
+            && request.resource.data.membres is list && moiJ() in request.resource.data.membres && request.resource.data.membres.size() <= 80 && ch(request.resource.data,"titre",80))
+        || (ident() && resource.data.type == "groupe" && moiJ() in resource.data.membres && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["membres","maj"])
+            && request.resource.data.membres.toSet() == resource.data.membres.toSet().difference([moiJ()].toSet()))
+        || (total() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["membres","maj"]));
+      allow delete: if total();
+      match /msgs/{mid} {
+        function disc() { return get(/databases/$(db)/documents/discussions/$(id)).data; }
+        allow read: if voit(disc());
+        allow create: if voit(disc()) && request.resource.data.keys().hasOnly(["de","nom","texte","le"]) && request.resource.data.de == moiJ()
+          && request.resource.data.texte is string && request.resource.data.texte.size() > 0 && request.resource.data.texte.size() <= 2000 && ch(request.resource.data,"nom",120) && ch(request.resource.data,"le",40)
+          && (disc().type != "duo" || !bloque(autreDuo(disc()), moiJ()));
+        allow update: if false;
+        allow delete: if total() || (ident() && resource.data.de == moiJ());
+      }
+    }
+    match /signalements/{id} {
+      function sigOk(d) { return d.keys().hasOnly(["disc","discType","discTitre","msg","texte","de","deNom","par","parNom","motif","le","statut"]) && d.par == moiJ() && d.statut == "nouveau"
+        && voit(get(/databases/$(db)/documents/discussions/$(d.disc)).data)
+        && get(/databases/$(db)/documents/discussions/$(d.disc)/msgs/$(d.msg)).data.texte == d.texte
+        && get(/databases/$(db)/documents/discussions/$(d.disc)/msgs/$(d.msg)).data.de == d.de
+        && ch(d,"motif",300) && ch(d,"deNom",120) && ch(d,"parNom",120) && ch(d,"discTitre",80) && ch(d,"le",40); }
+      allow create: if ident() && sigOk(request.resource.data);
+      allow read, update, delete: if total();
+    }
+    match /blocages/{jid} {
+      allow read: if ident() && moiJ() == jid;
+      allow write: if ident() && moiJ() == jid && request.resource.data.keys().hasOnly(["l"]) && request.resource.data.l is list && request.resource.data.l.size() <= 200;
+    }
     /* toutes les autres collections : lecture et écriture selon les droits du poste */
     /* (les messages et l'annuaire n'ont que leurs propres règles ci-dessus, même pour un compte à accès total) */
     match /{col}/{doc} {
-      allow read: if !(col in ["messages", "annuaire"]) && lit(col);
-      allow write: if !(col in ["messages", "annuaire"]) && ecrit(col);
+      allow read: if !(col in ["messages", "annuaire", "discussions", "blocages"]) && lit(col);
+      allow write: if !(col in ["messages", "annuaire", "discussions", "blocages"]) && ecrit(col);
     }
   }
 }

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Messagerie de la jeunesse — Jeunesse d'Assomlan</title>
+<meta name="description" content="La messagerie privée des jeunes d'Assomlan recensés.">
+<meta property="og:title" content="Messagerie de la jeunesse — Jeunesse d'Assomlan"><meta property="og:description" content="La messagerie privée des jeunes d'Assomlan recensés."><meta property="og:image" content="photos/plage-assomlan-1.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{--lagune:#0D5C63;--nuit:#16324A;--ocre:#E6A04A;--bg:#F3F6F5;--card:#fff;--fg:#13252B;--mut:#5A6B70;--line:#D3DEDD;--ok:#1E7A4A;--okbg:#DDF1E5;--bad:#A3261A;--badbg:#F8DEDA}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1E26;--card:#16303B;--fg:#EAF2F1;--mut:#A8BBBF;--line:#2A4652;--ok:#5ED394;--okbg:#18392A;--bad:#FF9C8F;--badbg:#45221D}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+header{background:var(--lagune);color:#fff;padding:20px 16px 56px}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2{font-family:"Roboto",system-ui,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(26px,6vw,36px)}
+header p{margin:4px 0 0;color:#CFE6E4}
+.w{max-width:720px;margin:0 auto}
+main{padding:0 16px 32px;margin-top:-40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:grid;gap:6px;font-weight:600;margin-bottom:12px}
+input{font:16px "Source Sans 3",system-ui;padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-height:44px;background:var(--card);color:var(--fg)}
+button{font:700 16px "Source Sans 3",system-ui;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:var(--lagune);color:#fff;cursor:pointer}
+button.l{background:transparent;color:inherit;border:1px solid currentColor}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--ocre);outline-offset:2px}
+.msg{font-weight:600;margin:8px 0 0;color:var(--bad)}
+.big{font-family:"Roboto",system-ui;font-size:clamp(30px,8vw,44px);font-weight:800;line-height:1.05;margin:4px 0}
+.st{border-radius:14px;padding:16px 18px;margin:12px 0}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.bad{background:var(--badbg);color:var(--bad)}
+.st p{margin:0;color:var(--fg)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.kv b{display:block;font-size:20px}.kv span{font-size:14px;color:var(--mut)}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:8px}
+.months span{text-align:center;padding:8px 2px;border-radius:8px;font-size:14px;font-weight:600}
+.months .p{background:var(--okbg);color:var(--ok)}.months .d{background:var(--badbg);color:var(--bad)}.months .f{border:1px dashed var(--line);color:var(--mut)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}th{font-size:14px;color:var(--mut)}td:last-child,th:last-child{text-align:right}
+.note{font-size:14px;color:var(--mut)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:420px){.kv{grid-template-columns:1fr 1fr}}
+
+textarea{font:16px "Source Sans 3",system-ui;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);min-height:88px;resize:vertical}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}legend{font-weight:700;padding:0 6px}
+.row{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.row .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.small{font-size:14px;min-height:36px;padding:4px 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.ok{color:var(--ok);font-weight:600}
+@media(max-width:480px){.row .two{grid-template-columns:1fr}}
+/* charte institutionnelle */
+header{background:linear-gradient(180deg,rgba(15,43,69,.72),rgba(15,43,69,.9)),url("photos/plage-assomlan-1.jpg") center 55%/cover #0F2B45;border-bottom:3px solid var(--lagune)}
+header h1{font-weight:700;letter-spacing:-.01em}
+.kick{display:block;color:#F2C58A;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+.card{border-radius:6px}fieldset{border-radius:6px}.row{border-radius:6px}
+input,textarea{border-radius:3px}button{border-radius:3px;letter-spacing:.02em}
+legend{font-family:"Roboto",system-ui,sans-serif}
+footer.sf{background:#0F2B45;color:#C9D6E2;text-align:center;font-size:13px;padding:18px 16px;margin-top:8px}footer.sf b{color:#fff}
+</style>
+<link rel="icon" type="image/png" sizes="64x64" href="logo/logo-64.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<style data-justif>p,li{text-align:justify;-webkit-hyphens:auto;hyphens:auto}td p,th p,button p,[style*="text-align:center"] p{text-align:inherit}</style>
+<style data-centre>header .w > div:first-of-type,header .w .who > div{text-align:center;margin-inline:auto;flex:1}header .w > div:first-of-type p,header .w .who > div p{text-align:center}</style>
+<style data-msg>
+.mtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.mtabs button{background:var(--card);color:var(--fg);border:1px solid var(--line);min-height:42px;font-size:15px;position:relative}.mtabs button[aria-pressed="true"]{background:var(--lagune);color:#fff;border-color:var(--lagune)}
+.mtabs .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px;line-height:20px}
+.cl{display:grid;gap:0}.cl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;background:var(--card);color:var(--fg);border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 4px;min-height:60px;font-weight:400}
+.cl button b{display:block;font:700 16px/1.3 Roboto,system-ui}.cl .s{color:var(--mut);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ocre);flex:none}
+.fil{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;padding:4px 2px 8px}.bul{max-width:86%;background:#EEF3F3;border-radius:10px;padding:8px 12px}.bul.moi{align-self:flex-end;background:#DCEBF5}
+.bul .q{font-size:13px;color:var(--mut)}.bul p{margin:2px 0 0;white-space:pre-line;overflow-wrap:anywhere}.bul .act{display:flex;gap:10px;margin-top:4px}.bul .act button{background:none;border:0;color:var(--lagune);padding:0;min-height:auto;font-size:13px;font-weight:600;text-decoration:underline}
+.ann{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:3px;padding:4px 10px}.ann label{display:flex;align-items:center;gap:10px;font-weight:500;margin:0;padding:8px 0;border-bottom:1px solid var(--line)}.ann input{min-height:auto;width:auto}
+.cadre header,.cadre footer.sf{display:none}.cadre main{padding-top:8px}
+</style><style data-comm>
+select{font:16px "Source Sans 3",system-ui;padding:10px 12px;border:1px solid var(--line);border-radius:3px;min-height:44px;background:var(--card);color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips input{min-height:auto}.chips label{display:flex;align-items:center;gap:8px;font-weight:500;border:1px solid var(--line);border-radius:3px;padding:6px 10px;margin:0;min-height:40px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px}.pill.ok{background:var(--okbg);color:var(--ok)}.pill.av{background:#FCEBD3;color:#8A5300}.pill.re{background:var(--badbg);color:var(--bad)}.pill.co{background:#DCEBF5;color:#16324A}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}.kpi div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;text-align:center}.kpi b{display:block;font:800 30px Roboto,system-ui;color:var(--lagune)}.kpi span{font-size:14px;color:var(--mut)}
+.prog{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--lagune),#1E7A4A)}
+.eng{display:grid;grid-template-columns:1fr;gap:12px}.eng article{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;overflow:hidden}
+.eng article.ok{border-left-color:var(--ok)}.eng article.re{border-left-color:var(--bad)}.eng article.co{border-left-color:var(--ocre)}
+.eng .t{padding:14px 16px}.eng h3{margin:6px 0 4px;font:700 17px/1.3 Roboto,system-ui}.eng .m{font-size:14px;color:var(--mut)}
+.eng img{display:block;width:100%;max-height:360px;object-fit:contain;background:#0F2B45}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.filt button{background:var(--card);color:var(--fg);border:1px solid var(--line);min-height:40px;font-size:15px}.filt button[aria-pressed="true"]{background:var(--lagune);color:#fff;border-color:var(--lagune)}
+.bar2{display:grid;grid-template-columns:minmax(90px,1fr) 2fr 44px;gap:8px;align-items:center;margin:6px 0}.bar2 .f{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.bar2 .f i{display:block;height:100%;background:var(--lagune)}
+.rep{border-left:4px solid var(--lagune);padding:6px 0 6px 12px;margin:8px 0 0}
+.opt{display:flex;align-items:center;gap:10px;font-weight:500;border:1px solid var(--line);border-radius:3px;padding:8px 12px;margin:0 0 8px}
+a.bt{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--lagune);color:#fff;font-weight:700;text-decoration:none}a.bt.wa{background:#1E8E4E}
+</style>
+</head>
+<body>
+<header><div class="w"><div><img src="logo/logo-192.png" width="64" height="64" alt="Logo de la jeunesse d'Assomlan" style="display:block;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff;margin:0 auto 10px"><span class="kick">Jeunesse d'Assomlan · Travail — Honneur — Unité</span><h1>Messagerie de la jeunesse</h1><p>Échangez entre jeunes d'Assomlan : à deux, en groupe ou dans le salon général</p></div></div></header>
+<main class="w">
+<div id="me"><section class="card"><p class="note">Chargement…</p></section></div>
+</main>
+<footer class="sf"><b>Jeunesse d'Assomlan</b> · Assomlan, S/P d'Adiaké, Côte d'Ivoire<br><a href="./" style="color:#F2C58A">Site de la jeunesse</a> · <a href="promis.html" style="color:#F2C58A">Promis, tenu</a> · <a href="diaspora.html" style="color:#F2C58A">Diaspora</a> · <a href="idees.html" style="color:#F2C58A">Idées et sondages</a> · <a href="annonces.html" style="color:#F2C58A">Annonces</a></footer>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const fmt = d => d ? new Date(String(d).slice(0, 10) + "T12:00:00").toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" }) : "";
+const ok = !!(window.FIREBASE_CONFIG && window.firebase);
+const app = ok ? firebase.initializeApp(window.FIREBASE_CONFIG) : null, fs = ok ? app.firestore() : null;
+const lire = async id => { try { const s = await fs.doc("public/" + id).get(); return s.exists ? s.data() : null; } catch(e) { return null; } };
+const lien = location.origin + location.pathname;
+
+if (new URLSearchParams(location.search).get("cadre") === "1") document.body.classList.add("cadre");
+const auth = ok ? app.auth() : null, PRES = "valdo@jeunesse-assomlan.app";
+let J = "", NOM = "", TOTAL = false, NOMS = {}, L = [], GEN = null, BLQ = [], SIG = [], ecran = "liste", COUR = null, MS = [], off = [], offC = null, ann = [];
+const dt = d => d ? new Date(d).toLocaleString("fr-FR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
+const nomDe = j => j === J ? "Vous" : (NOMS[j] || "Jeune " + j);
+const VU = () => { try { return JSON.parse(localStorage.getItem("msgvu:" + J) || "{}"); } catch(e) { return {}; } };
+const marquerVu = d => { const v = VU(); v[d.id] = (d.dernier && d.dernier.le) || new Date().toISOString(); localStorage.setItem("msgvu:" + J, JSON.stringify(v)); };
+const nonLu = d => d && d.dernier && d.dernier.de !== J && String(d.dernier.le || "") > String(VU()[d.id] || "");
+const titreDe = d => d.type === "general" ? "Général : toute la jeunesse" : d.type === "duo" ? nomDe(d.membres.find(x => x !== J) || J) : (d.titre || "Groupe");
+const toutes = () => [GEN, ...L.slice().sort((a, b) => String(b.maj || b.cree).localeCompare(String(a.maj || a.cree)))].filter(Boolean).filter(d => !(d.type === "duo" && BLQ.includes(d.membres.find(x => x !== J))));
+const tab = (k, lib, n) => `<button aria-pressed="${ecran === k}" data-ecran="${k}">${lib}${n ? `<span class="n">${n}</span>` : ""}</button>`;
+function vue(){
+  if (!J) return;
+  const nl = toutes().filter(nonLu).length;
+  let corps = "";
+  if (ecran === "liste") corps = `<section class="card"><h2 style="margin-bottom:4px">Conversations</h2><p class="note" style="margin:0 0 8px">Seuls les participants lisent une conversation. Le salon « Général » est ouvert à toute la jeunesse.</p>
+    <div class="cl">${toutes().map(d => `<button data-ouvre="${esc(d.id)}"><span><b>${esc(titreDe(d))}</b><span class="s">${d.dernier ? esc((d.dernier.de === J ? "Vous" : d.dernier.nom || "") + " : " + d.dernier.texte) : (d.type === "groupe" ? d.membres.length + " participants" : "Pas encore de message")}</span></span>${nonLu(d) ? '<span class="dot" title="Nouveau message"></span>' : `<span class="note">${d.dernier ? esc(dt(d.dernier.le)) : ""}</span>`}</button>`).join("") || '<p class="note">Aucune conversation pour le moment.</p>'}</div></section>`;
+  else if (ecran === "nouveau") corps = `<section class="card"><h2 style="margin-bottom:4px">Nouvelle conversation</h2><p class="note" style="margin:0 0 10px">Choisissez une personne pour discuter à deux, ou plusieurs pour créer un groupe (par exemple les membres d'une commission). Seuls les noms des jeunes recensés apparaissent.</p>
+    <label>Rechercher<input id="q" placeholder="Nom ou prénom"></label><div class="ann" id="ann"></div>
+    <label id="lt" hidden>Nom du groupe<input id="gt" maxlength="80" placeholder="Ex. Commission Sport, Organisation du tournoi…"></label><button id="cree">Ouvrir la conversation</button><p class="msg" id="err" role="alert"></p></section>`;
+  else if (ecran === "conv" && COUR) { const d = COUR, autre = d.type === "duo" ? d.membres.find(x => x !== J) : "";
+    corps = `<section class="card"><p style="margin:0 0 6px"><button class="l small" data-ecran="liste">← Conversations</button></p><h2 style="margin-bottom:2px">${esc(titreDe(d))}</h2>
+      <p class="note" style="margin:0 0 8px">${d.type === "general" ? "Ouvert à toute la jeunesse recensée. Restez courtois : tout message peut être signalé au bureau." : d.type === "groupe" ? esc(d.membres.map(nomDe).join(", ")) : "Conversation privée à deux."}</p>
+      <div class="bar" style="margin:0 0 8px">${autre ? `<button type="button" class="l small" data-bloque="${esc(autre)}">${BLQ.includes(autre) ? "Débloquer" : "Bloquer"} ${esc(nomDe(autre))}</button>` : ""}${d.type === "groupe" && d.creePar === J ? `<button type="button" class="l small" id="ajout">Ajouter des participants</button>` : ""}${d.type === "groupe" ? `<button type="button" class="l small" id="quitte">Quitter le groupe</button>` : ""}</div>
+      <div class="fil" id="fil">${MS.filter(m => !BLQ.includes(m.de)).map(m => `<div class="bul ${m.de === J ? "moi" : ""}"><span class="q"><b>${esc(m.de === J ? "Vous" : m.nom || nomDe(m.de))}</b> · ${esc(dt(m.le))}</span><p>${esc(m.texte)}</p>
+        <div class="act">${m.de === J ? `<button data-supp="${esc(m.id)}">Supprimer</button>` : `<button data-signale="${esc(m.id)}">Signaler</button>${d.type !== "duo" ? `<button data-bloque="${esc(m.de)}">Bloquer</button>` : ""}`}</div></div>`).join("") || '<p class="note">Aucun message. Écrivez le premier !</p>'}</div>
+      ${autre && BLQ.includes(autre) ? '<p class="note">Vous avez bloqué cette personne.</p>' : `<form id="fe"><textarea id="tx" rows="2" maxlength="2000" placeholder="Votre message"></textarea><button id="go">Envoyer</button><p class="msg" id="err" role="alert"></p></form>`}</section>`; }
+  else if (ecran === "bloq") corps = `<section class="card"><h2 style="margin-bottom:4px">Personnes bloquées</h2><p class="note" style="margin:0 0 8px">Vous ne voyez plus leurs messages, et elles ne peuvent plus vous écrire à deux.</p>${BLQ.length ? BLQ.map(b => `<p style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px">${esc(nomDe(b))} <button class="l small" data-bloque="${esc(b)}">Débloquer</button></p>`).join("") : '<p class="note">Personne.</p>'}</section>`;
+  else if (ecran === "sig" && TOTAL) corps = `<section class="card"><h2 style="margin-bottom:4px">Messages signalés</h2><p class="note" style="margin:0 0 8px">Le bureau ne lit pas les conversations : il voit seulement les messages qu'un jeune lui a signalés.</p>
+    ${SIG.length ? SIG.map(s => `<div style="border-top:1px solid var(--line);padding:10px 0"><span class="note">${esc(dt(s.le))} · ${esc(s.discTitre || s.discType || "")} · signalé par ${esc(s.parNom || s.par)}</span><p style="margin:4px 0"><b>${esc(s.deNom || s.de)}</b> : ${esc(s.texte)}</p>${s.motif ? `<p class="note" style="margin:0">Motif : ${esc(s.motif)}</p>` : ""}
+      <div class="bar"><button data-sigret="${esc(s.id)}">Retirer le message</button>${s.discType === "groupe" ? `<button class="l" data-sigexc="${esc(s.id)}">Retirer l'auteur du groupe</button>` : ""}<button class="l" data-sigcl="${esc(s.id)}">Classer sans suite</button></div></div>`).join("") : '<p class="note">Aucun message signalé.</p>'}</section>`;
+  $("me").innerHTML = `<section class="card" style="padding-bottom:10px"><p class="note" style="margin:0">Connecté en tant que <b>${esc(NOM)}</b></p></section>
+    <div class="mtabs">${tab("liste", "Conversations", nl)}${tab("nouveau", "Nouvelle conversation")}${tab("bloq", "Bloqués")}${TOTAL ? tab("sig", "Signalements", SIG.length) : ""}</div>${corps}`;
+  if (ecran === "nouveau") annuaire();
+  const fil = $("fil"); if (fil) fil.scrollTop = fil.scrollHeight;
+  const fe = $("fe"); if (fe) fe.onsubmit = envoyer;
+  if ($("ajout")) $("ajout").onclick = () => { ecran = "nouveau"; ajoutA = COUR.id; vue(); };
+  if ($("quitte")) $("quitte").onclick = quitter;
+  try { parent && parent !== window && parent.postMessage({ msgNonLus:nl }, location.origin); } catch(e) {}
+}
+let ajoutA = "", choix = new Set();
+function annuaire(){
+  const q = ($("q").value || "").toLowerCase(), deja = ajoutA ? new Set((L.find(d => d.id === ajoutA) || { membres:[] }).membres) : new Set();
+  const A = ann.filter(([id, n]) => id !== J && !deja.has(id) && !BLQ.includes(id) && (!q || n.toLowerCase().includes(q))).slice(0, 200);
+  $("ann").innerHTML = A.map(([id, n]) => `<label><input type="checkbox" value="${esc(id)}" ${choix.has(id) ? "checked" : ""}> ${esc(n)}</label>`).join("") || '<p class="note">Aucun nom.</p>';
+  $("ann").onchange = e => { e.target.checked ? choix.add(e.target.value) : choix.delete(e.target.value); $("lt").hidden = ajoutA || choix.size < 2; };
+  $("q").oninput = annuaire; $("lt").hidden = !!ajoutA || choix.size < 2; $("cree").textContent = ajoutA ? "Ajouter au groupe" : "Ouvrir la conversation"; $("cree").onclick = creer;
+}
+async function creer(){
+  const er = $("err"), S = [...choix]; er.textContent = ""; if (!S.length) { er.textContent = "Choisissez au moins une personne."; return; }
+  const now = new Date().toISOString();
+  try {
+    if (ajoutA) { const d = L.find(x => x.id === ajoutA); await fs.doc("discussions/" + d.id).update({ membres:[...new Set([...d.membres, ...S])], maj:now }); choix.clear(); ajoutA = ""; ouvrir(d.id); return; }
+    if (S.length === 1) { const m = [J, S[0]].sort(), id = "d_" + m[0] + "_" + m[1];
+      if (!L.some(x => x.id === id)) await fs.doc("discussions/" + id).set({ type:"duo", titre:"", membres:m, creePar:J, cree:now, maj:now, dernier:null, ouvert:false });
+      choix.clear(); ouvrir(id); return; }
+    const t = $("gt").value.trim(); if (!t) { er.textContent = "Donnez un nom au groupe."; return; }
+    const r = await fs.collection("discussions").add({ type:"groupe", titre:t, membres:[J, ...S], creePar:J, cree:now, maj:now, dernier:null, ouvert:false }); choix.clear(); ouvrir(r.id);
+  } catch(x) { er.textContent = "La conversation n'a pas pu être ouverte (cette personne vous a peut-être bloqué)."; }
+}
+function ouvrir(id){
+  if (offC) { offC(); offC = null; } MS = []; ecran = "conv";
+  COUR = id === "general" ? GEN : L.find(d => d.id === id) || { id, type:"duo", membres:id.slice(2).split("_"), creePar:J };
+  vue();
+  offC = fs.collection("discussions/" + id + "/msgs").orderBy("le", "desc").limit(80).onSnapshot(s => { MS = s.docs.map(d => ({ ...d.data(), id:d.id })).reverse(); const d = COUR && (id === "general" ? GEN : L.find(x => x.id === id)); if (d) { COUR = d; marquerVu(d); } if (ecran === "conv" && COUR && COUR.id === id) vue(); }, () => {});
+}
+async function envoyer(e){
+  e.preventDefault(); const t = $("tx").value.trim(), er = $("err"); if (!t || !COUR) return; $("go").disabled = true;
+  const now = new Date().toISOString(), id = COUR.id;
+  try { await fs.collection("discussions/" + id + "/msgs").add({ de:J, nom:NOM.slice(0, 120), texte:t, le:now });
+    await fs.doc("discussions/" + id).update({ dernier:{ de:J, nom:NOM.slice(0, 120), texte:t.slice(0, 140), le:now }, maj:now }); $("tx").value = ""; }
+  catch(x) { er.textContent = "Le message n'est pas parti. Si cela continue, reconnectez-vous dans « Ma situation »."; }
+  const g = $("go"); if (g) g.disabled = false;
+}
+async function quitter(){ if (!confirm("Quitter ce groupe ? Vous ne verrez plus ses messages.")) return;
+  try { await fs.doc("discussions/" + COUR.id).update({ membres:COUR.membres.filter(x => x !== J), maj:new Date().toISOString() }); if (offC) { offC(); offC = null; } ecran = "liste"; COUR = null; vue(); } catch(x) { alert("Impossible de quitter le groupe pour le moment."); } }
+async function basculeBlocage(j){ const n = BLQ.includes(j) ? BLQ.filter(x => x !== j) : [...BLQ, j];
+  if (!BLQ.includes(j) && !confirm(`Bloquer ${nomDe(j)} ? Vous ne verrez plus ses messages et cette personne ne pourra plus vous écrire à deux.`)) return;
+  try { await fs.doc("blocages/" + J).set({ l:n }); } catch(x) { alert("Le blocage n'a pas pu être enregistré."); } }
+async function signaler(mid){ const m = MS.find(x => x.id === mid); if (!m) return;
+  const motif = prompt("Pourquoi signalez-vous ce message au bureau ? (insulte, menace, harcèlement, contenu choquant…)"); if (motif === null) return;
+  try { await fs.collection("signalements").add({ disc:COUR.id, discType:COUR.type, discTitre:COUR.type === "groupe" ? String(COUR.titre || "").slice(0, 80) : COUR.type === "general" ? "Général" : "Conversation à deux", msg:mid, texte:m.texte, de:m.de, deNom:String(m.nom || "").slice(0, 120), par:J, parNom:NOM.slice(0, 120), motif:motif.slice(0, 300), le:new Date().toISOString(), statut:"nouveau" });
+    alert("Merci. Le message a été signalé au bureau de la jeunesse."); } catch(x) { alert("Le signalement n'a pas abouti."); } }
+async function traiter(id, action){ const s = SIG.find(x => x.id === id); if (!s) return; const now = new Date().toISOString();
+  try { if (action === "ret") { if (!confirm("Retirer ce message de la conversation ?")) return; try { await fs.doc(`discussions/${s.disc}/msgs/${s.msg}`).delete(); } catch(x) {} }
+    if (action === "exc") { if (!confirm(`Retirer ${s.deNom || s.de} de ce groupe ?`)) return; const d = await fs.doc("discussions/" + s.disc).get().catch(() => null);
+      /* le bureau ne lit pas la conversation : la liste des participants est relue sans le message */ if (d && d.exists) await fs.doc("discussions/" + s.disc).update({ membres:(d.data().membres || []).filter(x => x !== s.de), maj:now }); }
+    await fs.doc("signalements/" + id).update({ statut:action === "cl" ? "classe" : "traite", action, traiteLe:now, traitePar:NOM.slice(0, 120) }); } catch(x) { alert("L'opération n'a pas abouti."); } }
+document.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ecran) { if (b.dataset.ecran !== "conv" && offC) { offC(); offC = null; COUR = null; } if (b.dataset.ecran === "nouveau") { ajoutA = ""; choix.clear(); } ecran = b.dataset.ecran; vue(); }
+  else if (b.dataset.ouvre) ouvrir(b.dataset.ouvre);
+  else if (b.dataset.bloque) basculeBlocage(b.dataset.bloque);
+  else if (b.dataset.signale) signaler(b.dataset.signale);
+  else if (b.dataset.supp) { if (confirm("Supprimer votre message ?")) fs.doc(`discussions/${COUR.id}/msgs/${b.dataset.supp}`).delete().catch(() => alert("Suppression impossible.")); }
+  else if (b.dataset.sigret) traiter(b.dataset.sigret, "ret"); else if (b.dataset.sigexc) traiter(b.dataset.sigexc, "exc"); else if (b.dataset.sigcl) traiter(b.dataset.sigcl, "cl"); });
+function ecouter(){
+  off.forEach(u => u()); off = [];
+  off.push(fs.doc("postes/annuaire").onSnapshot(s => { const n = (s.exists && s.data().n) || {}; NOMS = n; ann = Object.entries(n).sort((a, b) => a[1].localeCompare(b[1], "fr")); if (NOMS[J]) NOM = NOMS[J]; vue(); }, () => {}));
+  off.push(fs.doc("discussions/general").onSnapshot(s => { GEN = s.exists ? { ...s.data(), id:"general" } : null; if (ecran === "conv" && COUR && COUR.id === "general") COUR = GEN || COUR; vue(); },
+    () => {}));
+  off.push(fs.collection("discussions").where("membres", "array-contains", J).onSnapshot(s => { L = s.docs.map(d => ({ ...d.data(), id:d.id })); if (ecran === "conv" && COUR && COUR.id !== "general") { const d = L.find(x => x.id === COUR.id); if (d) COUR = d; else if (COUR.dernier !== undefined) { ecran = "liste"; COUR = null; } } vue(); }, () => {}));
+  off.push(fs.doc("blocages/" + J).onSnapshot(s => { BLQ = (s.exists && s.data().l) || []; vue(); }, () => {}));
+  if (TOTAL) off.push(fs.collection("signalements").where("statut", "==", "nouveau").onSnapshot(s => { SIG = s.docs.map(d => ({ ...d.data(), id:d.id })).sort((a, b) => String(b.le).localeCompare(String(a.le))); vue(); }, () => {}));
+  if (TOTAL) setTimeout(async () => { if (GEN) return; const now = new Date().toISOString();
+    try { await fs.doc("discussions/general").set({ type:"general", titre:"Général", membres:[], creePar:J, cree:now, maj:now, dernier:null, ouvert:true }); } catch(x) {} }, 2500);
+}
+(async () => { if (!ok) { $("me").innerHTML = `<section class="card"><p>Le service est momentanément indisponible.</p></section>`; return; }
+  auth.onAuthStateChanged(async u => { J = ""; NOM = ""; TOTAL = false; off.forEach(f => f()); off = [];
+    if (u) { try { const s = await fs.doc("membres/" + u.uid).get(); if (s.exists && s.data().jeuneId) { J = String(s.data().jeuneId); TOTAL = s.data().total === true || u.email === PRES; } } catch(x) {}
+      if (!J) { try { const s = await fs.doc("espace/" + u.uid).get(); const E = s.exists ? s.data() : null; if (E && E.jeuneId) { J = String(E.jeuneId); NOM = String(E.nom || ""); } } catch(x) {} } }
+    if (J) { NOM = NOM || "Jeune " + J; ecouter(); vue(); }
+    else $("me").innerHTML = `<section class="card"><h2>Vous êtes un jeune d'Assomlan ?</h2><p>Connectez-vous d'abord dans « Ma situation » avec votre numéro et le code reçu du bureau, puis revenez ici. Les membres du bureau ouvrent la messagerie depuis le menu « Messagerie » du site.</p><p><a class="bt" href="ma-situation.html">Aller à Ma situation</a></p></section>`; }); })();
+}
+</script>
+</body>
+</html>

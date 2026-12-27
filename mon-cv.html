@@ -58,9 +58,12 @@ input,textarea{border-radius:3px}button{border-radius:3px;letter-spacing:.02em}
 legend{font-family:"Roboto",system-ui,sans-serif}
 footer.sf{background:#0F2B45;color:#C9D6E2;text-align:center;font-size:13px;padding:18px 16px;margin-top:8px}footer.sf b{color:#fff}
 </style>
+<link rel="icon" type="image/png" sizes="64x64" href="logo/logo-64.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<style data-justif>p,li{text-align:justify;-webkit-hyphens:auto;hyphens:auto}td p,th p,button p,[style*="text-align:center"] p{text-align:inherit}</style>
+<style data-centre>header .w > div:first-of-type,header .w .who > div{text-align:center;margin-inline:auto;flex:1}header .w > div:first-of-type p,header .w .who > div p{text-align:center}</style>
 </head>
 <body>
-<header><div class="w"><div><span class="kick">Jeunesse d'Assomlan · Travail — Honneur — Unité</span><h1>Mon CV</h1><p>Mon curriculum vitae, gardé par la jeunesse d'Assomlan</p></div><a href="ma-situation.html" style="color:#fff">Ma situation</a></div></header>
+<header><div class="w"><div><img src="logo/logo-192.png" width="64" height="64" alt="Logo de la jeunesse d'Assomlan" style="display:block;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff;margin:0 auto 10px"><span class="kick">Jeunesse d'Assomlan · Travail — Honneur — Unité</span><h1>Mon CV</h1><p>Mon curriculum vitae, gardé par la jeunesse d'Assomlan</p></div><a href="ma-situation.html" style="color:#fff">Ma situation</a></div></header>
 <main class="w">
 <div id="v"><section class="card"><p>Chargement…</p></section></div>
 <p class="note" style="text-align:center">Votre CV n'est visible que par vous et par le bureau de la jeunesse. Il n'est jamais publié.</p>
@@ -82,7 +85,7 @@ const V = $("v"), carte = h => V.innerHTML = `<section class="card">${h}</sectio
 if (!window.FIREBASE_CONFIG || !window.firebase) carte("<p>Le service est momentanément indisponible.</p>");
 else {
 const app = firebase.initializeApp(window.FIREBASE_CONFIG), auth = app.auth(), fs = app.firestore();
-let E = null, JID = "", cv = {}, n = 0;
+let E = null, JID = "", cv = {}, n = 0, PJ = null;
 auth.onAuthStateChanged(async u => {
   if (!u) { carte(`<h2>Connectez-vous d'abord</h2><p>Ouvrez « Ma situation » avec votre numéro et le code reçu du bureau, puis revenez ici avec le bouton « Mon CV ».</p><p><a href="ma-situation.html"><button type="button">Aller à Ma situation</button></a></p>`); return; }
   try { const s = await fs.doc("espace/" + u.uid).get(); E = s.exists ? s.data() : null; }
@@ -92,6 +95,7 @@ auth.onAuthStateChanged(async u => {
   try { const s = await fs.doc("cvjeune/" + JID).get(); let d = s.exists ? s.data() : {};
     if (d && typeof d._j === "string") { try { d = JSON.parse(d._j) || {}; } catch(x) { d = {}; } }
     cv = d || {};
+    try { const q = await fs.doc("cvpj/" + JID).get(); let x = q.exists ? q.data() : null; if (x && typeof x._j === "string") { try { x = JSON.parse(x._j); } catch(z) { x = null; } } PJ = x; } catch(z) { PJ = null; }
   } catch(e) { carte(`<h2>Code expiré</h2><p>Ce code a expiré. Demandez un nouveau code au bureau, puis reconnectez-vous dans « Ma situation ».</p>`); return; }
   formulaire();
 });
@@ -105,6 +109,10 @@ function formulaire(){
   V.innerHTML = `<section class="card"><p class="note" style="margin:0">CV de</p><div class="big" style="font-size:28px">${esc(E.nom || "")}</div>
     <p class="note">Remplissez ce que vous pouvez, puis appuyez sur « Enregistrer ». Le bureau voit votre CV et peut vous aider à le compléter. Vous pouvez le modifier quand vous voulez depuis ce téléphone.</p>
     ${cv.majLe ? `<p class="note">Dernière mise à jour : ${esc(String(cv.majLe).slice(0, 10).split("-").reverse().join("/"))}.</p>` : ""}</section>
+  <section class="card" id="pjCard"><h2 style="margin-bottom:6px">Vous avez déjà un CV ?</h2>
+    <p class="note" style="margin-top:0">Chargez-le tel quel, même s'il ne suit pas le modèle de la jeunesse : PDF, Word (.doc, .docx), OpenDocument (.odt) ou photo (JPEG, PNG), 600 Ko au plus. Le bureau pourra le lire et le télécharger.</p>
+    <div id="pjEtat">${PJ ? `<p>CV chargé : <b>${esc(PJ.nom || "CV")}</b> (${Math.round((+PJ.taille || 0) / 1024)} Ko)</p>` : ""}</div>
+    <div class="bar"><button type="button" id="pjGo">${PJ ? "Remplacer mon CV" : "Charger mon CV"}</button>${PJ && PJ.par === "jeune" ? `<button type="button" class="l" id="pjDel">Retirer</button>` : ""}</div><p class="msg" id="pjMsg" role="status"></p></section>
   <form id="f" class="card" novalidate>
     <p class="note" style="margin-top:0">Une rubrique laissée vide n'apparaît pas sur votre CV.</p>
     <fieldset><legend>En-tête et profil professionnel</legend>${champ("titre", "Titre professionnel", txt(cv.titre), LIM.titre, "text", "Votre métier, votre filière ou le poste que vous cherchez.")}
@@ -131,6 +139,7 @@ function formulaire(){
     const box = $(b.dataset.add === "f" ? "lf" : b.dataset.add === "c" ? "lc" : "le"); if (box.children.length >= 15) return;
     box.insertAdjacentHTML("beforeend", b.dataset.add === "f" ? ligneF({}) : b.dataset.add === "c" ? ligneC({}) : ligneE({})); });
   f.addEventListener("submit", enregistrer);
+  $("pjGo").onclick = chargerPJ; if ($("pjDel")) $("pjDel").onclick = retirerPJ;
   $("pdf").onclick = () => pdf().catch(() => { $("msg").textContent = "Le PDF n'a pas pu être créé. Vérifiez la connexion Internet."; });
 }
 const lignes = r => [...document.querySelectorAll(`.row[data-r="${r}"]`)].map(x => { const v = [...x.querySelectorAll("input, textarea")].map(i => i.value.trim());
@@ -149,6 +158,25 @@ async function enregistrer(e){
   catch(x) { m.textContent = "Enregistrement refusé : votre code a sans doute expiré. Demandez un nouveau code au bureau, puis reconnectez-vous dans « Ma situation »."; }
   b.disabled = false;
 }
+const TYPES = { "application/pdf":1, "image/jpeg":1, "image/png":1, "application/msword":1, "application/vnd.openxmlformats-officedocument.wordprocessingml.document":1, "application/vnd.oasis.opendocument.text":1 };
+const EXT = { pdf:"application/pdf", jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png", doc:"application/msword", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", odt:"application/vnd.oasis.opendocument.text" };
+function chargerPJ(){
+  const i = document.createElement("input"); i.type = "file"; i.accept = ".pdf,.doc,.docx,.odt,.jpg,.jpeg,.png," + Object.keys(TYPES).join(",");
+  i.onchange = async () => { const f = i.files && i.files[0], m = $("pjMsg"); if (!f) return; m.className = "msg"; m.textContent = "";
+    const ty = TYPES[f.type] ? f.type : EXT[(String(f.name).split(".").pop() || "").toLowerCase()] || "";
+    if (!ty) { m.textContent = "Format non accepté : PDF, Word (.doc, .docx), OpenDocument (.odt) ou photo (JPEG, PNG)."; return; }
+    if (f.size > 600 * 1024) { m.textContent = `Fichier trop lourd (${Math.round(f.size / 1024)} Ko) : 600 Ko au plus. Enregistrez-le en PDF ou photographiez-le en plus petit.`; return; }
+    m.textContent = "Envoi en cours…";
+    try { const brut = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(f); });
+      const nom = f.name.slice(0, 120), le = new Date().toISOString();
+      await fs.doc("cvfichier/" + JID).set({ id:JID, data:"data:" + ty + ";base64," + String(brut).split(",")[1], type:ty, nom });
+      PJ = { id:JID, nom, type:ty, taille:f.size, le, par:"jeune" }; await fs.doc("cvpj/" + JID).set(PJ);
+      formulaire(); const m2 = $("pjMsg"); m2.className = "msg ok"; m2.textContent = "Votre CV est chargé. Le bureau peut maintenant le lire.";
+    } catch(x) { m.textContent = "L'envoi a été refusé. Reconnectez-vous dans « Ma situation » avec un nouveau code du bureau, puis réessayez."; } };
+  i.click();
+}
+async function retirerPJ(){ if (!confirm("Retirer le CV que vous avez chargé ?")) return;
+  try { await fs.doc("cvfichier/" + JID).delete(); await fs.doc("cvpj/" + JID).delete(); PJ = null; formulaire(); } catch(x) { $("pjMsg").textContent = "Le retrait n'a pas abouti."; } }
 const charger = src => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
 async function pdf(){
   if (!window.jspdf) await charger("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
