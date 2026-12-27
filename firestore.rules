@@ -26,8 +26,11 @@ service cloud.firestore {
     }
     match /membres/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || total());
-      allow create: if total() || (fondateur() && request.auth.uid == uid);
-      allow update, delete: if total();
+      /* seul le président donne la place de président dans le circuit de l'argent */
+      function finOk() { return president() || request.resource.data.get("fin", "") != "president"; }
+      allow create: if (total() && finOk()) || (fondateur() && request.auth.uid == uid);
+      allow update: if total() && (finOk() || resource.data.get("fin", "") == "president");
+      allow delete: if total();
     }
     /* comptes : chacun lit le sien et peut le mettre à jour (mot de passe, dernière connexion) sans toucher à ses accès (_acces) */
     match /comptes/{id} {
@@ -207,11 +210,51 @@ service cloud.firestore {
       allow read: if ident() && moiJ() == jid;
       allow write: if ident() && moiJ() == jid && request.resource.data.keys().hasOnly(["l"]) && request.resource.data.l is list && request.resource.data.l.size() <= 200;
     }
+    /* Circuit de l'argent (27/12/2026) : le trésorier (ou son adjoint) saisit et paie, le président autorise avant toute sortie,
+       le commissaire aux comptes contrôle. Rien n'est effacé ; montant, bénéficiaire et pièces déjà jointes ne changent plus. */
+    function fin() { return membre() ? m().get("fin", "") : ""; }
+    function pres() { return membre() && (president() || fin() == "president"); }
+    function visaSeul(d, a, k) { return d._vis.diff(a._vis).affectedKeys().hasOnly([k]) && k in d._vis; }
+    match /operations/{id} {
+      function memes(d, a, L) { return d.diff(a).affectedKeys().hasOnly(L); }
+      function pjPlus(d, a) { return d._pj.size() > a._pj.size() && d._pj.size() <= 20 && d._pj.hasAll(a._pj); }
+      function cotisOk(c) { return !("cotisExt" in c) || get(/databases/$(db)/documents/cotisext/$(c.cotisExt)).data._etape == "ouverte"; }
+      function neuve(d) { return d._coeur.montant is number && d._coeur.montant > 0 && d._ctl == null && d._vis.keys().hasOnly(["tres"]) && "tres" in d._vis
+        && ((d._coeur.sens == "recette" && d._etape == "encaissee" && d._pj.size() > 0 && cotisOk(d._coeur)) || (d._coeur.sens in ["depense", "virement"] && d._etape == "demande")); }
+      function parPresident(d, a) { return pres() && memes(d, a, ["_j", "_etape", "_vis"])
+        && ((a._etape == "demande" && d._etape in ["accordee", "refusee"] && visaSeul(d, a, "pres")) || (!(a._etape in ["annulee", "refusee"]) && d._etape == "annulee" && visaSeul(d, a, "annul"))); }
+      function parTresorier(d, a) { return fin() == "tresorier"
+        && ((a._etape == "accordee" && d._etape == "payee" && memes(d, a, ["_j", "_etape", "_vis", "_pj", "_date"]) && visaSeul(d, a, "paie") && pjPlus(d, a))
+          || (a._etape in ["demande", "accordee"] && d._etape == "annulee" && memes(d, a, ["_j", "_etape", "_vis"]) && visaSeul(d, a, "annul"))
+          || (!(a._etape in ["annulee", "refusee"]) && memes(d, a, ["_j", "_pj"]) && pjPlus(d, a))); }
+      function parCommissaire(d, a) { return fin() == "controle" && a._etape in ["encaissee", "payee"] && memes(d, a, ["_j", "_ctl"]) && d._ctl is map; }
+      allow read: if lit("operations");
+      allow create: if fin() == "tresorier" && neuve(request.resource.data);
+      allow update: if (!("_coeur" in resource.data) && pres() && "_coeur" in request.resource.data)
+        || ("_coeur" in resource.data && (parPresident(request.resource.data, resource.data) || parTresorier(request.resource.data, resource.data) || parCommissaire(request.resource.data, resource.data)
+          || (ecrit("operations") && memes(request.resource.data, resource.data, ["_j"]))));
+      allow delete: if false;
+    }
+    match /cotisext/{id} {
+      function ceOk(d) { return d._coeur.montant is number && d._coeur.montant > 0 && d._coeur.titre is string && d._coeur.echeance is string; }
+      allow read: if lit("cotisext");
+      allow create: if ceOk(request.resource.data) && ((ecrit("cotisext") && request.resource.data._etape == "proposee" && request.resource.data._vis.keys().hasOnly(["prop"])) || (pres() && request.resource.data._etape == "ouverte"));
+      allow update: if ceOk(request.resource.data) && (pres()
+        || (ecrit("cotisext") && resource.data._etape == "proposee" && request.resource.data._etape == "proposee" && request.resource.data._vis == resource.data._vis)
+        || (fin() == "tresorier" && resource.data._etape == "ouverte" && request.resource.data._etape == "cloturee" && request.resource.data._coeur == resource.data._coeur && visaSeul(request.resource.data, resource.data, "clot")));
+      allow delete: if ecrit("cotisext") && resource.data._etape == "proposee";
+    }
+    /* pièces justificatives : jamais publiques, jamais remplacées ni effacées */
+    match /pjfin/{id} {
+      allow read: if lit("pjfin");
+      allow create: if fin() == "tresorier" && request.resource.data.keys().hasOnly(["_j"]) && request.resource.data._j is string && request.resource.data._j.size() <= 900000;
+      allow update, delete: if false;
+    }
     /* toutes les autres collections : lecture et écriture selon les droits du poste */
     /* (les messages et l'annuaire n'ont que leurs propres règles ci-dessus, même pour un compte à accès total) */
     match /{col}/{doc} {
       allow read: if !(col in ["messages", "annuaire", "discussions", "blocages"]) && lit(col);
-      allow write: if !(col in ["messages", "annuaire", "discussions", "blocages"]) && ecrit(col);
+      allow write: if !(col in ["messages", "annuaire", "discussions", "blocages", "operations", "cotisext", "pjfin", "membres"]) && ecrit(col);
     }
   }
 }

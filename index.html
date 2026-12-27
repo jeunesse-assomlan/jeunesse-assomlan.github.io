@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227133000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227150000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -199,6 +199,9 @@ body:has(#layer > *) #toTop{display:none}
 .pj-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(8,16,20,.7);color:#fff;display:grid;place-items:center;font-size:1rem;padding-left:3px;box-sizing:border-box}.pj-att{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
 .pj-charge{color:#fff;text-align:center;max-width:420px}#clipView video{max-width:100%;max-height:100%;border-radius:6px;background:#000}
 .ph-tag{position:absolute;left:6px;bottom:6px;background:rgba(13,92,99,.9);color:#fff;font-size:.7rem;padding:1px 6px;border-radius:6px}
+.cx-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}.cx-op{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;align-content:start}.cx-op-t{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cx-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cx-faire{border-left:4px solid var(--ocre)}.cx-faire h4.grp{margin:14px 0 4px}.cx-choix{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px;padding:4px 10px}.cx-choix label{display:flex;gap:10px;align-items:center;min-height:40px}.cx-choix label[hidden]{display:none}.cx-choix input{width:20px;height:20px;min-height:0;flex:none}
+.cx-pieces{align-items:flex-start;overflow:auto}.cx-liste{display:grid;gap:20px;max-width:820px;width:100%;justify-items:center}.cx-liste figure{margin:0;width:100%;text-align:center}.cx-liste figcaption{color:#fff;font-size:.9rem;margin-bottom:6px}.cx-liste img{max-width:100%;max-height:none}.cx-pieces .phv-top{background:rgba(8,16,20,.94);z-index:1}
 .phv{position:fixed;inset:0;z-index:1000;background:rgba(8,16,20,.94);display:flex;align-items:center;justify-content:center;padding:56px 8px 16px}
 .phv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
 .phv-top{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:8px 12px;color:#fff;font-size:.9rem;flex-wrap:wrap}
@@ -1271,7 +1274,7 @@ const optLabel = (f, v) => Array.isArray(f.o && f.o[0]) ? ((f.o.find(o => o[0] =
 const S = {
   mode:"init", canWrite:true, assets:null, downloads:null, db:null,
   jeunes:new Map(), binomes:new Map(), config:{ village:"Assomlan", animation:true },
-  mod:{ annonces:new Map(), attribs:new Map(), corbeille:new Map(), partenaires:new Map(), commpub:new Map(), commcfg:new Map(), diaspora:new Map(), idees:new Map(), votes:new Map(), tachesmod:new Map(), cvjeune:new Map(), cvpj:new Map(), engagements:new Map(), objectifs:new Map(), operations:new Map(), activites:new Map(), accompagnements:new Map(), bureau:new Map(), patrimoine:new Map(), rapprochements:new Map(), budgets:new Map(), actions:new Map(), eleves:new Map(), volontaires:new Map(), seances:new Map(), evaluations:new Map() },
+  mod:{ annonces:new Map(), attribs:new Map(), corbeille:new Map(), partenaires:new Map(), commpub:new Map(), commcfg:new Map(), diaspora:new Map(), idees:new Map(), votes:new Map(), cotisext:new Map(), tachesmod:new Map(), cvjeune:new Map(), cvpj:new Map(), engagements:new Map(), objectifs:new Map(), operations:new Map(), activites:new Map(), accompagnements:new Map(), bureau:new Map(), patrimoine:new Map(), rapprochements:new Map(), budgets:new Map(), actions:new Map(), eleves:new Map(), volontaires:new Map(), seances:new Map(), evaluations:new Map() },
   loaded:{ jeunes:false, binomes:false, comptes:false }, journal:[], comptes:new Map(), session:null, authShown:null, lastAct:0, jLimit:300, jUnsub:null, uid:null, user:null, names:{}, view:"tableau", shown:null, drawing:false, preview:null, lastMsg:null, filters:{}
 };
 
@@ -1495,10 +1498,10 @@ const lireAssigne = id => { const s = $("#" + id); return !s ? {} : { assigneA:s
 const DB_BASE = ["annonces", "config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"];
 const DB_VUES = { recensement:["jeunes", "binomes", "accompagnements"], actifs:["jeunes", "binomes", "accompagnements"], chomage:["jeunes", "binomes", "accompagnements"],
   tirage:["jeunes", "binomes"], binomes:["jeunes", "binomes"], accompagnements:["jeunes", "accompagnements"], cv:["jeunes", "cvjeune", "cvpj", "cvfichier"], cartes:["jeunes"],
-  soutien:["jeunes", "eleves", "volontaires", "seances", "evaluations", "profs", "cours"], finances:["operations", "patrimoine", "rapprochements", "budgets", "jeunes", "espace"],
-  bilan:["operations", "patrimoine", "rapprochements", "budgets", "jeunes", "binomes", "accompagnements", "eleves", "seances", "evaluations", "volontaires"],
+  soutien:["jeunes", "eleves", "volontaires", "seances", "evaluations", "profs", "cours"], finances:["operations", "cotisext", "patrimoine", "rapprochements", "budgets", "jeunes", "espace"],
+  bilan:["operations", "cotisext", "patrimoine", "rapprochements", "budgets", "jeunes", "binomes", "accompagnements", "eleves", "seances", "evaluations", "volontaires"],
   historique:["journal"], communication:["partenaires", "commpub", "diaspora", "idees", "votes"], nomination:["jeunes", "comptes"], administration:["comptes"], parametres:["comptes"] };
-const DB_ECR_ACT = ["activites", "photos", "photosHD"], DB_ECR_FIN = ["operations", "patrimoine", "rapprochements", "budgets", "espace", "annuaire"],
+const DB_ECR_ACT = ["activites", "photos", "photosHD"], DB_ECR_FIN = ["operations", "cotisext", "pjfin", "patrimoine", "rapprochements", "budgets", "espace", "annuaire"],
   DB_ECR_SOUT = ["eleves", "volontaires", "seances", "evaluations", "profs", "cours"], DB_ECR_COMM = ["partenaires", "commpub", "commcfg", "diaspora", "idees", "votes", "public"];
 const DB_TOUTES_VUES = () => [...new Set([...TOUTES_VUES, "nomination", "monmodule", "soutien", "communication", "cv", "cartes", "historique", "administration", "parametres"])];
 function droitsBase(c){
@@ -1515,11 +1518,14 @@ function droitsBase(c){
       if (r === "commission") { add(["tachesmod", "actions"]); if (gereComm()) add(DB_ECR_ACT); const cm = commDe(c); if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
       if (r === "utilisateur") { const P = permsDe(c); if (P.includes("saisieActivites")) add(DB_ECR_ACT); if (P.includes("saisieSoutien")) add(["eleves", "seances", "evaluations", "volontaires"]); if (P.includes("saisieRencontres")) add(["binomes"]); }
       if (r !== "utilisateur" && r !== "controle" && ok("communication")) add(DB_ECR_COMM);
+      if (r === "controle") lire.add("pjfin"); /* pièces justificatives : trésorier (écriture), commissaires (lecture), accès total */
       if (typeof annPeutC === "function" && annPeutC(c)) add(["annonces", "public"]);
     } finally { S.session = sv; S.canWrite = cw; if (had) S.comptes.set(c.id, old); else S.comptes.delete(c.id); }
     ecr.forEach(x => { if (x !== "annuaire") lire.add(x); });
   }
-  return { compte:c.id, jeuneId:c.jeuneId || "", total, lire:total ? [] : [...lire].sort(), ecrire:total ? [] : [...ecr].sort(), v:1 };
+  /* fin : place dans le circuit de l'argent, vérifiée par les règles Firestore */
+  const fin = c.role === "president" ? "president" : c.role === "controle" ? "controle" : !total && ecr.has("operations") ? "tresorier" : "";
+  return { compte:c.id, jeuneId:c.jeuneId || "", fin, total, lire:total ? [] : [...lire].sort(), ecrire:total ? [] : [...ecr].sort(), v:1 };
 }
 window.droitsBase = droitsBase;
 let droitsSig = "";
@@ -2108,7 +2114,7 @@ function vAdministration(){
     <p style="margin:0"><b>Menus communs à tous les comptes</b> : ${esc(menusLib(VUES_TOUS))}${", Mon module"} (consultation).</p></div>
   <div class="panel"><h3>Ce que permet chaque niveau d'accès</h3>
     <div class="table-wrap"><table><thead><tr><th>Fonctionnalité</th><th>Président, vice-présidents, secrétaire général (administrateurs)</th><th>Autres administrateurs</th><th>Commissaires aux comptes</th><th>Membres de commission</th><th>Utilisateurs</th></tr></thead><tbody>
-      ${[["Saisie : recensement, tirage, accompagnements, programme, bureau", "✓", "✓", "—", "—", "—"], ["Finances : recettes, dépenses, signatures, bilan", "✓", "✓", "consultation", "—", "consultation si attribuée"],
+      ${[["Saisie : recensement, tirage, accompagnements, programme, bureau", "✓", "✓", "—", "—", "—"], ["Finances : saisir une recette, une dépense, un paiement", "—", "trésorier et son adjoint", "—", "—", "—"], ["Finances : autoriser une sortie d'argent, valider une cotisation extraordinaire", "président seul", "—", "—", "—", "—"], ["Finances : contrôler les opérations et leurs pièces", "consultation", "trésorier : consultation", "✓", "—", "—"],
          ["Activités et rencontres de mentorat", "✓", "✓", "consultation", "activités de sa commission", "saisie si attribuée"], ["Plan d'actions : mise à jour des actions", "✓", "✓", "—", "actions de sa commission", "—"],
          ["Consultation des registres et du programme", "✓", "✓", "✓", "programme, bureau et registres utiles à sa commission", "selon les accès attribués"],
          ["Fichier Excel de gestion, rapport de gestion", "✓", "✓", "✓", "—", "—"], ["Historique, paramètres, sauvegardes", "✓", "✓", "historique", "—", "—"],
@@ -2353,7 +2359,7 @@ const REUNIONS = ["Réunion du bureau", "Réunion d'une commission", "Assemblée
 const CAISSES = ["Caisse commune", "Caisse de solidarité", "Fonds de garantie", "Coopérative"];
 const COMPTES = ["Caisse (espèces)", "Compte bancaire de la jeunesse", "Mobile money"];
 const compteOf = o => o.compte || COMPTES[0];
-const CAT_R_EXPL = ["Cotisations des jeunes", "Dons des cadres et ressortissants", "Fonds de la diaspora", "Subventions et partenaires", "Recettes d'activités (tournoi, festival…)", "Ventes de la coopérative et de la boutique en ligne", "Recettes du kiosque solaire", "Produits financiers (intérêts)", "Remboursements", "Autres recettes", "Encaissement d'une créance"];
+const CAT_R_EXPL = ["Cotisations des jeunes", "Cotisations extraordinaires", "Dons des cadres et ressortissants", "Fonds de la diaspora", "Subventions et partenaires", "Recettes d'activités (tournoi, festival…)", "Ventes de la coopérative et de la boutique en ligne", "Recettes du kiosque solaire", "Produits financiers (intérêts)", "Remboursements", "Autres recettes", "Encaissement d'une créance"];
 const CAT_R_FIN = ["Emprunt reçu", "Reprise du solde de passation"];
 const CAT_R = [...CAT_R_EXPL, ...CAT_R_FIN];
 const CAT_D_EXPL = ["Aide de solidarité (deuil, maladie)", "Micro-subvention à un projet", "Formation et apprentissage", "Permis Jeunes", "Académie numérique", "Activités sportives et culturelles", "Environnement et lagune", "Coopérative et parcelle communautaire", "Fonctionnement du bureau", "Frais bancaires et de transfert", "Autres dépenses", "Règlement d'une dette"];
@@ -2362,8 +2368,8 @@ const CAT_D_FIN = ["Remboursement d'emprunt"];
 const CAT_D = [...CAT_D_EXPL, ...CAT_D_INV, ...CAT_D_FIN];
 const NON_PRODUITS = ["Encaissement d'une créance", "Emprunt reçu", "Reprise du solde de passation"];
 const NON_CHARGES = ["Achat de matériel et équipement (investissement)", "Règlement d'une dette", "Remboursement d'emprunt"];
-const opStatut = o => o.statut === "Annulée" ? "Annulée" : o.sens === "recette" || (o.signatures || []).length >= 2 ? "Validée" : "En attente de 2e signature";
-const OPCHIP = { "Validée":"ok", "En attente de 2e signature":"warn", "Annulée":"full" };
+const opStatut = o => ETAPES[opEtape(o)] || "Validée"; /* seules les opérations « Validée » comptent dans les soldes */
+const OPCHIP = { "Validée":"ok", "En attente du président":"warn", "À payer par le trésorier":"info", "Refusée":"bad", "Annulée":"full" };
 const opsValides = () => M("operations").filter(o => opStatut(o) === "Validée");
 const avant = (o, d) => !d || dayOf(o.date) <= d;
 function soldeCaisse(caisse, jusqua){
@@ -2378,7 +2384,7 @@ function soldeCompte(compte, jusqua){
     if (compte && compteOf(o) !== compte) return s;
     return s + (o.sens === "recette" ? m : -m); }, 0);
 }
-const enAttente = caisse => M("operations").filter(o => opStatut(o) === "En attente de 2e signature" && (!caisse || o.caisse === caisse));
+const enAttente = caisse => M("operations").filter(o => ["demande", "accordee"].includes(opEtape(o)) && (!caisse || o.caisse === caisse));
 const sensLabel = o => o.sens === "recette" ? "Recette" : o.sens === "depense" ? "Dépense" : "Virement interne";
 
 /* ---------- patrimoine : immobilisations, creances, dettes ---------- */
@@ -2756,21 +2762,23 @@ function openObjectif(id){
 }
 
 /* =========================== FINANCES =========================== */
-const FTABS = [["journal", "Recettes et dépenses"], ["tresorerie", "Trésorerie"], ["flux", "Flux de trésorerie"], ["budget", "Budget"], ["bilan", "Bilan comptable"], ["cotisations", "Cotisations des jeunes"]];
+const FTABS = [["journal", "Recettes et dépenses"], ["tresorerie", "Trésorerie"], ["flux", "Flux de trésorerie"], ["budget", "Budget"], ["bilan", "Bilan comptable"], ["cotisations", "Cotisations mensuelles"], ["cotext", "Cotisations extraordinaires"]];
 const nf = n => `<span class="num">${fmtN(n)}</span>`;
 const neg = n => n < 0 ? ` style="color:var(--bad)"` : "";
 function vFinances(){
   const F = S.filters, tab = FTABS.some(t => t[0] === F.ftab) ? F.ftab : "journal";
   const att = enAttente(), T = soldeCompte();
-  const body = { journal:finJournal, tresorerie:finTresorerie, flux:finFlux, budget:finBudget, bilan:finBilan, cotisations:finCotisations }[tab]();
+  const body = { journal:finJournal, tresorerie:finTresorerie, flux:finFlux, budget:finBudget, bilan:finBilan, cotisations:finCotisations, cotext:finCotExt }[tab]();
   return `<section class="view">
-  <div class="view-head"><div><h2>Finances de la jeunesse</h2><p>« Plus personne n'aura à demander où est passé l'argent. » Toute dépense et tout virement exigent la signature de deux administrateurs distincts. Aucune opération n'est effacée : une erreur est annulée avec son motif et reste visible de tous.</p></div>
-    <div class="actions">${CAN() ? `<button class="btn" id="newRec">${ICON.plus} Recette</button><button class="btn" id="newDep">${ICON.plus} Dépense</button><button class="btn" id="newVir">⇄ Virement interne</button>` : ""}</div></div>
+  <div class="view-head"><div><h2>Finances de la jeunesse</h2><p>« Plus personne n'aura à demander où est passé l'argent. » Le président donne son accord avant toute sortie d'argent, le trésorier encaisse et paie, le commissaire aux comptes contrôle. Chaque transaction porte sa pièce justificative et aucune n'est effacée.</p></div>
+    <div class="actions">${estTres() ? `<button class="btn" id="newRec">${ICON.plus} Recette</button><button class="btn" id="newDep">${ICON.plus} Dépense</button><button class="btn" id="newVir">⇄ Virement interne</button>` : ""}</div></div>
+  ${estTres() || role() === "utilisateur" ? "" : `<p class="sub2" style="margin:0">Les recettes, dépenses et virements sont saisis par le trésorier et son adjoint, avec leur propre compte.</p>`}
+  ${panneauAFaire()}
   <div class="kpis">
     <div class="kpi nuit"><span class="lab">Trésorerie totale</span><span class="val num" style="font-size:1.6rem">${fmtN(T)}</span><span class="hint">F CFA, tous comptes</span></div>
     ${COMPTES.map((c, i) => `<div class="kpi ${["ocre", "lag", ""][i]}"><span class="lab">${esc(c)}</span><span class="val num" style="font-size:1.6rem">${fmtN(soldeCompte(c))}</span><span class="hint">F CFA</span></div>`).join("")}
   </div>
-  ${att.length ? `<div class="banner local"><b>${plural(att.length, "opération")} en attente de seconde signature</b> pour ${fmtF(att.reduce((s, o) => s + +o.montant, 0))}. Elles ne sont pas prises en compte tant qu'un second administrateur ne les a pas signées.</div>` : ""}
+  ${att.length ? `<div class="banner local"><b>${plural(att.length, "sortie")} d'argent en cours</b> pour ${fmtF(att.reduce((s, o) => s + +o.montant, 0))} : ${att.filter(o => opEtape(o) === "demande").length} en attente du président, ${att.filter(o => opEtape(o) === "accordee").length} à payer par le trésorier. Elles ne comptent dans les soldes qu'une fois payées.</div>` : ""}
   <nav class="subtabs" aria-label="Volets des finances">${FTABS.map(([k, l]) => `<button class="${k === tab ? "on" : ""}" data-ftab="${k}" aria-pressed="${k === tab}">${l}</button>`).join("")}</nav>
   ${body}</section>`;
 }
@@ -2779,23 +2787,22 @@ function finJournal(){
   const F = S.filters, ops = M("operations").sort((a, b) => dayOf(b.date).localeCompare(dayOf(a.date)) || (b.num || "").localeCompare(a.num || ""));
   const rows = ops.filter(o => (!F.fcaisse || o.caisse === F.fcaisse || o.caisseVers === F.fcaisse) && (!F.fcpt || compteOf(o) === F.fcpt || o.compteVers === F.fcpt) && (!F.fstat || opStatut(o) === F.fstat) && (!F.fsens || o.sens === F.fsens)
     && (!F.fs || `${o.libelle} ${o.tiers} ${o.piece} ${o.num} ${o.categorie}`.toLowerCase().includes(F.fs.toLowerCase())));
-  const canSign = o => CAN() && opStatut(o) === "En attente de 2e signature" && !(o.signatures || []).some(s => s.id === S.session.id);
   return `<div class="panel"><h3>Soldes par fonds</h3><p class="sub2" style="margin:-4px 0 10px">Chaque franc est affecté à un fonds. La somme des fonds est égale à la trésorerie totale.</p>
-    <div class="fam-grid">${CAISSES.map(c => `<div class="fam" style="cursor:default"><span class="lab">${esc(c)}</span><span class="val num" style="font-size:1.35rem">${fmtN(soldeCaisse(c))}</span><span class="hint">F CFA${enAttente(c).length ? ` · ${enAttente(c).length} à signer` : ""}</span></div>`).join("")}</div></div>
+    <div class="fam-grid">${CAISSES.map(c => `<div class="fam" style="cursor:default"><span class="lab">${esc(c)}</span><span class="val num" style="font-size:1.35rem">${fmtN(soldeCaisse(c))}</span><span class="hint">F CFA${enAttente(c).length ? ` · ${enAttente(c).length} en cours` : ""}</span></div>`).join("")}</div></div>
   <div class="panel"><h3>Journal des recettes et des dépenses</h3>
     ${ops.length ? `<div class="toolbar" style="margin-bottom:10px"><input type="search" id="fs" placeholder="Libellé, tiers, n° de pièce…" value="${esc(F.fs || "")}" aria-label="Rechercher une opération">
       <select id="fsens" class="field" aria-label="Nature"><option value="">Recettes, dépenses et virements</option><option value="recette" ${F.fsens === "recette" ? "selected" : ""}>Recettes</option><option value="depense" ${F.fsens === "depense" ? "selected" : ""}>Dépenses</option><option value="virement" ${F.fsens === "virement" ? "selected" : ""}>Virements internes</option></select>
       <select id="fcaisse" class="field" aria-label="Fonds"><option value="">Tous les fonds</option>${CAISSES.map(c => `<option ${F.fcaisse === c ? "selected" : ""}>${c}</option>`).join("")}</select>
       <select id="fcpt" class="field" aria-label="Compte"><option value="">Tous les comptes</option>${COMPTES.map(c => `<option ${F.fcpt === c ? "selected" : ""}>${c}</option>`).join("")}</select>
       <select id="fstat" class="field" aria-label="État"><option value="">Tous les états</option>${Object.keys(OPCHIP).map(c => `<option ${F.fstat === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
-    <div class="table-wrap"><table><thead><tr><th>Date</th><th>N°</th><th>Libellé</th><th>Fonds et compte</th><th>Catégorie</th><th>Recette</th><th>Dépense</th><th>État et signatures</th><th></th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>N°</th><th>Libellé</th><th>Fonds et compte</th><th>Catégorie</th><th>Recette</th><th>Dépense</th><th>État et suivi</th><th></th></tr></thead><tbody>
     ${rows.map(o => { const st = opStatut(o), V = o.sens === "virement"; return `<tr ${st === "Annulée" ? 'class="annulee"' : ""}><td class="num" style="white-space:nowrap">${fmtDate(o.date)}</td><td class="mono" style="white-space:nowrap">${esc(o.num)}</td>
-      <td style="min-width:190px"><b style="font-weight:600">${esc(o.libelle)}</b>${o.tiers ? `<div class="sub2">${o.sens === "recette" ? "Versé par" : "Bénéficiaire"} : ${esc(o.tiers)}</div>` : ""}${o.piece ? `<div class="sub2">Pièce : ${esc(o.piece)}</div>` : ""}</td>
+      <td style="min-width:190px"><b style="font-weight:600">${esc(o.libelle)}</b>${o.tiers ? `<div class="sub2">${o.sens === "recette" ? "Versé par" : "Bénéficiaire"} : ${esc(o.tiers)}</div>` : ""}${o.piece ? `<div class="sub2">N° de pièce : ${esc(o.piece)}</div>` : ""}<div style="margin-top:4px">${btnPj(o)}</div></td>
       <td style="font-size:.84rem;min-width:160px">${V ? `${esc(o.caisse)} · ${esc(compteOf(o))}<div class="sub2">→ ${esc(o.caisseVers)} · ${esc(o.compteVers)}</div>` : `${esc(o.caisse)}<div class="sub2">${esc(compteOf(o))}</div>`}</td>
       <td style="font-size:.84rem;min-width:140px">${V ? `<span class="chip info">Virement interne</span>` : esc(o.categorie)}</td>
       <td class="num" style="color:var(--ok);white-space:nowrap">${o.sens === "recette" ? fmtN(o.montant) : ""}</td><td class="num" style="color:var(--bad);white-space:nowrap">${o.sens === "depense" ? fmtN(o.montant) : V ? `<span style="color:var(--muted)">${fmtN(o.montant)}</span>` : ""}</td>
-      <td style="min-width:160px"><span class="chip ${OPCHIP[st]}">${st}</span><div class="sub2">${(o.signatures || []).map(s => esc(s.nom)).join(" · ")}</div>${st === "Annulée" ? `<div class="sub2">Annulée par ${esc(o.annulePar || "")} : ${esc(o.motif || "")}</div>` : ""}</td>
-      <td style="white-space:nowrap">${canSign(o) ? `<button class="btn primary" data-sign="${esc(o.id)}">Signer</button>` : ""}${CAN() && st !== "Annulée" ? ` <button class="btn ghost" data-annul="${esc(o.id)}">Annuler</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="9"><div class="empty-state">Aucune opération ne correspond à ces critères.</div></td></tr>`}
+      <td style="min-width:190px"><span class="chip ${OPCHIP[st]}">${st}</span>${o.ctl ? ` <span class="chip ${o.ctl.ok ? "ok" : "bad"}">${ctlLib(o)}</span>` : ""}<div class="sub2">${signataires(o).map(esc).join("<br>")}</div>${opMotif(o) ? `<div class="sub2">Motif : ${esc(opMotif(o))}</div>` : ""}${o.ctl && o.ctl.obs ? `<div class="sub2">Observation : ${esc(o.ctl.obs)}</div>` : ""}</td>
+      <td style="white-space:nowrap">${estTres() && st !== "Annulée" && st !== "Refusée" ? `<button class="btn ghost" data-oppj="${esc(o.id)}">Ajouter une pièce</button>` : ""}${estCtl() && o.ctl ? `<button class="btn ghost" data-opctl="${esc(o.id)}">Revoir le contrôle</button>` : ""}${peutAnnuler(o) ? ` <button class="btn ghost" data-annul="${esc(o.id)}">Annuler</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="9"><div class="empty-state">Aucune opération ne correspond à ces critères.</div></td></tr>`}
     </tbody></table></div>` : `<div class="empty-state"><h3>Aucune opération</h3><span>Commencez par la reprise du solde de passation du bureau sortant, puis enregistrez chaque recette et chaque dépense avec sa pièce justificative.</span></div>`}
   </div>`;
 }
@@ -2817,7 +2824,7 @@ function finTresorerie(){
       <tr><td>Trésorerie disponible</td><td class="num">${fmtN(T)}</td></tr>
       <tr><td>+ Créances à encaisser (${cr.length})</td><td class="num" style="color:var(--ok)">${fmtN(totCr)}</td></tr>
       <tr><td>− Dettes à régler (${de.length})</td><td class="num" style="color:var(--bad)">${fmtN(totDe)}</td></tr>
-      <tr><td>− Dépenses et virements en attente de signature (${att.length})</td><td class="num" style="color:var(--bad)">${fmtN(att.filter(o => o.sens === "depense").reduce((s, o) => s + +o.montant, 0))}</td></tr>
+      <tr><td>− Dépenses et virements en cours (${att.length})</td><td class="num" style="color:var(--bad)">${fmtN(att.filter(o => o.sens === "depense").reduce((s, o) => s + +o.montant, 0))}</td></tr>
       <tr><td><b>Trésorerie nette prévisionnelle</b></td><td class="num"${neg(T + totCr - totDe - totAtt)}><b>${fmtN(T + totCr - totDe - att.filter(o => o.sens === "depense").reduce((s, o) => s + +o.montant, 0))}</b></td></tr>
     </tbody></table></div>
     <h4 class="grp">Répartition par fonds</h4>
@@ -2914,18 +2921,21 @@ function finBilan(){
 
 /* ---------- formulaires financiers ---------- */
 function nextOpNum(date){ const y = (date || today()).slice(0, 4), n = M("operations").filter(o => (o.num || "").startsWith(`OP-${y}-`)).map(o => +o.num.slice(8) || 0); return `OP-${y}-${String((n.length ? Math.max(...n) : 0) + 1).padStart(4, "0")}`; }
-const dispoCompte = c => soldeCompte(c) - M("operations").filter(o => opStatut(o) === "En attente de 2e signature" && compteOf(o) === c).reduce((s, o) => s + +o.montant, 0);
+const dispoCompte = c => soldeCompte(c) - enAttente().filter(o => compteOf(o) === c).reduce((s, o) => s + +o.montant, 0);
 const dispoFonds = f => soldeCaisse(f) - enAttente(f).reduce((s, o) => s + +o.montant, 0);
 function openOperation(sens){
+  if (!estTres()) return;
   const R = sens === "recette", V = sens === "virement";
   const liens = () => ({ "Encaissement d'une créance":creances().filter(c => c.reste > 0.5).map(c => [c.id, `${c.libelle} — ${c.tiers || ""} (reste ${fmtN(c.reste)})`]),
     "Règlement d'une dette":dettes().filter(d => !d.emprunt && d.reste > 0.5).map(d => [d.id, `${d.libelle} — ${d.tiers || ""} (reste ${fmtN(d.reste)})`]),
     "Remboursement d'emprunt":dettes().filter(d => d.emprunt && d.reste > 0.5).map(d => [d.id, `${d.libelle} — ${d.tiers || ""} (reste ${fmtN(d.reste)})`]) });
+  const PRE = !S.cotisPre ? null : typeof S.cotisPre === "string" ? { j:S.cotisPre } : S.cotisPre; S.cotisPre = null;
+  const CX = M("cotisext").filter(c => c.etape === "ouverte"), CXD = M("cotisext").filter(c => c.etape === "ouverte" || c.etape === "cloturee");
   const body = V
     ? fld("Date", inp("pDate", today(), "date", `max="${today()}"`)) + fld("Montant (F CFA)", inp("pMont", "", "number", 'min="1" step="1" inputmode="numeric"'))
       + fld("Du compte", sel("pCpt", COMPTES, COMPTES[0])) + fld("Vers le compte", sel("pCptV", COMPTES, COMPTES[1]))
       + fld("Du fonds", sel("pCaisse", CAISSES, CAISSES[0])) + fld("Vers le fonds", sel("pCaisseV", CAISSES, CAISSES[0]))
-      + fld("Motif", inp("pLib", "", "text", 'maxlength="160" placeholder="Dépôt des espèces à la banque, réaffectation décidée en assemblée…"'), "full") + fld("N° de la pièce (bordereau, reçu)", inp("pPiece", "", "text", 'maxlength="60"'))
+      + fld("Motif", inp("pLib", "", "text", 'maxlength="160" placeholder="Dépôt des espèces à la banque, réaffectation décidée en assemblée…"'), "full") + fld("N° de la pièce (facultatif)", inp("pPiece", "", "text", 'maxlength="60"'))
       + fld("Observations", txa("pObs", "", 2), "full")
     : fld("Date", inp("pDate", today(), "date", `max="${today()}"`)) + fld("Montant (F CFA)", inp("pMont", "", "number", 'min="1" step="1" inputmode="numeric"'))
       + fld("Catégorie", sel("pCat", R ? [["Recettes de fonctionnement", CAT_R_EXPL], ["Financement et passation", CAT_R_FIN]] : [["Dépenses de fonctionnement", CAT_D_EXPL], ["Investissement", CAT_D_INV], ["Financement", CAT_D_FIN]], ""), "full")
@@ -2933,44 +2943,48 @@ function openOperation(sens){
       + `<label class="f" id="pDurW" hidden><span>Durée d'utilisation (années)</span><input type="number" id="pDur" min="0" max="50" value="5"><small>Sert au calcul des amortissements (0 : bien non amorti, comme un terrain).</small></label>`
       + fld("Fonds (affectation)", sel("pCaisse", CAISSES, CAISSES[0])) + fld(R ? "Encaissé sur le compte" : "Payé depuis le compte", sel("pCpt", COMPTES, COMPTES[0]))
       + fld("Libellé", inp("pLib", "", "text", 'maxlength="160"'), "full") + fld("Commission ou poste concerné (pour le bilan)", selPilote("pPil", ""), "full") + fld(R ? "Versé par" : "Bénéficiaire", inp("pTiers", "", "text", 'maxlength="120"'))
-      + fld("N° de la pièce justificative (reçu, facture)", inp("pPiece", "", "text", 'maxlength="60"'))
-      + (R ? `<label class="f full" id="pJeuneW" hidden><span>Jeune qui cotise</span>${jeuneOptions(S.cotisPre || "")}<small>Le versement apparaîtra dans son espace « Ma situation ».</small></label>` : fld("Jeune concerné (facultatif)", jeuneOptions(""), "full")) + fld("Observations", txa("pObs", "", 2), "full");
+      + fld("N° de la pièce (facultatif)", inp("pPiece", "", "text", 'maxlength="60"'))
+      + (R ? `<label class="f full" id="pCexW" hidden><span>Cotisation extraordinaire</span><select id="pCex">${CX.map(c => `<option value="${esc(c.id)}">${esc(c.titre)} (${fmtF(c.montant)})</option>`).join("") || `<option value="">Aucune cotisation ouverte</option>`}</select></label>`
+        : CXD.length ? fld("Financée par une cotisation extraordinaire (facultatif)", `<select id="pCex"><option value="">Non</option>${CXD.map(c => `<option value="${esc(c.id)}">${esc(c.titre)}</option>`).join("")}</select>`, "full") : "")
+      + (R ? `<label class="f full" id="pJeuneW" hidden><span>Jeune qui cotise</span>${jeuneOptions(PRE ? PRE.j : "")}<small>Le versement apparaîtra dans son espace « Ma situation ».</small></label>` : fld("Jeune concerné (facultatif)", jeuneOptions(""), "full")) + fld("Observations", txa("pObs", "", 2), "full");
   const err = sheet("fOp", R ? "Enregistrer une recette" : V ? "Virement interne" : "Enregistrer une dépense", body
-    + `<p class="full sub2" style="margin:0">${R ? "La recette est validée par votre signature." : "Votre signature est la première : l'opération ne sera validée qu'après la signature d'un second administrateur."}</p>`);
-  const majCat = () => { if (V) return; const c = val("pCat"), L = liens()[c]; if ($("#pJeuneW")) $("#pJeuneW").hidden = c !== COTIS_CAT;
+    + pjfChamp(R ? "Pièce justificative (obligatoire)" : "Pièce de la demande : devis, facture à payer (facultatif)")
+    + `<p class="full sub2" style="margin:0">${R ? "La recette compte dès l'enregistrement. Le commissaire aux comptes la contrôlera." : "La demande part au président. Après son accord, vous enregistrerez le paiement avec sa preuve."}</p>`);
+  const J = pjfMonter(err), btn = $("#fOpSave"); if (!R) btn.textContent = "Envoyer au président";
+  const majCat = () => { if (V) return; const c = val("pCat"), L = liens()[c]; if ($("#pJeuneW")) { $("#pJeuneW").hidden = c !== COTIS_CAT && c !== CE_CAT; $("#pCexW").hidden = c !== CE_CAT; }
     $("#pLienW").hidden = !L; $("#pDurW").hidden = c !== CAT_D_INV[0];
     if (L) { $("#pLienL").textContent = c === "Encaissement d'une créance" ? "Créance encaissée" : c === "Remboursement d'emprunt" ? "Emprunt remboursé" : "Dette réglée";
       $("#pLien").innerHTML = L.length ? L.map(([id, l]) => `<option value="${esc(id)}">${esc(l)}</option>`).join("") : `<option value="">Aucune ligne ouverte</option>`;
       $("#pLienH").textContent = L.length ? "" : c === "Encaissement d'une créance" ? "Enregistrez d'abord la créance dans Finances › Bilan comptable › Registre du patrimoine." : c === "Remboursement d'emprunt" ? "Aucun emprunt en cours : un emprunt s'enregistre comme une recette « Emprunt reçu »." : "Enregistrez d'abord la dette dans le registre du patrimoine."; } };
   if (!V) { $("#pCat").onchange = majCat; majCat(); }
-  if (R && S.cotisPre) { const j = S.jeunes.get(S.cotisPre); S.cotisPre = null; $("#pCat").value = COTIS_CAT; majCat(); $("#pMont").value = cotisMensuel(); if (j) { $("#pLib").value = "Cotisation de " + full(j); $("#pTiers").value = full(j); } $("#pMont").focus(); }
-  $("#fOp").onsubmit = async ev => { ev.preventDefault(); if (!CAN()) return;
+  const majCex = () => { const c = S.mod.cotisext.get(val("pCex")); if (!R || !c || val("pCat") !== CE_CAT) return; $("#pCaisse").value = c.caisse || CAISSES[0];
+    const j = S.jeunes.get(val("xJeune")), x = j && ceBilan(c).L.find(x => x.j.id === j.id); $("#pMont").value = (x && x.reste) || c.montant; $("#pLib").value = `${c.titre}${j ? " : " + full(j) : ""}`.slice(0, 160); if (j) $("#pTiers").value = full(j); };
+  if (R) { $("#pCex").onchange = majCex; $("#pCat").addEventListener("change", majCex); $("#xJeune").onchange = majCex; }
+  if (R && PRE) { const j = S.jeunes.get(PRE.j); $("#pCat").value = PRE.ce ? CE_CAT : COTIS_CAT; majCat(); if (PRE.ce) { $("#pCex").value = PRE.ce; majCex(); } else { $("#pMont").value = cotisMensuel(); if (j) { $("#pLib").value = "Cotisation de " + full(j); $("#pTiers").value = full(j); } } $("#pMont").focus(); }
+  $("#fOp").onsubmit = async ev => { ev.preventDefault(); if (!estTres()) return;
     const m = Math.round(+val("pMont")), date = val("pDate"), caisse = val("pCaisse"), cpt = val("pCpt");
     if (!date) return err("Indiquez la date."); if (!(m > 0)) return err("Indiquez un montant positif."); if (!val("pLib")) return err(V ? "Indiquez le motif du virement." : "Décrivez l'opération.");
-    const o = { id:uid("OP"), num:nextOpNum(date), sens, date, caisse, compte:cpt, montant:m, libelle:val("pLib"), piece:val("pPiece"), observations:val("pObs"), saisiPar:moi(), saisiLe:new Date().toISOString(), signatures:[{ ...moi(), t:new Date().toISOString() }], statut:R ? "Validée" : "En attente" };
+    const o = { id:uid("OP"), num:nextOpNum(date), sens, date, caisse, compte:cpt, montant:m, libelle:val("pLib"), piece:val("pPiece"), observations:val("pObs"), saisiPar:moi(), saisiLe:new Date().toISOString(), etape:R ? "encaissee" : "demande", vis:{ tres:visa() }, ctl:null, pj:[] };
     if (V) { o.caisseVers = val("pCaisseV"); o.compteVers = val("pCptV"); o.categorie = "Virement interne";
       if (o.caisseVers === caisse && o.compteVers === cpt) return err("Le compte ou le fonds de destination doit différer de l'origine.");
       if (m > dispoCompte(cpt)) return err(`Solde insuffisant sur « ${cpt} » : ${fmtF(dispoCompte(cpt))} disponibles.`);
       if (o.caisseVers !== caisse && m > dispoFonds(caisse)) return err(`Solde insuffisant dans la ${caisse.toLowerCase()} : ${fmtF(dispoFonds(caisse))} disponibles.`); }
-    else { o.categorie = val("pCat"); o.tiers = val("pTiers"); o.pilote = val("pPil"); if (!R || o.categorie === COTIS_CAT) o.jeuneId = val("xJeune");
+    else { o.categorie = val("pCat"); o.tiers = val("pTiers"); o.pilote = val("pPil"); if (!R || o.categorie === COTIS_CAT || o.categorie === CE_CAT) o.jeuneId = val("xJeune");
       if (R && o.categorie === COTIS_CAT && !o.jeuneId) return err("Choisissez le jeune qui cotise.");
+      if (R ? o.categorie === CE_CAT : val("pCex")) o.cotisExt = val("pCex");
+      if (R && o.categorie === CE_CAT) { if (!o.cotisExt) return err("Aucune cotisation extraordinaire n'est ouverte : le président doit d'abord en valider une."); if (!o.jeuneId) return err("Choisissez le jeune qui cotise."); }
       const L = liens()[o.categorie];
       if (L) { o.lien = val("pLien"); if (!o.lien) return err("Aucune ligne ouverte à rattacher : voir l'aide sous la liste.");
         const ligne = (o.categorie === "Encaissement d'une créance" ? creances() : dettes()).find(x => x.id === o.lien); if (ligne && m > ligne.reste + 0.5) return err(`Le montant dépasse le reste dû (${fmtF(ligne.reste)}).`); }
       if (o.categorie === CAT_D_INV[0]) o.duree = +val("pDur") || 0;
       if (!R) { if (m > dispoCompte(cpt)) return err(`Solde insuffisant sur « ${cpt} » : ${fmtF(dispoCompte(cpt))} disponibles, opérations en attente déduites.`);
         if (m > dispoFonds(caisse)) return err(`Solde insuffisant dans la ${caisse.toLowerCase()} : ${fmtF(dispoFonds(caisse))} disponibles, opérations en attente déduites.`); } }
-    try { await saveDoc("operations", o, "Finances", V ? `Virement ${o.num} saisi : ${fmtF(m)} de « ${cpt} / ${caisse} » vers « ${o.compteVers} / ${o.caisseVers} » (${o.libelle}) — en attente de seconde signature.`
-      : `${R ? "Recette" : "Dépense"} ${o.num} enregistrée : ${o.libelle}, ${fmtF(m)} (${caisse}, ${cpt}, ${o.categorie})${R ? "" : " — en attente de seconde signature"}.`, o.jeuneId); } catch(x) { err(errText(x)); } };
-}
-async function signerOperation(id){
-  const o = S.mod.operations.get(id); if (!o || !CAN()) return;
-  if ((o.signatures || []).some(s => s.id === S.session.id)) return toast("Vous avez déjà signé : une seconde signature d'un autre administrateur est nécessaire.");
-  const V = o.sens === "virement";
-  confirmBox(`Signer ${V ? "le virement" : "la dépense"} ${o.num} ?`, `<p style="margin:0"><b>${esc(o.libelle)}</b><br>${fmtF(o.montant)} · ${V ? `${esc(compteOf(o))} / ${esc(o.caisse)} → ${esc(o.compteVers)} / ${esc(o.caisseVers)}` : `${esc(o.caisse)} · ${esc(compteOf(o))} · ${esc(o.categorie)}`}${o.tiers ? `<br>Bénéficiaire : ${esc(o.tiers)}` : ""}</p><p style="margin:0;color:var(--muted)">Première signature : ${esc((o.signatures || [])[0] ? o.signatures[0].nom : "")}. Votre signature valide l'opération.</p>`, "Signer et valider", async () => {
-    await Store.putDoc("operations", { ...o, signatures:[...(o.signatures || []), { ...moi(), t:new Date().toISOString() }], statut:"Validée", valideLe:new Date().toISOString() });
-    journal("Finances", `${V ? "Virement" : "Dépense"} ${o.num} validé${V ? "" : "e"} par seconde signature : ${o.libelle}, ${fmtF(o.montant)}.`, o.jeuneId); });
-  const y = $("#cfYes"); if (y) { y.classList.remove("danger"); y.classList.add("primary"); }
+    if (J.attente) return err("La pièce est encore en préparation, patientez un instant.");
+    if (R && S.mode === "db" && !J.L.length) return err("Joignez la pièce justificative : capture d'écran du paiement ou photo du reçu.");
+    const lib = btn.textContent; btn.disabled = true; btn.textContent = "Envoi…";
+    try { if (S.mode === "db") o.pj = await pjfEnvoyer(J, R ? "recette" : "demande");
+      await saveDoc("operations", o, "Finances", V ? `Virement ${o.num} demandé : ${fmtF(m)} de « ${cpt} / ${caisse} » vers « ${o.compteVers} / ${o.caisseVers} » (${o.libelle}), en attente de l'accord du président.`
+      : `${R ? "Recette" : "Dépense"} ${o.num} ${R ? "enregistrée" : "demandée"} : ${o.libelle}, ${fmtF(m)} (${caisse}, ${cpt}, ${o.categorie})${R ? "" : ", en attente de l'accord du président"}.`, o.jeuneId); } catch(x) { btn.disabled = false; btn.textContent = lib; err(errText(x)); } };
 }
 function openPatrimoine(type, id){
   const p = id ? S.mod.patrimoine.get(id) : { type, date:today(), duree:5 }, I = type === "immobilisation", C = type === "creance";
@@ -3036,14 +3050,6 @@ function openBudget(y){
     const lignes = {}; document.querySelectorAll("#fBud [data-bud]").forEach(i => { if (i.value !== "" && +i.value > 0) lignes[i.dataset.bud] = Math.round(+i.value); });
     const tr = Object.entries(lignes).filter(([c]) => CAT_R.includes(c)).reduce((s, [, v]) => s + v, 0), td = Object.entries(lignes).filter(([c]) => CAT_D.includes(c)).reduce((s, [, v]) => s + v, 0);
     try { await saveDoc("budgets", { id:`BUD-${y}`, annee:y, lignes, modifie:new Date().toISOString(), par:moi().nom }, "Finances", `Budget ${y} ${Object.keys(b).length ? "modifié" : "établi"} : recettes ${fmtF(tr)}, dépenses ${fmtF(td)}.`); } catch(x) { err(errText(x)); } };
-}
-
-function annulerOperation(id){
-  const o = S.mod.operations.get(id); if (!o || !CAN()) return;
-  const err = sheet("fAnn", `Annuler l'opération ${o.num}`, `<p class="full" style="margin:0"><b>${esc(o.libelle)}</b> · ${fmtF(o.montant)}<br><span class="sub2">L'opération ne sera pas effacée : elle restera visible, barrée, avec le motif et le nom de l'auteur de l'annulation.</span></p>` + fld("Motif de l'annulation", txa("aMot", "", 2), "full"));
-  $("#fAnnSave").textContent = "Annuler l'opération"; $("#fAnnSave").className = "btn danger";
-  $("#fAnn").onsubmit = async ev => { ev.preventDefault(); const m = val("aMot"); if (m.length < 5) return err("Indiquez le motif de l'annulation.");
-    try { await saveDoc("operations", { ...o, statut:"Annulée", motif:m, annulePar:moi().nom, annuleLe:new Date().toISOString() }, "Finances", `Opération ${o.num} annulée (${o.libelle}, ${fmtF(o.montant)}) : ${m}.`, o.jeuneId); } catch(x) { err(errText(x)); } };
 }
 
 function openActivite(id){
@@ -3143,7 +3149,7 @@ function panneauBilan(){
     <div class="bilan">
       <div><span class="lab">Engagements tenus</span><b class="num">${bp.realises}/${bp.nE}</b>${bp.retard ? `<span class="chip bad">${bp.retard} en retard</span>` : ""}</div>
       <div><span class="lab">Avancement des objectifs</span><b class="num">${bp.taux == null ? "—" : Math.round(bp.taux * 100) + " %"}</b>${bp.sansCible ? `<span class="chip warn">${bp.sansCible} sans cible</span>` : ""}</div>
-      ${allowed("finances") ? `<div><span class="lab">Caisse commune</span><b class="num">${fmtF(soldeCaisse("Caisse commune"))}</b>${att.length ? `<span class="chip warn">${att.length} dépense(s) à signer</span>` : ""}</div>
+      ${allowed("finances") ? `<div><span class="lab">Caisse commune</span><b class="num">${fmtF(soldeCaisse("Caisse commune"))}</b>${att.length ? `<span class="chip warn">${att.length} sortie(s) d'argent en cours</span>` : ""}</div>
       <div><span class="lab">Trésorerie totale</span><b class="num">${fmtF(soldeCompte())}</b><span class="sub2">dont solidarité : ${fmtF(soldeCaisse("Caisse de solidarité"))}</span></div>` : ""}
       <div><span class="lab">Accompagnements en cours</span><b class="num">${M("accompagnements").filter(a => a.statut === "En cours" || a.statut === "Inscrit").length}</b></div>
       <div><span class="lab">Rencontres de mentorat</span><b class="num">${totalRencontres()}</b>${retardR ? `<span class="chip bad">${retardR} binôme(s) en retard</span>` : ""}</div>
@@ -3214,7 +3220,7 @@ async function genererRapport(d1, d2, libelle){
       ["Avancement moyen des objectifs chiffrés", bp.taux == null ? "Aucun objectif chiffré" : `${Math.round(bp.taux * 100)} % (${bp.chiffres} objectifs ; ${bp.sansCible} sans cible)`],
       ["Recettes de la période", fmtF(recP)], ["Dépenses de la période", fmtF(depP)],
       ["Solde de toutes les caisses au " + fmtDate(d2), fmtF(soldeCaisse(null, d2))],
-      ["Dépenses en attente de seconde signature", `${enAttente().length} (${fmtF(enAttente().reduce((s, o) => s + +o.montant, 0))})`],
+      ["Dépenses et virements en cours (accord ou paiement attendu)", `${enAttente().length} (${fmtF(enAttente().reduce((s, o) => s + +o.montant, 0))})`],
       ["Activités menées sur la période", `${actP.length} (${fmtN(actP.reduce((s, a) => s + (+a.hommes || 0) + (+a.femmes || 0), 0))} participations)`],
       ["Accompagnements ouverts ou conclus sur la période", String(accP.length)],
       ["Binômes de mentorat formés sur la période", `${binP.length} (${S.binomes.size} au total)`], ["Rencontres de mentorat sur la période", String(totalRencontres(d1, d2))],
@@ -3258,9 +3264,9 @@ async function genererRapport(d1, d2, libelle){
       { color:NAVY, cols:{ 1:{ halign:"right", cellWidth:26 }, 3:{ halign:"right", cellWidth:26 } }, parse:c => { if (c.section === "body" && c.row.index === 5) c.cell.styles.fontStyle = "bold"; } });
     para(BL.ecart === 0 ? "Le bilan est équilibré : le total de l'actif est égal au total du passif." : `Attention : le bilan présente un déséquilibre de ${fmtN(BL.ecart)} F CFA, à examiner.`, { s:8, c:BL.ecart === 0 ? MUTED : BAD });
     const opsTous = M("operations").filter(o => inP(o.date)).sort((a, b) => dayOf(a.date).localeCompare(dayOf(b.date)));
-    if (opsTous.length) table(["Date", "N°", "Libellé", "Fonds / compte / catégorie", "Entrée", "Sortie", "État et signatures"], opsTous.map(o => { const st = opStatut(o), V = o.sens === "virement";
+    if (opsTous.length) table(["Date", "N°", "Libellé", "Fonds / compte / catégorie", "Entrée", "Sortie", "État et suivi"], opsTous.map(o => { const st = opStatut(o), V = o.sens === "virement";
       return [fmtDate(o.date), o.num, o.libelle + (o.tiers ? `\n${o.sens === "recette" ? "Versé par" : "Bénéficiaire"} : ${o.tiers}` : ""), V ? `${o.caisse} / ${compteOf(o)}\n-> ${o.caisseVers} / ${o.compteVers}` : `${o.caisse} / ${compteOf(o)}\n${o.categorie}`,
-        o.sens === "recette" ? fmtN(o.montant) : "", o.sens === "depense" ? fmtN(o.montant) : V ? `(${fmtN(o.montant)})` : "", `${st}\n${(o.signatures || []).map(s => s.nom).join(", ")}${st === "Annulée" ? `\nMotif : ${o.motif || ""}` : ""}`]; }),
+        o.sens === "recette" ? fmtN(o.montant) : "", o.sens === "depense" ? fmtN(o.montant) : V ? `(${fmtN(o.montant)})` : "", `${st}\n${signataires(o).join("\n")}\nPièces jointes : ${opPj(o).length}${opMotif(o) ? `\nMotif : ${opMotif(o)}` : ""}`]; }),
       { color:NAVY, cols:{ 0:{ cellWidth:16 }, 1:{ cellWidth:20 }, 3:{ cellWidth:36 }, 4:{ cellWidth:16, halign:"right" }, 5:{ cellWidth:16, halign:"right" }, 6:{ cellWidth:30 } } });
     else para("Aucune opération sur la période.", { c:MUTED });
 
@@ -4452,7 +4458,7 @@ function vBilan(){
         <div><span class="lab">Recettes</span><b class="num">${fmtF(c.rec)}</b></div><div><span class="lab">Dépenses</span><b class="num">${fmtF(c.dep)}</b></div>
         <div><span class="lab">Solde de la période</span><b class="num" style="color:${c.rec - c.dep < 0 ? "var(--bad)" : "var(--ok)"}">${fmtF(c.rec - c.dep)}</b></div>
         <div><span class="lab">Trésorerie au ${fmtDate(d2)}</span><b class="num">${fmtF(soldeCompte(null, d2))}</b><span class="sub2">au ${fmtDate(addDays(d1, -1))} : ${fmtF(soldeCompte(null, addDays(d1, -1)))}</span></div>
-        <div><span class="lab">Dépenses à signer</span><b class="num">${enAttente().length}</b></div></div></div>` : ""}
+        <div><span class="lab">Sorties d'argent en cours</span><b class="num">${enAttente().length}</b></div></div></div>` : ""}
       <div class="panel"><h3>Jeunes et accompagnement</h3><div class="bilan">
         <div><span class="lab">Accompagnements ouverts</span><b class="num">${c.accO.length}</b></div><div><span class="lab">Réussites</span><b class="num">${c.accR.length}</b></div>
         <div><span class="lab">Binômes formés</span><b class="num">${c.binF.length}</b></div><div><span class="lab">Rencontres de mentorat</span><b class="num">${c.renc}</b></div></div></div>
@@ -6137,11 +6143,12 @@ function render(){
   let b = "";
   if (S.mode === "local") b += window.claude ? `<div class="banner local"><b>Mode local.</b> Les données restent dans ce navigateur et ne sont pas partagées. Ouvrez l'application depuis claude.ai, connecté, pour des registres communs.</div>`
     : `<div class="banner local"><b>Données enregistrées dans ce navigateur.</b> Elles restent sur cet appareil. Téléchargez une sauvegarde après chaque séance (onglet Paramètres).</div>`;
-  if (role() === "controle") b += `<div class="banner ro"><b>Commissaires aux comptes.</b> Vous consultez l'ensemble des états de la plateforme, y compris les finances et l'historique des opérations ; la saisie est réservée aux administrateurs.</div>`;
+  if (role() === "controle") b += `<div class="banner ro"><b>Commissaires aux comptes.</b> Vous consultez l'ensemble des états de la plateforme, y compris les finances et l'historique des opérations. Dans Finances, vous contrôlez chaque opération avec sa pièce justificative ; la saisie revient au trésorier.</div>`;
   else if (role() === "commission") b += `<div class="banner ro"><b>${niveauDe(monCompte()) === "resp" ? esc(compteFct(monCompte())) + " · " : ""}Commission ${esc(maComm())}.</b> ${gereComm() ? "Vous gérez votre commission : ses tâches, ses activités et ses comptes rendus" : "Vous consultez votre commission et mettez à jour les tâches qui vous sont confiées"}${(COMM_VUES[maComm()] || []).length ? " ; ses outils propres sont dans le menu" : ""}. Vous voyez aussi les informations générales : tableau de bord, programme et bureau. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (role() === "poste") b += `<div class="banner ro"><b>${esc(compteFct(monCompte() || {}) || "Compte du bureau")}.</b> Vous accédez aux menus communs à tous les membres et à ceux de votre fonction : ${esc(menusLib((VUES_FONCTION[(monCompte() || {}).fonction || ""]) || []) || "aucun menu propre")}. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (!isAdmin()) b += `<div class="banner ro"><b>Compte utilisateur.</b> Vous accédez aux fonctionnalités qui vous ont été attribuées : ${permsDe(monCompte()).map(p => PERM[p] ? PERM[p].l.toLowerCase() : p).join(", ") || "tableau de bord"}. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (S.mode === "db" && !S.canWrite) b += `<div class="banner ro"><b>Consultation seule.</b> Votre niveau de partage sur claude.ai ne permet pas de modifier les registres : demandez au propriétaire de vous donner le niveau Contributeur ou Éditeur.</div>`;
+  b += banniereFin();
   $("#banners").innerHTML = b ? `<div style="display:grid;gap:8px;margin-bottom:16px">${b}</div>` : "";
   if (!(S.loaded.jeunes && S.loaded.binomes)) { $("#app").innerHTML = `<p class="loading">Chargement des registres…</p>`; return; }
   const ae = document.activeElement, fid = ae && ae.id, pos = ae && ae.selectionStart;
@@ -6638,7 +6645,7 @@ function vTableau(){
           <li><b>02</b><span>Chaque jeune au chômage a <strong>un et un seul mentor</strong>, choisi parmi les jeunes en activité.</span></li>
           <li><b>03</b><span>Aucun plafond par mentor : les filleuls sont <strong>répartis équitablement</strong>, le tirage ne retenant que les mentors les moins chargés.</span></li>
           <li><b>04</b><span>Un binôme formé est définitif : les deux photos restent liées. Le mentorat dure au moins un an, avec une rencontre par mois.</span></li>
-          <li><b>05</b><span>Toute dépense exige deux signatures ; aucune opération n'est effacée.</span></li>
+          <li><b>05</b><span>Le président autorise chaque dépense, le trésorier paie, le commissaire aux comptes contrôle.</span></li>
         </ol></div>
       <div class="panel"><h3>Filleuls par mentor</h3>${Object.keys(dist).length ? bars(Object.keys(dist).map(Number).sort((a, b) => a - b).map(k => [plural(k, "filleul"), dist[k]]), "var(--nuit)") + `<div class="legend" style="margin-top:6px"><span>Nombre de mentors par niveau de charge</span></div>` : `<p class="muted-p">Aucun mentor recensé.</p>`}
         <h3 style="margin-top:20px">Répartition par sexe</h3>
@@ -8088,13 +8095,13 @@ async function construireClasseur(prog, opts = {}){
       [12, 14, 14, 18, 22, 18, 22, 30, 36, 22, 14, 13, 13, 13, 22, 30, 30].forEach((w, i) => fs2.getColumn(i + 1).width = w);
       fs2.getRow(1).height = 8; fs2.getRow(2).height = 30; fs2.getRow(3).height = 18;
       band(fs2, "A2:Q2", "FINANCES DE LA JEUNESSE — RECETTES, DÉPENSES ET TRÉSORERIE", C.navy, { s:14, h:"left" });
-      sub(fs2, "A3:Q3", "Double signature pour toute dépense et tout virement ; aucune opération effacée ; seules les opérations « Validée » entrent dans les soldes. Montants en F CFA.");
+      sub(fs2, "A3:Q3", "Accord préalable du président pour toute sortie d'argent, paiement par le trésorier, contrôle du commissaire aux comptes ; aucune opération effacée ; seules les opérations « Validée » entrent dans les soldes. Montants en F CFA.");
       const RJ = c => `$${c}$${J0}:$${c}$${JL}`, V = `${RJ("O")},"Validée"`;
       band(fs2, "A5:E5", "SOLDES PAR FONDS (AFFECTATION)", C.ocre, { s:10, h:"left" });
-      header(fs2, 6, ["Fonds", "Entrées", "Sorties", "Solde", "À signer"]);
+      header(fs2, 6, ["Fonds", "Entrées", "Sorties", "Solde", "En cours"]);
       CAISSES.forEach((c, i) => { const r = 7 + i, row = fs2.getRow(r);
         [c, { formula:`SUMIFS(${RJ("L")},${RJ("D")},A${r},${V})+SUMIFS(${RJ("N")},${RJ("F")},A${r},${RJ("D")},"<>"&A${r},${V})`, result:0 }, { formula:`SUMIFS(${RJ("M")},${RJ("D")},A${r},${V})+SUMIFS(${RJ("N")},${RJ("D")},A${r},${RJ("F")},"<>"&A${r},${V})`, result:0 },
-          { formula:`B${r}-C${r}`, result:soldeCaisse(c) }, { formula:`SUMIFS(${RJ("M")},${RJ("D")},A${r},${RJ("O")},"En attente de 2e signature")+SUMIFS(${RJ("N")},${RJ("D")},A${r},${RJ("O")},"En attente de 2e signature")`, result:0 }]
+          { formula:`B${r}-C${r}`, result:soldeCaisse(c) }, { formula:["En attente du président", "À payer par le trésorier"].flatMap(s => ["M", "N"].map(k => `SUMIFS(${RJ(k)},${RJ("D")},A${r},${RJ("O")},"${s}")`)).join("+"), result:0 }]
           .forEach((v, k) => { const x = row.getCell(k + 1); x.value = v; x.border = box; x.font = fnt({ b:k === 0 || k === 3 }); x.alignment = k ? center : left; if (k) x.numFmt = "#,##0;[Red]-#,##0"; }); });
       [["Total des fonds", "SUM(B7:B10)", "SUM(C7:C10)", "SUM(D7:D10)", "SUM(E7:E10)"]].forEach(([l, ...f]) => { const row = fs2.getRow(11); row.getCell(1).value = l;
         f.forEach((x, k) => { row.getCell(k + 2).value = { formula:x, result:0 }; row.getCell(k + 2).numFmt = "#,##0;[Red]-#,##0"; });
@@ -8112,12 +8119,12 @@ async function construireClasseur(prog, opts = {}){
       header(fs2, J0 - 1, ["Date", "N°", "Nature", "Fonds", "Compte", "Vers le fonds", "Vers le compte", "Catégorie", "Libellé", "Versé par / bénéficiaire", "Pièce", "Recette", "Dépense", "Virement", "État", "Signatures", "Motif d'annulation"]);
       OPx.forEach((o, i) => { const r = J0 + i, row = fs2.getRow(r), st = opStatut(o), Vi = o.sens === "virement";
         [isoDay(o.date), o.num, sensLabel(o), o.caisse, compteOf(o), Vi ? o.caisseVers : "", Vi ? o.compteVers : "", o.categorie || "", o.libelle, o.tiers || "", o.piece || "",
-          o.sens === "recette" ? +o.montant : null, o.sens === "depense" ? +o.montant : null, Vi ? +o.montant : null, st, (o.signatures || []).map(s => s.nom).join(" ; "), o.motif || ""]
+          o.sens === "recette" ? +o.montant : null, o.sens === "depense" ? +o.montant : null, Vi ? +o.montant : null, st, [...signataires(o), `Pièces jointes : ${opPj(o).length}`].join(" ; "), [opMotif(o), o.ctl && o.ctl.obs].filter(Boolean).join(" ; ")]
           .forEach((v, k) => { const c = row.getCell(k + 1); c.value = v; c.border = box; c.font = fnt({ b:k === 8 }); c.alignment = [7, 8, 9, 15, 16].includes(k) ? left : center; if (k >= 11 && k <= 13) c.numFmt = "#,##0"; });
         row.getCell(1).numFmt = "dd/mm/yyyy"; if (st === "Annulée") for (let k = 1; k <= 17; k++) row.getCell(k).font = { ...fnt({ c:C.muted }), strike:true }; });
       if (!OPx.length) { fs2.mergeCells(`A${J0}:Q${J0}`); const c = fs2.getCell(`A${J0}`); c.value = "Aucune opération enregistrée."; c.font = fnt({ i:true, c:C.muted }); c.alignment = center; }
       fs2.autoFilter = `A${J0 - 1}:Q${JL}`;
-      fs2.addConditionalFormatting({ ref:`O${J0}:O${JL}`, rules:[["Validée", C.okS, C.ok], ["En attente de 2e signature", C.warnS, C.warn]]
+      fs2.addConditionalFormatting({ ref:`O${J0}:O${JL}`, rules:[["Validée", C.okS, C.ok], ["En attente du président", C.warnS, C.warn], ["À payer par le trésorier", C.warnS, C.warn]]
         .map(([t, bg, fg]) => ({ type:"expression", formulae:[`$O${J0}="${t}"`], style:{ fill:{ type:"pattern", pattern:"solid", bgColor:{ argb:bg } }, font:{ name:"Arial", bold:true, color:{ argb:fg } } } })) });
     }
 
@@ -8435,7 +8442,7 @@ async function construireClasseur(prog, opts = {}){
      ["Date d'installation du bureau", S.config.installation ? fmtDate(S.config.installation) : "À renseigner"],
      ["Tranche d'âge de la jeunesse", "De 15 à 45 ans révolus, vérifiée à chaque enregistrement."],
      ["Mentorat", "Un an d'accompagnement au minimum, au moins une rencontre par mois, en présentiel ou en ligne."],
-     ["Finances", "Toute dépense exige deux signatures d'administrateurs distincts ; aucune opération n'est effacée, une erreur est annulée avec motif."],
+     ["Finances", "Le président autorise toute sortie d'argent, le trésorier paie et joint la preuve, le commissaire aux comptes contrôle ; aucune opération n'est effacée, une erreur est annulée avec motif."],
      ["Répartition des filleuls", "Aucun plafond par mentor. Le tirage ne retient que les mentors les moins chargés : aucun mentor n'a plus d'un filleul d'avance sur un autre."],
      ["Animation du tirage", S.config.animation !== false ? "Oui" : "Non"],
      ["Caractère des binômes", "Définitif : le filleul, le mentor et leurs deux photos restent liés."],
@@ -8552,9 +8559,9 @@ document.addEventListener("click", e => {
   if (t.dataset.eng) { openEngagement(t.dataset.eng); return; }
   if (t.id === "newObj") { openObjectif(); return; }
   if (t.dataset.obj) { openObjectif(t.dataset.obj); return; }
-  if (t.id === "newRec" && CAN()) { openOperation("recette"); return; }
-  if (t.id === "newVir" && CAN()) { openOperation("virement"); return; }
-  if (t.dataset.cotisPay && CAN()) { S.cotisPre = t.dataset.cotisPay; openOperation("recette"); return; }
+  if (t.id === "newRec" && estTres()) { openOperation("recette"); return; }
+  if (t.id === "newVir" && estTres()) { openOperation("virement"); return; }
+  if (t.dataset.cotisPay && estTres()) { S.cotisPre = t.dataset.cotisPay; openOperation("recette"); return; }
   if (t.dataset.cotisAcces && CAN()) { openAccesJeune(t.dataset.cotisAcces); return; }
   if (t.id === "cotisCfg" && CAN()) { openCotisCfg(); return; }
   if (t.dataset.ftab) { S.filters.ftab = t.dataset.ftab; render(); return; }
@@ -8564,7 +8571,6 @@ document.addEventListener("click", e => {
   if (t.id === "btnTriennal" && CAN()) { chargerTriennal(); return; }
   if (t.dataset.bildate !== undefined) { S.filters.fbil = t.dataset.bildate; render(); return; }
   if (t.id === "newDep" && CAN()) { openOperation("depense"); return; }
-  if (t.dataset.sign) { signerOperation(t.dataset.sign); return; }
   if (t.dataset.annul) { annulerOperation(t.dataset.annul); return; }
   if (t.id === "newAct" && canAct("activite")) { openActivite(); return; }
   if (t.id === "btnExa") { openExamens(); return; }
@@ -8690,7 +8696,7 @@ function finCotisations(){
     .sort((a, b) => a.c.solde - b.c.solde || full(a.j).localeCompare(full(b.j), "fr"));
   const ajour = J.filter(x => x.c.solde >= 0).length, du = J.reduce((s, x) => s + Math.max(-x.c.solde, 0), 0), encaisse = J.reduce((s, x) => s + x.c.paye, 0), acces = J.filter(x => x.j.espace && x.j.espace.uid).length;
   const enLigne = !!window.FB && S.mode === "db";
-  return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h3>Cotisations des jeunes</h3>
+  return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h3>Cotisations mensuelles des jeunes</h3>
       <p class="sub2" style="margin:-4px 0 10px">${fmtF(cotisMensuel())} par mois et par jeune, dues depuis ${esc(ymLbl(cotisDebut()))}. Un versement compte ici quand il est enregistré en recette « ${COTIS_CAT} » avec le nom du jeune. Avec le code donné par le bureau, chaque jeune voit sa seule situation sur la page « Ma situation ».</p></div>
       ${CAN() ? `<button class="btn" id="cotisCfg">Montant et date de début</button>` : ""}</div>
     <div class="kpis"><div class="kpi lag"><span class="lab">Jeunes à jour</span><span class="val num" style="font-size:1.6rem">${ajour} / ${J.length}</span></div>
@@ -8705,7 +8711,7 @@ function finCotisations(){
       <td>${c.jusqua ? esc(ymLbl(c.jusqua)) : "—"}</td><td class="num">${fmtN(c.paye)}</td>
       <td>${c.solde >= 0 ? `<span class="chip ok">À jour${c.solde >= cotisMensuel() ? ` (+${Math.floor(c.solde / cotisMensuel())} mois)` : ""}</span>` : `<span class="chip bad">Doit ${fmtF(-c.solde)}</span><div class="sub2">${plural(c.retard, "mois")} de retard</div>`}</td>
       <td>${j.espace && j.espace.uid ? `<span class="sub2">code donné le ${esc(fmtDate(String(j.espace.cree || "").slice(0, 10)))}</span>` : `<span class="sub2">aucun code</span>`}${tel10(j.tel) ? "" : `<div class="sub2" style="color:var(--bad)">numéro à corriger</div>`}</td>
-      <td style="white-space:nowrap">${CAN() ? `<button class="btn primary" data-cotis-pay="${esc(j.id)}">Encaisser</button>${enLigne && tel10(j.tel) ? ` <button class="btn ghost" data-cotis-acces="${esc(j.id)}">Donner un code</button>` : ""}` : ""}</td></tr>`).join("")
+      <td style="white-space:nowrap">${CAN() ? `${estTres() ? `<button class="btn primary" data-cotis-pay="${esc(j.id)}">Encaisser</button>` : ""}${enLigne && tel10(j.tel) ? ` <button class="btn ghost" data-cotis-acces="${esc(j.id)}">Donner un code</button>` : ""}` : ""}</td></tr>`).join("")
       || `<tr><td colspan="6"><div class="empty-state">${J.length ? "Aucun jeune ne correspond." : "Recensez d'abord les jeunes."}</div></td></tr>`}
     </tbody></table></div></div>`;
 }
@@ -8739,7 +8745,7 @@ function openAccesJeune(jid){
       const espace = { uid:u, identifiant:tel, codeExpire:exp, cree:new Date().toISOString() };
       await Store.putJeune({ ...j, espace, codeWhatsapp:wa });
       const c = cotisDe(j); await FB.majEspace(u, { jeuneId:j.id, nom:full(j), mensuel:cotisMensuel(), debut:cotisDebut(), paye:c.paye, codeExpire:exp,
-        versements:c.V.map(o => ({ date:String(o.date).slice(0, 10), num:o.num || "", montant:+o.montant || 0 })), majLe:today() });
+        versements:versEspace(j), ext:ceDuJeune(j), majLe:today() });
       journal("Comptes", `Code de connexion « Ma situation » donné à ${full(j)} (à utiliser dans les 7 jours).`, j.id);
       closeLayer(); montrerCode(j, wa, code);
     } catch(x) { if (btn) btn.disabled = false; err(x && x.message ? x.message : errText(x)); } };
@@ -8764,17 +8770,243 @@ function carteEspace(j){ const ph = j.photoData && j.photoData.length < 400000 ?
   return { nom:j.nom || "", prenoms:j.prenoms || "", situation:sitLib(j) || "", fonction:fonctionCarte(j), valide:finMandat() || "", mandat:anneeMandat() || "", village:S.config.village || "Assomlan", photo:ph }; }
 async function syncEspaces(){
   if (!window.FB || S.mode !== "db" || !S.session || !CAN() || S.canWrite === false) return;
-  if (!S.loaded.jeunes || !(S.modLoaded && S.modLoaded.operations)) return;
+  if (!S.loaded.jeunes || !(S.modLoaded && S.modLoaded.operations && S.modLoaded.cotisext)) return;
   for (const j of all()) {
     if (!j.espace || !j.espace.uid) continue;
     const c = cotisDe(j), d = { jeuneId:j.id, nom:full(j), mensuel:cotisMensuel(), debut:cotisDebut(), paye:c.paye, codeExpire:j.espace.codeExpire || 0,
-      versements:c.V.map(o => ({ date:String(o.date).slice(0, 10), num:o.num || "", montant:+o.montant || 0 })), carte:carteEspace(j) };
+      versements:versEspace(j), ext:ceDuJeune(j), carte:carteEspace(j) };
     const k = JSON.stringify(d); if (S.cotisSent[j.espace.uid] === k) continue;
     try { await FB.majEspace(j.espace.uid, { ...d, majLe:today() }); S.cotisSent[j.espace.uid] = k; } catch(e) {}
   }
 }
 const renderAvantCotis = render;
 render = function(){ renderAvantCotis(); planSyncEspaces(); };
+
+/* === CIRCUIT DE L'ARGENT, JUSTIFICATIFS ET COTISATIONS EXTRAORDINAIRES (demande de Valdez, 27/12/2026) ===
+   Recette : le trésorier (ou son adjoint) l'enregistre avec sa pièce justificative ; elle compte tout de suite.
+   Dépense ou virement : demande du trésorier → accord préalable du président → paiement par le trésorier avec la preuve → contrôle du commissaire aux comptes.
+   Cotisation extraordinaire : proposée par le bureau, ouverte seulement après la validation du président.
+   Les champs protégés (etape, vis, ctl, pj et le cœur de l'opération) sont écrits en clair par fb.js : les règles Firestore vérifient chaque passage. */
+const CE_CAT = "Cotisations extraordinaires";
+const ETAPES = { encaissee:"Validée", payee:"Validée", demande:"En attente du président", accordee:"À payer par le trésorier", refusee:"Refusée", annulee:"Annulée" };
+const opEtape = o => o.etape || (o.statut === "Annulée" ? "annulee" : o.sens === "recette" ? "encaissee" : (o.signatures || []).length >= 2 ? "payee" : "demande"); /* opérations d'avant le 27/12/2026 */
+const VIS_LIB = { tres:"Saisie", sign2:"2e signature", pres:"Président", paie:"Paiement", annul:"Annulation" };
+const visAncien = o => { const s = o.signatures || [], v = {}; if (s[0]) v.tres = s[0]; if (s[1]) v.sign2 = s[1]; if (o.statut === "Annulée") v.annul = { nom:o.annulePar || "", t:o.annuleLe || "", motif:o.motif || "" }; return v; };
+const opVis = o => o.vis || visAncien(o);
+const opMotif = o => { const v = opVis(o); return (v.annul && v.annul.motif) || (v.pres && v.pres.motif) || o.motif || ""; };
+const opPj = o => Array.isArray(o.pj) ? o.pj : [];
+const ctlLib = o => !o.ctl ? "" : o.ctl.ok ? "Contrôlée" : "Réserve du commissaire";
+const signataires = o => { const v = opVis(o), l = Object.keys(VIS_LIB).filter(k => v[k]).map(k => `${k === "pres" ? (v.pres.refus ? "Refus du président" : "Accord du président") : VIS_LIB[k]} : ${v[k].nom || "—"}`); if (o.ctl) l.push(`${o.ctl.ok ? "Contrôle conforme" : "Réserve"} : ${o.ctl.nom}`); return l; };
+const estTres = () => saisiePoste("finances");
+const estCtl = () => S.canWrite && role() === "controle";
+const peutPres = () => S.canWrite && isPresident();
+const visa = x => ({ id:S.session.id, nom:S.session.nom, fct:fonctionDe(monCompte() || {}) || ROLES[role()] || "", t:new Date().toISOString(), ...(x || {}) });
+const voitPj = () => isAdmin() || estTres() || role() === "controle";
+const comptee = o => opStatut(o) === "Validée";
+
+/* Ce qui attend la personne connectée. */
+function aFaireFin(){
+  if (!S.session || !allowed("finances")) return null;
+  const O = M("operations"), r = { pres:[], cot:[], payer:[], ctl:[] };
+  if (peutPres()) { r.pres = O.filter(o => opEtape(o) === "demande"); r.cot = M("cotisext").filter(c => c.etape === "proposee"); }
+  if (estTres()) r.payer = O.filter(o => opEtape(o) === "accordee");
+  if (estCtl()) r.ctl = O.filter(o => comptee(o) && !o.ctl);
+  r.n = r.pres.length + r.cot.length + r.payer.length + r.ctl.length; return r;
+}
+const banniereFin = () => { const r = aFaireFin(); if (!r || !r.n || S.view === "finances") return "";
+  const q = [r.pres.length && `${plural(r.pres.length, "sortie")} d'argent à autoriser`, r.cot.length && `${plural(r.cot.length, "cotisation")} extraordinaire${r.cot.length > 1 ? "s" : ""} à valider`, r.payer.length && `${plural(r.payer.length, "paiement")} à effectuer`, r.ctl.length && `${plural(r.ctl.length, "opération")} à contrôler`].filter(Boolean);
+  return `<div class="banner local"><b>Finances :</b> ${q.join(" · ")} <button class="btn" data-go="finances" style="margin-left:auto">Ouvrir les finances</button></div>`; };
+
+const opLigne = o => o.sens === "virement" ? `${esc(o.caisse)} · ${esc(compteOf(o))} → ${esc(o.caisseVers)} · ${esc(o.compteVers)}` : `${esc(o.categorie || "")} · ${esc(o.caisse)} · ${esc(compteOf(o))}`;
+const btnPj = o => { const n = opPj(o).length; return !n ? (comptee(o) ? `<span class="chip bad">Sans pièce</span>` : `<span class="sub2">Aucune pièce</span>`) : voitPj() ? `<button type="button" class="btn ghost" data-pjf="${esc(o.id)}">Voir ${n > 1 ? `les ${n} pièces` : "la pièce"}</button>` : `<span class="sub2">${plural(n, "pièce")} jointe${n > 1 ? "s" : ""}</span>`; };
+const carteOp = (o, boutons) => { const v = opVis(o); return `<div class="cx-op"><div class="cx-op-t"><b>${esc(o.libelle)}</b><b class="num">${fmtF(o.montant)}</b></div>
+  <div class="sub2">${sensLabel(o)} ${esc(o.num || "")} du ${fmtDate(o.date)}${o.tiers ? ` · ${o.sens === "recette" ? "versé par" : "bénéficiaire :"} ${esc(o.tiers)}` : ""}<br>${opLigne(o)}${v.tres ? `<br>Saisie par ${esc(v.tres.nom)}` : ""}${v.pres ? ` · accord de ${esc(v.pres.nom)}` : ""}</div>${o.observations ? `<div class="sub2">${esc(o.observations)}</div>` : ""}
+  <div class="cx-act">${btnPj(o)}${boutons}</div></div>`; };
+function panneauAFaire(){
+  const r = aFaireFin(); if (!r || !r.n) return "";
+  const bloc = (L, t, a, f) => !L.length ? "" : `<h4 class="grp">${t} (${L.length})</h4><p class="sub2" style="margin:0 0 8px">${a}</p><div class="cx-grid">${L.slice(0, 30).map(f).join("")}</div>${L.length > 30 ? `<p class="sub2">Les ${L.length - 30} suivantes apparaîtront au fur et à mesure.</p>` : ""}`;
+  const tri = L => L.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  return `<div class="panel cx-faire"><h3>À faire</h3>
+    ${bloc(tri(r.pres), "Sorties d'argent à autoriser", "Rien n'est payé avant votre accord.", o => carteOp(o, `<button class="btn primary" data-opok="${esc(o.id)}">Autoriser</button><button class="btn" data-opnon="${esc(o.id)}">Refuser</button>`))}
+    ${r.cot.length ? `<h4 class="grp">Cotisations extraordinaires à valider (${r.cot.length})</h4><div class="cx-grid">${r.cot.map(c => `<div class="cx-op"><div class="cx-op-t"><b>${esc(c.titre)}</b><b class="num">${fmtF(c.montant)}</b></div><div class="sub2">par jeune · ${esc(ceQui(c))} · à payer avant le ${fmtDate(c.echeance)}</div><div>${esc(c.motif)}</div><div class="cx-act"><button class="btn primary" data-ceok="${esc(c.id)}">Valider et ouvrir</button><button class="btn" data-cenon="${esc(c.id)}">Refuser</button></div></div>`).join("")}</div>` : ""}
+    ${bloc(tri(r.payer), "Paiements autorisés à effectuer", "Payez, puis joignez la preuve : capture d'écran du transfert, reçu signé ou facture acquittée.", o => carteOp(o, `<button class="btn primary" data-oppaie="${esc(o.id)}">Enregistrer le paiement</button>`))}
+    ${bloc(tri(r.ctl), "Opérations à contrôler", "Comparez le montant, la date et le bénéficiaire avec la pièce jointe.", o => carteOp(o, `<button class="btn primary" data-opctl="${esc(o.id)}">Contrôler</button>`))}</div>`;
+}
+
+/* ---------- pièces justificatives : une pièce par document « pjfin » (jamais publique, jamais remplacée) ---------- */
+const PJF_MAX = 5, PJF_TAILLE = 850000;
+const pjfChamp = (lib, aide) => `<div class="full pj" id="pjf"><span class="pj-lab">${lib}</span><div class="ph-grid" id="pjfG" hidden></div>
+  <label class="pj-choix" for="pjfF"><input type="file" id="pjfF" accept="image/*,application/pdf" multiple><b>${ICON.plus} Joindre une pièce</b><small>${aide || "Capture d'écran du paiement, photo du reçu ou de la facture, PDF."}</small></label>
+  <small>Visible seulement par le président et les comptes à accès total, le trésorier, son adjoint et les commissaires aux comptes.</small></div>`;
+const lire64 = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => ko({ message:"Fichier illisible : " + f.name }); r.readAsDataURL(f); });
+async function pjfPreparer(f){
+  const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  if (pdf) { if (f.size > 600 * 1024) throw { message:`« ${f.name} » dépasse 600 Ko. Joignez plutôt une photo ou une capture de la page.` };
+    return { nom:f.name.slice(0, 80), type:"application/pdf", data:"data:application/pdf;base64," + (await lire64(f)).split(",")[1] }; }
+  if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)) throw { message:`« ${f.name} » n'est ni une image ni un PDF.` };
+  let d = ""; for (const [max, q] of [[1500, .72], [1200, .6], [900, .5]]) { d = await reduireImage(f, max, q); if (d.length <= PJF_TAILLE) break; }
+  if (d.length > PJF_TAILLE) throw { message:`« ${f.name} » est trop lourde.` };
+  return { nom:f.name.slice(0, 80), type:"image/jpeg", data:d };
+}
+function pjfMonter(err){
+  const J = { L:[], attente:0 }, g = $("#pjfG"), ch = $("#pjfF"); if (!ch) return J;
+  const dessiner = () => { g.innerHTML = J.L.map((p, i) => `<div class="pj-t"><div class="ph-mini">${p.type === "application/pdf" ? `<span class="pj-att">PDF</span>` : `<img src="${p.data}" alt="${esc(p.nom)}">`}</div><button type="button" class="pj-x" data-pjfx="${i}" aria-label="Retirer ${esc(p.nom)}">✕</button></div>`).join(""); g.hidden = !J.L.length; };
+  ch.onchange = async () => { const F = [...ch.files], refus = []; ch.value = ""; J.attente++; $(".form-err").hidden = true;
+    for (const f of F) { if (J.L.length >= PJF_MAX) { refus.push(`${PJF_MAX} pièces au plus.`); break; } try { J.L.push(await pjfPreparer(f)); } catch(x) { refus.push(errText(x)); } }
+    J.attente--; if (g.isConnected) { dessiner(); if (refus.length) err(refus.join(" ")); } };
+  g.onclick = e => { const b = e.target.closest("[data-pjfx]"); if (b) { J.L.splice(+b.dataset.pjfx, 1); dessiner(); } };
+  return J;
+}
+/* Un essai interrompu reprend où il en était : une pièce déjà envoyée garde son numéro. */
+async function pjfEnvoyer(J, q){
+  const R = []; for (const p of J.L) { if (!p.id) { const id = uid("PJF"); await S.db.doc("pjfin/" + id).set({ id, nom:p.nom, type:p.type, data:p.data }); p.id = id; }
+    R.push({ id:p.id, nom:p.nom, type:p.type, q, par:S.session.nom, le:new Date().toISOString() }); }
+  return R;
+}
+const PJF_Q = { recette:"Preuve de l'encaissement", demande:"Pièce de la demande", paiement:"Preuve du paiement", ajout:"Pièce ajoutée ensuite" };
+async function voirPieces(id){
+  const o = S.mod.operations.get(id); if (!o || !voitPj()) return;
+  const avant = document.activeElement, v = document.createElement("div"); v.className = "phv cx-pieces"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Pièces justificatives");
+  v.innerHTML = `<div class="phv-top"><span>${esc(o.num || "")} · ${esc(o.libelle)} · ${fmtF(o.montant)} · ${fmtDate(o.date)}</span><button type="button" class="btn ghost" data-ferme="1" aria-label="Fermer">✕</button></div>
+    <div class="cx-liste">${opPj(o).map((p, i) => `<figure><figcaption>${esc(PJF_Q[p.q] || "Pièce")} · ${esc(p.par || "")}, ${esc(fmtDT(p.le))}</figcaption><div data-p="${i}"><p class="pj-charge" role="status">Chargement…</p></div></figure>`).join("")}</div>`;
+  const urls = [], fermer = () => { v.remove(); urls.forEach(u => URL.revokeObjectURL(u)); document.removeEventListener("keydown", clav, true); if (avant && avant.isConnected) avant.focus(); }, clav = e => { if (e.key === "Escape") { e.stopPropagation(); fermer(); } };
+  v.onclick = e => { if (e.target.closest("[data-ferme]")) fermer(); }; document.addEventListener("keydown", clav, true); document.body.appendChild(v); v.querySelector("[data-ferme]").focus();
+  opPj(o).forEach(async (p, i) => { const z = v.querySelector(`[data-p="${i}"]`);
+    try { const r = await S.db.doc("pjfin/" + p.id).get(), d = r && r.exists ? r.data() : null, m = d && /^data:(image\/jpeg|application\/pdf);base64,([A-Za-z0-9+/=]+)$/.exec(d.data || ""); if (!m) throw { message:"Pièce introuvable." };
+      if (!v.isConnected) return;
+      if (m[1] === "image/jpeg") { z.innerHTML = `<img src="${d.data}" alt="${esc(p.nom)}">`; return; }
+      const s = atob(m[2]), b = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) b[k] = s.charCodeAt(k); const u = URL.createObjectURL(new Blob([b], { type:"application/pdf" })); urls.push(u);
+      z.innerHTML = `<a class="btn" href="${u}" target="_blank" rel="noopener">Ouvrir le PDF « ${esc(p.nom)} »</a>`; }
+    catch(x) { z.innerHTML = `<p class="pj-charge" role="alert">${esc(errText(x))}</p>`; } });
+}
+
+/* ---------- passages d'une étape à l'autre ---------- */
+const resumeOp = o => `<p class="full" style="margin:0"><b>${esc(o.libelle)}</b> · <b class="num">${fmtF(o.montant)}</b><br><span class="sub2">${opLigne(o)}${o.tiers ? ` · ${o.sens === "recette" ? "versé par" : "bénéficiaire :"} ${esc(o.tiers)}` : ""}</span></p>`;
+const majOp = (o, p) => Store.putDoc("operations", { ...o, vis:opVis(o), pj:opPj(o), ctl:o.ctl || null, ...p });
+function autoriserOperation(id){
+  const o = S.mod.operations.get(id); if (!o || !peutPres() || opEtape(o) !== "demande") return;
+  const manque = +o.montant > soldeCompte(compteOf(o));
+  confirmBox(`Autoriser ${o.sens === "virement" ? "le virement" : "la dépense"} ${o.num} ?`, `${resumeOp(o)}<p style="margin:0;color:var(--muted)">Le trésorier pourra ensuite payer et devra joindre la preuve. Le commissaire aux comptes contrôlera.${opPj(o).length ? "" : " Aucune pièce n'accompagne cette demande."}${manque ? ` <b style="color:var(--bad)">Solde actuel de ce compte : ${fmtF(soldeCompte(compteOf(o)))}.</b>` : ""}</p>`, "Autoriser", async () => {
+    await majOp(o, { etape:"accordee", vis:{ ...opVis(o), pres:visa() } }); journal("Finances", `${sensLabel(o)} ${o.num} autorisé${o.sens === "virement" ? "" : "e"} par le président : ${o.libelle}, ${fmtF(o.montant)}.`, o.jeuneId); toast("Accord enregistré."); });
+  const y = $("#cfYes"); y.className = "btn primary";
+}
+function motifSheet(id, titre, corps, lib, bouton, faire){
+  sheet.peut = true; const err = sheet(id, titre, corps + fld(lib, txa("mMot", "", 2), "full")); const b = $(`#${id}Save`); b.textContent = bouton; b.className = "btn danger";
+  $("#" + id).onsubmit = async ev => { ev.preventDefault(); const m = val("mMot"); if (m.length < 5) return err("Indiquez le motif."); b.disabled = true; try { await faire(m); closeLayer(); toast("Enregistré."); } catch(x) { b.disabled = false; err(errText(x)); } };
+}
+function refuserOperation(id){
+  const o = S.mod.operations.get(id); if (!o || !peutPres() || opEtape(o) !== "demande") return;
+  motifSheet("fRef", `Refuser ${esc(o.num)}`, resumeOp(o), "Motif du refus (visible du bureau)", "Refuser", async m => { await majOp(o, { etape:"refusee", vis:{ ...opVis(o), pres:visa({ refus:true, motif:m }) } }); journal("Finances", `${sensLabel(o)} ${o.num} refusé${o.sens === "virement" ? "" : "e"} par le président (${o.libelle}, ${fmtF(o.montant)}) : ${m}.`, o.jeuneId); });
+}
+function payerOperation(id){
+  const o = S.mod.operations.get(id); if (!o || !estTres() || opEtape(o) !== "accordee") return;
+  const err = sheet("fPaie", `Paiement de ${esc(o.num)}`, resumeOp(o) + fld("Date du paiement", inp("yDate", today(), "date", `max="${today()}"`)) + pjfChamp("Preuve du paiement (obligatoire)"));
+  const J = pjfMonter(err), b = $("#fPaieSave"); b.textContent = "Enregistrer le paiement";
+  $("#fPaie").onsubmit = async ev => { ev.preventDefault(); const d = val("yDate"); if (!d) return err("Indiquez la date du paiement."); if (d > today()) return err("La date du paiement ne peut pas être dans le futur."); if (J.attente) return err("La pièce est encore en préparation, patientez un instant.");
+    if (S.mode === "db" && !J.L.length) return err("Joignez la preuve du paiement : capture d'écran, reçu ou facture acquittée.");
+    if (+o.montant > soldeCompte(compteOf(o))) return err(`Solde insuffisant sur « ${compteOf(o)} » : ${fmtF(soldeCompte(compteOf(o)))}.`);
+    if (o.caisseVers !== o.caisse && +o.montant > soldeCaisse(o.caisse)) return err(`Solde insuffisant dans la ${o.caisse.toLowerCase()} : ${fmtF(soldeCaisse(o.caisse))}.`);
+    b.disabled = true; b.textContent = "Envoi…";
+    try { const P = S.mode === "db" ? await pjfEnvoyer(J, "paiement") : []; await majOp(o, { etape:"payee", date:d, pj:[...opPj(o), ...P], vis:{ ...opVis(o), paie:visa() } });
+      journal("Finances", `${sensLabel(o)} ${o.num} payé${o.sens === "virement" ? "" : "e"} le ${fmtDate(d)} : ${o.libelle}, ${fmtF(o.montant)} (${plural(P.length, "preuve")} jointe${P.length > 1 ? "s" : ""}).`, o.jeuneId); closeLayer(); toast("Paiement enregistré."); }
+    catch(x) { b.disabled = false; b.textContent = "Enregistrer le paiement"; err(errText(x)); } };
+}
+function controlerOperation(id){
+  const o = S.mod.operations.get(id); if (!o || !estCtl() || !comptee(o)) return;
+  sheet.peut = true; const err = sheet("fCtl", `Contrôle de ${esc(o.num)}`, resumeOp(o) + `<p class="full sub2" style="margin:0">${signataires(o).map(esc).join(" · ")}</p><div class="full">${btnPj(o)}</div>`
+    + fld("Résultat du contrôle", `<select id="kRes"><option value="1">Conforme : la pièce correspond à l'opération</option><option value="" ${!opPj(o).length || (o.ctl && !o.ctl.ok) ? "selected" : ""}>Réserve : quelque chose ne va pas</option></select>`, "full") + fld("Observation (obligatoire en cas de réserve)", txa("kObs", (o.ctl && o.ctl.obs) || "", 2), "full"));
+  $("#fCtl").onsubmit = async ev => { ev.preventDefault(); const ok = !!$("#kRes").value, obs = val("kObs"); if (!ok && obs.length < 5) return err("Expliquez votre réserve.");
+    $("#fCtlSave").disabled = true;
+    try { await majOp(o, { etape:opEtape(o), ctl:visa({ ok, obs }) }); journal("Finances", `Contrôle de ${o.num} (${o.libelle}, ${fmtF(o.montant)}) : ${ok ? "conforme" : "réserve"}${obs ? ` — ${obs}` : ""}.`, o.jeuneId); closeLayer(); toast("Contrôle enregistré."); } catch(x) { $("#fCtlSave").disabled = false; err(errText(x)); } };
+}
+function ajouterPiece(id){
+  const o = S.mod.operations.get(id); if (!o || !estTres()) return;
+  const err = sheet("fPj", `Ajouter une pièce à ${esc(o.num)}`, resumeOp(o) + pjfChamp("Pièce justificative")), J = pjfMonter(err), b = $("#fPjSave");
+  $("#fPj").onsubmit = async ev => { ev.preventDefault(); if (J.attente || !J.L.length) return err("Joignez au moins une pièce."); b.disabled = true;
+    try { const P = await pjfEnvoyer(J, "ajout"); await majOp(o, { etape:opEtape(o), pj:[...opPj(o), ...P] }); journal("Finances", `${plural(P.length, "pièce")} ajoutée${P.length > 1 ? "s" : ""} à ${o.num} (${o.libelle}).`, o.jeuneId); closeLayer(); toast("Pièce ajoutée."); } catch(x) { b.disabled = false; err(errText(x)); } };
+}
+/* Avant le paiement, le trésorier peut retirer sa demande. Une opération déjà comptée n'est annulée que par le président. */
+const peutAnnuler = o => { const e = opEtape(o); return e !== "annulee" && e !== "refusee" && (peutPres() || (estTres() && (e === "demande" || e === "accordee"))); };
+function annulerOperation(id){
+  const o = S.mod.operations.get(id); if (!o || !peutAnnuler(o)) return;
+  motifSheet("fAnn", `Annuler l'opération ${esc(o.num)}`, resumeOp(o) + `<p class="full sub2" style="margin:0">L'opération ne sera pas effacée : elle restera visible, barrée, avec le motif et le nom de l'auteur de l'annulation.</p>`, "Motif de l'annulation", "Annuler l'opération", async m => { await majOp(o, { etape:"annulee", vis:{ ...opVis(o), annul:visa({ motif:m }) } }); journal("Finances", `Opération ${o.num} annulée (${o.libelle}, ${fmtF(o.montant)}) : ${m}.`, o.jeuneId); });
+}
+
+/* ---------- cotisations extraordinaires ---------- */
+const CE_ETAT = { proposee:["En attente du président", "warn"], ouverte:["Ouverte", "ok"], refusee:["Refusée", "bad"], cloturee:["Clôturée", "full"] };
+const CE_QUI = { tous:"Tous les jeunes recensés", actifs:"Jeunes en activité seulement", saufEleves:"Tous les jeunes, sauf les élèves", choix:"Jeunes choisis un à un" };
+const ceQui = c => c.qui === "choix" ? plural((c.liste || []).length, "jeune") + " choisi" + ((c.liste || []).length > 1 ? "s" : "") : CE_QUI[c.qui] || "";
+const ceConcerne = (c, j) => c.qui === "choix" ? (c.liste || []).includes(j.id) : c.qui === "actifs" ? catEff(j) === "actif" : c.qui === "saufEleves" ? catBase(j) !== "eleve" : true;
+const ceVers = id => opsValides().filter(o => o.sens === "recette" && o.categorie === CE_CAT && o.cotisExt === id);
+const ceListe = () => M("cotisext").sort((a, b) => Object.keys(CE_ETAT).indexOf(a.etape) - Object.keys(CE_ETAT).indexOf(b.etape) || String(b.cree || "").localeCompare(String(a.cree || "")));
+function ceBilan(c){
+  const V = ceVers(c.id), par = {}; V.forEach(o => { par[o.jeuneId] = (par[o.jeuneId] || 0) + (+o.montant || 0); });
+  const L = all().filter(j => ceConcerne(c, j) || par[j.id]).map(j => { const p = par[j.id] || 0; return { j, paye:p, reste:ceConcerne(c, j) ? Math.max(+c.montant - p, 0) : 0 }; });
+  const collecte = V.reduce((s, o) => s + (+o.montant || 0), 0), depense = opsValides().filter(o => o.sens === "depense" && o.cotisExt === c.id).reduce((s, o) => s + (+o.montant || 0), 0);
+  return { L, collecte, depense, attendu:L.filter(x => ceConcerne(c, x.j)).length * +c.montant, soldes:L.filter(x => !x.reste).length, reste:L.reduce((s, x) => s + x.reste, 0) };
+}
+/* Situation d'un jeune, recopiée dans son espace « Ma situation ». */
+const ceDuJeune = j => M("cotisext").filter(c => c.etape === "ouverte" || c.etape === "cloturee").map(c => ({ c, p:ceVers(c.id).filter(o => o.jeuneId === j.id).reduce((s, o) => s + (+o.montant || 0), 0) }))
+  .filter(({ c, p }) => p || (c.etape === "ouverte" && ceConcerne(c, j))).map(({ c, p }) => ({ titre:c.titre, motif:c.motif, montant:+c.montant, echeance:c.echeance, ouverte:c.etape === "ouverte", paye:p })).sort((a, b) => a.echeance.localeCompare(b.echeance));
+const versEspace = j => opsValides().filter(o => o.sens === "recette" && o.jeuneId === j.id && (o.categorie === COTIS_CAT || o.categorie === CE_CAT)).sort((a, b) => String(a.date).localeCompare(String(b.date)))
+  .map(o => ({ date:String(o.date).slice(0, 10), num:o.num || "", montant:+o.montant || 0, ...(o.categorie === CE_CAT ? { quoi:(S.mod.cotisext.get(o.cotisExt) || {}).titre || "Cotisation extraordinaire" } : {}) }));
+const peutProposer = () => S.canWrite && (isAdmin() || estTres());
+function finCotExt(){
+  const F = S.filters, L = ceListe(), q = (F.ceq || "").toLowerCase();
+  return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h3>Cotisations extraordinaires</h3>
+    <p class="sub2" style="margin:-4px 0 0">Une collecte ponctuelle, en plus de la cotisation mensuelle, pour un motif précis. Elle n'est ouverte qu'après la validation du président.</p></div>${peutProposer() ? `<button class="btn primary" data-cenew="1">${ICON.plus} ${peutPres() ? "Ouvrir une cotisation" : "Proposer une cotisation"}</button>` : ""}</div></div>
+  ${L.map(c => { const B = ceBilan(c), [et, ch] = CE_ETAT[c.etape] || ["", "full"], v = c.vis || {}, vif = c.etape === "ouverte" || c.etape === "cloturee", det = F.ceo === c.id, retard = c.etape === "ouverte" && c.echeance < today() && B.reste;
+    return `<div class="panel"><div class="cx-op-t"><h3 style="margin:0">${esc(c.titre)}</h3><span class="chip ${ch}">${et}</span></div>
+      <p style="margin:6px 0">${esc(c.motif)}</p><p class="sub2" style="margin:0 0 10px"><b>${fmtF(c.montant)}</b> par jeune · ${esc(ceQui(c))} · à payer avant le ${fmtDate(c.echeance)}${retard ? ` <span class="chip bad">échéance passée</span>` : ""} · ${esc(c.caisse)}<br>${v.prop ? `Proposée par ${esc(v.prop.nom)}` : ""}${v.pres ? ` · ${v.pres.refus ? "refusée" : "validée"} par ${esc(v.pres.nom)} le ${fmtDate(v.pres.t)}${v.pres.motif ? ` : ${esc(v.pres.motif)}` : ""}` : ""}</p>
+      ${vif ? `<div class="kpis"><div class="kpi lag"><span class="lab">Collecté</span><span class="val num" style="font-size:1.5rem">${fmtN(B.collecte)}</span><span class="hint">sur ${fmtF(B.attendu)}</span></div><div class="kpi ocre"><span class="lab">Reste à collecter</span><span class="val num" style="font-size:1.5rem">${fmtN(c.etape === "ouverte" ? B.reste : 0)}</span><span class="hint">F CFA</span></div>
+        <div class="kpi"><span class="lab">Ont tout payé</span><span class="val num" style="font-size:1.5rem">${B.soldes} / ${B.L.length}</span></div><div class="kpi nuit"><span class="lab">Déjà dépensé</span><span class="val num" style="font-size:1.5rem">${fmtN(B.depense)}</span><span class="hint">reste ${fmtF(B.collecte - B.depense)}</span></div></div>` : ""}
+      <div class="cx-act">${vif ? `<button class="btn" data-ceo="${esc(c.id)}" aria-expanded="${det}">${det ? "Masquer la liste" : "Voir la liste des jeunes"}</button>` : ""}
+        ${c.etape === "proposee" && peutPres() ? `<button class="btn primary" data-ceok="${esc(c.id)}">Valider et ouvrir</button><button class="btn" data-cenon="${esc(c.id)}">Refuser</button>` : ""}
+        ${c.etape === "proposee" && peutProposer() ? `<button class="btn ghost" data-cemod="${esc(c.id)}">Modifier</button><button class="btn ghost" data-cesup="${esc(c.id)}">Retirer</button>` : ""}
+        ${c.etape === "ouverte" && (peutPres() || estTres()) ? `<button class="btn ghost" data-ceclo="${esc(c.id)}">Clôturer</button>` : ""}${c.etape === "cloturee" && peutPres() ? `<button class="btn ghost" data-cerouv="${esc(c.id)}">Rouvrir</button>` : ""}</div>
+      ${vif && det ? `<div class="toolbar" style="margin:12px 0 8px"><input type="search" id="ceq" placeholder="Chercher un jeune" value="${esc(F.ceq || "")}" aria-label="Chercher un jeune"></div>
+        <div class="table-wrap"><table><thead><tr><th>Jeune</th><th>Versé</th><th>Situation</th><th></th></tr></thead><tbody>${B.L.filter(x => !q || full(x.j).toLowerCase().includes(q)).sort((a, b) => b.reste - a.reste || full(a.j).localeCompare(full(b.j), "fr")).map(x => `<tr><td><b style="font-weight:600">${esc(full(x.j))}</b><div class="sub2 mono">${esc(x.j.id)}</div></td><td class="num">${fmtN(x.paye)}</td>
+          <td>${x.reste ? (c.etape === "ouverte" ? `<span class="chip bad">Doit ${fmtF(x.reste)}</span>` : `<span class="chip full">Non soldé</span>`) : `<span class="chip ok">Payé</span>`}</td><td>${estTres() && c.etape === "ouverte" && x.reste ? `<button class="btn primary" data-cepay="${esc(c.id)}|${esc(x.j.id)}">Encaisser</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="4"><div class="empty-state">Aucun jeune ne correspond.</div></td></tr>`}</tbody></table></div>` : ""}</div>`; }).join("") || `<div class="panel"><div class="empty-state"><h3>Aucune cotisation extraordinaire</h3><span>Par exemple : funérailles, fête du village, réparation d'un équipement.</span></div></div>`}`;
+}
+function openCotExt(id){
+  if (!peutProposer()) return;
+  const c = id ? S.mod.cotisext.get(id) : { qui:"tous", liste:[], caisse:CAISSES[0] }; if (!c || (id && c.etape !== "proposee")) return;
+  const direct = peutPres(), choisis = new Set(c.liste || []);
+  sheet.peut = true; const err = sheet("fCe", id ? "Modifier la proposition" : "Cotisation extraordinaire",
+    fld("Objet de la cotisation", inp("xTit", c.titre, "text", 'maxlength="100" placeholder="Funérailles, fête du village, réparation de la pompe…"'), "full") + fld("Pourquoi et à quoi servira l'argent (les jeunes le liront)", txa("xMot", c.motif, 3), "full")
+    + fld("Montant par jeune (F CFA)", inp("xMon", c.montant, "number", 'min="1" step="1" inputmode="numeric"')) + fld("À payer avant le", inp("xEch", c.echeance, "date"))
+    + fld("Jeunes concernés", `<select id="xQui">${Object.entries(CE_QUI).map(([k, l]) => `<option value="${k}" ${c.qui === k ? "selected" : ""}>${l}</option>`).join("")}</select>`, "full")
+    + `<div class="full" id="xChoix" hidden><input type="search" id="xCh" placeholder="Chercher un jeune" aria-label="Chercher un jeune"><div class="cx-choix">${all().sort((a, b) => full(a).localeCompare(full(b), "fr")).map(j => `<label><input type="checkbox" value="${esc(j.id)}" ${choisis.has(j.id) ? "checked" : ""}> <span>${esc(full(j))}</span></label>`).join("")}</div></div>`
+    + fld("Fonds qui reçoit l'argent", sel("xCai", CAISSES, c.caisse), "full") + `<p class="full sub2" id="xTot" style="margin:0"></p><p class="full sub2" style="margin:0">${direct ? "En l'enregistrant, vous la validez : elle sera ouverte tout de suite." : "Elle sera envoyée au président. Rien ne peut être encaissé avant sa validation."}</p>`);
+  const lire = () => ({ qui:val("xQui"), liste:val("xQui") === "choix" ? [...document.querySelectorAll("#xChoix input:checked")].map(i => i.value) : [], montant:Math.round(+val("xMon")) || 0 });
+  const maj = () => { $("#xChoix").hidden = val("xQui") !== "choix"; const x = lire(), n = all().filter(j => ceConcerne(x, j)).length; $("#xTot").textContent = `${plural(n, "jeune")} concerné${n > 1 ? "s" : ""}${x.montant ? `, soit ${fmtF(n * x.montant)} attendus` : ""}.`; };
+  $("#fCe").addEventListener("input", maj); $("#fCe").addEventListener("change", maj); maj();
+  $("#xCh").oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll("#xChoix label").forEach(l => { l.hidden = !l.textContent.toLowerCase().includes(q); }); };
+  const b = $("#fCeSave"); b.textContent = direct ? "Valider et ouvrir" : id ? "Enregistrer" : "Envoyer au président";
+  $("#fCe").onsubmit = async ev => { ev.preventDefault(); const x = lire(), titre = val("xTit"), motif = val("xMot"), echeance = val("xEch");
+    if (titre.length < 3) return err("Indiquez l'objet de la cotisation."); if (motif.length < 5) return err("Expliquez à quoi servira l'argent."); if (!(x.montant > 0)) return err("Indiquez un montant positif."); if (!echeance) return err("Indiquez la date limite."); if (!id && echeance < today()) return err("La date limite est déjà passée."); if (x.qui === "choix" && !x.liste.length) return err("Choisissez au moins un jeune.");
+    b.disabled = true; const vis = { prop:id ? (c.vis || {}).prop || visa() : visa(), ...(direct ? { pres:visa() } : {}) };
+    try { await Store.putDoc("cotisext", { ...c, id:c.id || uid("CEX"), titre, motif, echeance, ...x, caisse:val("xCai"), etape:direct ? "ouverte" : "proposee", vis, cree:c.cree || new Date().toISOString() });
+      journal("Finances", `Cotisation extraordinaire « ${titre} » (${fmtF(x.montant)} par jeune, avant le ${fmtDate(echeance)}) ${direct ? "ouverte par le président" : id ? "modifiée, en attente du président" : "proposée au président"}.`); closeLayer(); toast(direct ? "Cotisation ouverte." : "Proposition envoyée au président."); }
+    catch(z) { b.disabled = false; err(errText(z)); } };
+}
+async function etapeCotExt(id, etape, cle, x, texte){ const c = S.mod.cotisext.get(id); await Store.putDoc("cotisext", { ...c, etape, vis:{ ...(c.vis || {}), [cle]:visa(x) } }); journal("Finances", `Cotisation extraordinaire « ${c.titre} » ${texte}.`); }
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("button"); if (!t) return; const d = t.dataset, c = k => S.mod.cotisext.get(d[k]);
+  if (d.pjf) voirPieces(d.pjf); else if (d.opok) autoriserOperation(d.opok); else if (d.opnon) refuserOperation(d.opnon); else if (d.oppaie) payerOperation(d.oppaie); else if (d.opctl) controlerOperation(d.opctl); else if (d.oppj) ajouterPiece(d.oppj);
+  else if (d.cenew) openCotExt(); else if (d.cemod) openCotExt(d.cemod); else if (d.ceo) { S.filters.ceo = S.filters.ceo === d.ceo ? "" : d.ceo; S.filters.ceq = ""; render(); }
+  else if (d.cepay && estTres()) { const [ce, j] = d.cepay.split("|"); S.cotisPre = { j, ce }; openOperation("recette"); }
+  else if (d.ceok && peutPres() && c("ceok")) { const x = c("ceok"), n = all().filter(j => ceConcerne(x, j)).length; confirmBox("Ouvrir cette cotisation ?", `<p style="margin:0"><b>${esc(x.titre)}</b><br>${fmtF(x.montant)} par jeune, ${plural(n, "jeune")} concerné${n > 1 ? "s" : ""}, à payer avant le ${fmtDate(x.echeance)}.</p><p style="margin:0;color:var(--muted)">Elle apparaîtra dans « Ma situation » de chaque jeune concerné.</p>`, "Valider et ouvrir", async () => { await etapeCotExt(x.id, "ouverte", "pres", {}, "validée et ouverte par le président"); toast("Cotisation ouverte."); }); $("#cfYes").className = "btn primary"; }
+  else if (d.cenon && peutPres() && c("cenon")) motifSheet("fCeN", "Refuser la cotisation", `<p class="full" style="margin:0"><b>${esc(c("cenon").titre)}</b></p>`, "Motif du refus", "Refuser", m => etapeCotExt(d.cenon, "refusee", "pres", { refus:true, motif:m }, `refusée par le président : ${m}`));
+  else if (d.ceclo && (peutPres() || estTres()) && c("ceclo")) confirmBox("Clôturer cette cotisation ?", `<p style="margin:0"><b>${esc(c("ceclo").titre)}</b></p><p style="margin:0;color:var(--muted)">Plus aucun versement ne pourra être encaissé et les restes ne seront plus réclamés. Le président peut la rouvrir.</p>`, "Clôturer", () => etapeCotExt(d.ceclo, "cloturee", "clot", {}, "clôturée"));
+  else if (d.cerouv && peutPres() && c("cerouv")) etapeCotExt(d.cerouv, "ouverte", "pres", {}, "rouverte par le président").then(() => toast("Cotisation rouverte.")).catch(x => toast(errText(x)));
+  else if (d.cesup && peutProposer() && c("cesup")) { const x = c("cesup"); confirmBox("Retirer cette proposition ?", `<p style="margin:0">${esc(x.titre)}</p>`, "Retirer", async () => { await Store.delDoc("cotisext", x.id); journal("Finances", `Proposition de cotisation extraordinaire retirée : ${x.titre}.`); }); }
+});
+document.addEventListener("input", e => { if (e.target.id === "ceq") { S.filters.ceq = e.target.value; render(); } });
+/* Reprise des opérations déjà enregistrées : écrites une fois au nouveau format, à la connexion du président. */
+let repriseOps = false;
+setInterval(async () => { if (repriseOps || S.mode !== "db" || !S.session || !peutPres() || !(S.modLoaded && S.modLoaded.operations)) return; repriseOps = true;
+  for (const o of M("operations").filter(o => !o.etape)) { try { await majOp(o, { etape:opEtape(o) }); } catch(e) {} } }, 5000);
+
 
 route(); boot();
 })();
@@ -8898,7 +9130,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227133000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227150000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
