@@ -250,11 +250,20 @@ service cloud.firestore {
       allow create: if fin() == "tresorier" && request.resource.data.keys().hasOnly(["_j"]) && request.resource.data._j is string && request.resource.data._j.size() <= 900000;
       allow update, delete: if false;
     }
+    /* visites du site (27/12/2026) : compteur anonyme. Tout visiteur peut seulement ajouter 1 au nombre du jour ; le bureau lit ; personne ne corrige. */
+    match /visites/{mois} {
+      function jourV() { return "j" + string(request.time.day()); }
+      function moisV() { return string(request.time.year()) + "-" + string(request.time.month()); }
+      allow read: if membre();
+      allow create: if mois == moisV() && request.resource.data.keys().hasOnly([jourV()]) && request.resource.data[jourV()] == 1;
+      allow update: if mois == moisV() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([jourV()]) && request.resource.data[jourV()] == resource.data.get(jourV(), 0) + 1;
+      allow delete: if false;
+    }
     /* toutes les autres collections : lecture et écriture selon les droits du poste */
     /* (les messages et l'annuaire n'ont que leurs propres règles ci-dessus, même pour un compte à accès total) */
     match /{col}/{doc} {
       allow read: if !(col in ["messages", "annuaire", "discussions", "blocages"]) && lit(col);
-      allow write: if !(col in ["messages", "annuaire", "discussions", "blocages", "operations", "cotisext", "pjfin", "membres"]) && ecrit(col);
+      allow write: if !(col in ["messages", "annuaire", "discussions", "blocages", "operations", "cotisext", "pjfin", "membres", "visites"]) && ecrit(col);
     }
   }
 }
