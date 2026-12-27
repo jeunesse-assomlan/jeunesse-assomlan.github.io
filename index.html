@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227075131"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227075354"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -5993,6 +5993,31 @@ async function retraitSages(){
   await Store.putConfig({ ...S.config, sagesZero:true }); S.config = { ...S.config, sagesZero:true }; if (S.mode === "local") await Local.save();
   if (B.length || E.length || A.length) journal("Bureau", `Conseil des sages retiré du site (${B.length + E.length + A.length} fiche(s), copie gardée dans la corbeille).`); render(); }
 setInterval(() => { if (S.session && accesTotal(monCompte()) && CAN() && S.canWrite && S.config && !S.config.sagesZero && !S.sagZ && (S.mode !== "db" || (S.modLoaded && S.modLoaded.bureau && S.modLoaded.engagements && S.modLoaded.actions && S.modLoaded.corbeille))) { S.sagZ = true; retraitSages().catch(() => { S.sagZ = false; }); } }, 3000);
+
+/* ---------- numéros d'identification : une seule suite JA (27/12/2026) ---------- */
+async function renumeroter(){
+  const J = [...S.jeunes.values()], hors = J.filter(j => !/^JA-\d{4,}$/.test(j.id)).sort((a, b) => String(a.cree || "").localeCompare(String(b.cree || "")) || a.id.localeCompare(b.id));
+  if (!hors.length) { await Store.putConfig({ ...S.config, renum2026:true }); S.config = { ...S.config, renum2026:true }; return; }
+  let n = Math.max(0, ...J.filter(j => /^JA-\d+$/.test(j.id)).map(j => parseInt(j.id.slice(3), 10) || 0));
+  const map = {}; hors.forEach(j => { map[j.id] = `JA-${String(++n).padStart(4, "0")}`; });
+  const re = new RegExp("(?<![A-Za-z0-9_-])(" + Object.keys(map).map(k => k.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")).join("|") + ")(?![A-Za-z0-9_])", "g");
+  const rs = s => String(s).replace(re, m => map[m] || m), rj = o => JSON.parse(rs(JSON.stringify(o))), touche = o => { re.lastIndex = 0; const t = re.test(JSON.stringify(o)); re.lastIndex = 0; return t; };
+  await Store.putDoc("corbeille", { id:"renum-2026-12-27", libelle:"Numéros d'identification harmonisés (JF → JA) le 27/12/2026", le:new Date().toISOString(), par:moi().nom, map, jeunes:hors }, true);
+  for (const j of hors) { const nj = { ...rj(j), id:map[j.id], refForm:j.refForm || j.id }; await Store.putJeune(nj); await Store.delJeune(j.id); }
+  for (const b of [...S.binomes.values()]) if (touche(b)) await Store.putBinome(rj(b));
+  for (const c of [...S.comptes.values()]) if (touche(c)) await Store.putCompte(rj(c));
+  for (const [col, M2] of Object.entries(S.mod)) { if (["corbeille"].includes(col)) continue;
+    for (const d of [...M2.values()]) if (touche(d)) { const nd = rj(d); if (nd.id !== d.id) { await Store.delDoc(col, d.id); M2.delete(d.id); } await Store.putDoc(col, nd, true); M2.set(nd.id, nd); } }
+  if (S.mode === "db" && S.db) for (const [a, b] of Object.entries(map)) {
+    for (const col of ["cvfichier", "cvsauve"]) { try { const s = await S.db.doc(col + "/" + a).get(); if (s.exists) { await S.db.doc(col + "/" + b).set({ ...s.data(), id:b }); await S.db.doc(col + "/" + a).delete(); } } catch(e) {} }
+    try { const q = await firebase.firestore().collection("espace").where("jeuneId", "==", a).get(); for (const d of q.docs) await d.ref.update({ jeuneId:b }); } catch(e) {} }
+  await Store.putConfig({ ...S.config, renum2026:true, renumMap:map }); S.config = { ...S.config, renum2026:true, renumMap:map };
+  if (S.mode === "local") await Local.save();
+  journal("Recensement", `Numéros d'identification harmonisés : ${Object.entries(map).map(([a, b]) => a + " → " + b).join(", ")}.`);
+  toast(`Numéros harmonisés : ${hors.length} fiche(s) renumérotée(s) à la suite (JA-…).`); render();
+}
+setInterval(() => { if (S.session && accesTotal(monCompte()) && CAN() && S.canWrite && S.config && !S.config.renum2026 && !S.renZ && S.loaded.jeunes && S.loaded.binomes && S.loaded.comptes
+  && (S.mode !== "db" || (S.modLoaded && ["bureau", "accompagnements", "operations", "cvjeune", "cvpj", "eleves", "volontaires", "idees", "votes", "corbeille", "actions", "activites"].every(k => S.modLoaded[k])))) { S.renZ = true; setTimeout(() => renumeroter().catch(() => { S.renZ = false; }), 4000); } }, 3000);
 function vTableau(){
   if (role() === "commission") return vTableauCommission();
   const J = all(), act = list("actif"), cho = list("chomage"), B = bins(), c = charges();
@@ -6385,15 +6410,16 @@ async function importerFormulaire(file){
   if (!["id", "nom", "prenoms", "naissance"].every(k => H.includes(k))) { toast("Ce fichier n'est pas l'onglet « Export_Applicatif » du formulaire."); return; }
   const cle = (n, p, d) => [n, p].map(x => String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z]/g, "")).join("|") + "|" + d;
   const vus = new Map(all().map(j => [cle(j.nom, j.prenoms, j.naissance), j.id]));
-  const ok = [], deja = [], doublons = [], horsAge = [], invalides = [];
+  const ok = [], deja = [], doublons = [], horsAge = [], invalides = [], refsForm = new Set(all().map(j => j.refForm).filter(Boolean));
+  let suite = Math.max(0, ...[...S.jeunes.keys()].filter(k => /^JA-\d+$/.test(k)).map(k => parseInt(k.slice(3), 10) || 0));
   for (const r of rows) {
     const o = Object.fromEntries(H.map((h, i) => [h, String(r[i] == null ? "" : r[i]).trim()]));
     if (!o.id || !o.nom || !o.prenoms || !/^\d{4}-\d{2}-\d{2}$/.test(o.naissance)) { invalides.push(o.id || o.nom || "?"); continue; }
-    if (S.jeunes.has(o.id)) { deja.push(o.id); continue; }
+    if (S.jeunes.has(o.id) || refsForm.has(o.id)) { deja.push(o.id); continue; }
     const k = cle(o.nom, o.prenoms, o.naissance);
     if (vus.has(k)) { doublons.push(`${o.prenoms} ${o.nom} (${o.id}, déjà sous ${vus.get(k)})`); continue; }
     const a = age(o.naissance); if (a === "" || a < AGE_MIN || a > AGE_MAX) { horsAge.push(`${o.prenoms} ${o.nom} (${a} ans)`); continue; }
-    const rec = { id:o.id, cree:o.cree || new Date().toISOString(), modifie:new Date().toISOString(), consentement:true, origine:"Formulaire en ligne" };
+    const rec = { id:`JA-${String(++suite).padStart(4, "0")}`, refForm:o.id, cree:o.cree || new Date().toISOString(), modifie:new Date().toISOString(), consentement:true, origine:"Formulaire en ligne" };
     FIELDS.forEach(f => { let v = o[f.k] || "";
       if (f.k === "categorie" && !SIT[v]) v = "autre";
       if (f.k === "sexe" && !["M", "F"].includes(v)) v = "";
@@ -8235,7 +8261,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227075131";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227075354";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
