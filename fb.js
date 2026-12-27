@@ -10,15 +10,21 @@ const auth = firebase.auth(), fs = firebase.firestore();
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
 /* ---- encodage : chaque document est garde en JSON (Firestore refuse les tableaux imbriques) ---- */
-const enc = d => { const o = { _j:JSON.stringify(d) }; if (d && d.t != null) o.t = d.t; return o; };
-const dec = raw => { if (!raw) return undefined; if (typeof raw._j === "string") { try { return JSON.parse(raw._j); } catch(e) { return {}; } } return raw; };
-const docSnap = s => ({ id:s.id, exists:s.exists, data:() => dec(s.data()) });
+/* VERROU-BASE (27/12/2026) : les champs d'accès d'un compte sont recopiés en clair dans _acces ; seul un compte à accès total peut les changer (règles). */
+const accesDe = d => JSON.stringify([d.role || "", d.fonction || "", d.commission || "", d.jeuneId || "", d.actif !== false, d.perms || null]);
+const enc = (d, col) => { const o = { _j:JSON.stringify(d) }; if (d && d.t != null) o.t = d.t; if (col === "comptes" && d) o._acces = accesDe(d); return o; };
+const dec = (raw, col) => { if (!raw) return undefined; let d = raw;
+  if (typeof raw._j === "string") { try { d = JSON.parse(raw._j); } catch(e) { d = {}; } }
+  if (col === "comptes" && d && typeof raw._acces === "string") { try { const [role, fonction, commission, jeuneId, actif, perms] = JSON.parse(raw._acces); Object.assign(d, { role, fonction, commission, jeuneId, actif }); if (perms) d.perms = perms; else delete d.perms; } catch(e) {} }
+  return d; };
+const colDe = s => { try { return s.ref.parent.id; } catch(e) { return ""; } };
+const docSnap = s => ({ id:s.id, exists:s.exists, data:() => dec(s.data(), colDe(s)) });
 const colSnap = (docs, fromCache) => ({ docs:docs.map(docSnap), size:docs.length, empty:!docs.length, metadata:{ fromCache:!!fromCache } });
 const segs = p => p.split("/").filter(Boolean);
 
 /* ---- ecoutes : rattachees a la connexion, detachees a la deconnexion ---- */
 const ecoutes = new Set();
-let user = null, pret = false, amorce = null;
+let user = null, pret = false, amorce = null, droits = null;
 function brancher(e){
   if (e.off) { e.off(); e.off = null; }
   if (!pret) return;
@@ -28,8 +34,16 @@ function brancher(e){
     else setTimeout(() => e.cb({ id:segs(e.path).pop(), exists:false, data:() => undefined, metadata:{ fromCache:false } }), 0);
     return;
   }
+  if (e.kind === "col" && droits && droits.v && droits.total !== true && !(droits.lire || []).includes(e.path)) { // collection non autorisée : sa propre fiche seulement, sinon vide
+    const propre = e.path === "comptes" ? droits.compte : e.path === "jeunes" ? droits.jeuneId : "";
+    e.recu = false;
+    if (propre) { e.off = fs.doc(e.path + "/" + propre).onSnapshot(s => { e.recu = true; e.cb(colSnap(s.exists ? [s] : [], s.metadata.fromCache)); }, err => { e.recu = true; e.err && e.err(err); }); }
+    else setTimeout(() => { e.recu = true; e.cb(colSnap([], false)); }, 0);
+    return;
+  }
+  e.recu = false;
   const ref = e.kind === "col" ? e.q(fs.collection(e.path)) : fs.doc(e.path);
-  e.off = ref.onSnapshot(s => e.cb(e.kind === "col" ? colSnap(s.docs, s.metadata.fromCache) : docSnap(s)), err => e.err && e.err(err));
+  e.off = ref.onSnapshot(s => { e.recu = true; e.cb(e.kind === "col" ? colSnap(s.docs, s.metadata.fromCache) : docSnap(s)); }, err => { e.recu = true; e.err && e.err(err); });
 }
 const rebrancher = () => ecoutes.forEach(brancher);
 
@@ -40,7 +54,7 @@ function query(path, steps){
     async get(){ const s = await st.reduce((r, [m, a]) => r[m](...a), fs.collection(path)).get(); return colSnap(s.docs, s.metadata.fromCache); },
     onSnapshot(cb, err){ const e = { kind:"col", path, cb, err, q:r => st.reduce((r, [m, a]) => r[m](...a), r) }; ecoutes.add(e); brancher(e); return () => { ecoutes.delete(e); if (e.off) e.off(); }; },
     doc:id => docRef(path + "/" + id),
-    async add(d){ if (!user) return { id:"" }; const r = await fs.collection(path).add(enc(d)); return { id:r.id }; }
+    async add(d){ if (!user) return { id:"" }; const r = await fs.collection(path).add(enc(d, path)); return { id:r.id }; }
   });
   return mk(steps);
 }
@@ -49,7 +63,7 @@ function docRef(path){
     id:segs(path).pop(),
     async get(){ return docSnap(await fs.doc(path).get()); },
     async set(d){ await apresEcriture(path, d); },
-    async update(p){ await fs.runTransaction(async t => { const s = await t.get(fs.doc(path)); t.set(fs.doc(path), enc({ ...(dec(s.data()) || {}), ...p })); }); },
+    async update(p){ const col = segs(path)[0]; await fs.runTransaction(async t => { const s = await t.get(fs.doc(path)); t.set(fs.doc(path), enc({ ...(dec(s.data(), col) || {}), ...p }, col)); }); },
     async delete(){ await fs.doc(path).delete(); },
     onSnapshot(cb, err){ const e = { kind:"doc", path, cb, err }; ecoutes.add(e); brancher(e); return () => { ecoutes.delete(e); if (e.off) e.off(); }; },
     async acquire({ holder, ttlMs }){
@@ -61,6 +75,7 @@ function docRef(path){
   };
 }
 
+const membreDoc = c => { let d = null; try { d = window.droitsBase ? window.droitsBase(c) : null; } catch(e) {} return d || { compte:c.id }; };
 /* ---- comptes : chaque compte de la plateforme a son compte Firebase ---- */
 let mdpEnAttente = null; // { hash, pwd } : dernier mot de passe choisi dans la plateforme
 const emailDe = async ident => { try { const s = await fs.doc("annuaire/" + ident).get(); if (s.exists && s.data().email) return s.data(); } catch(e) {} return { email:ident + "@" + DOMAINE }; };
@@ -76,7 +91,7 @@ async function creerAuth(ident, pwd){
 async function apresEcriture(path, d){
   const [col, id] = segs(path);
   if (col === "comptes" && d && d.identifiant) await synchroCompte(d);
-  await fs.doc(path).set(enc(d));
+  await fs.doc(path).set(enc(d, col));
 }
 async function synchroCompte(c){
   const nouveauMdp = mdpEnAttente && mdpEnAttente.hash === c.hash ? mdpEnAttente.pwd : null;
@@ -88,7 +103,7 @@ async function synchroCompte(c){
     try { cred = await auth.createUserWithEmailAndPassword(email, nouveauMdp); }
     catch(e) { if (e.code !== "auth/email-already-in-use") throw e; cred = await auth.signInWithEmailAndPassword(email, nouveauMdp); } // nouvel essai apres un echec
     user = cred.user;
-    await fs.doc("membres/" + user.uid).set({ compte:c.id });
+    await fs.doc("membres/" + user.uid).set(membreDoc(c)); droits = membreDoc(c);
     await fs.doc("public/amorce").set({ le:new Date().toISOString() });
     await fs.doc("annuaire/" + c.identifiant).set({ email, uid:user.uid });
     amorce = true; mdpEnAttente = null; rebrancher(); return;
@@ -101,11 +116,11 @@ async function synchroCompte(c){
     else { const n = await creerAuth(c.identifiant, nouveauMdp);
       if (info && info.uid) await fs.doc("membres/" + info.uid).delete().catch(() => {});
       await fs.doc("annuaire/" + c.identifiant).set(n);
-      if (c.actif !== false) await fs.doc("membres/" + n.uid).set({ compte:c.id }); return; }
+      if (c.actif !== false) await fs.doc("membres/" + n.uid).set(membreDoc(c)); return; }
   }
   if (info && info.uid && !estMoi) { // suspension et reactivation
     if (c.actif === false) await fs.doc("membres/" + info.uid).delete().catch(() => {});
-    else await fs.doc("membres/" + info.uid).set({ compte:c.id });
+    else await fs.doc("membres/" + info.uid).set(membreDoc(c));
   }
 }
 
@@ -178,9 +193,25 @@ window.FB = {
       const cred = await connexionAvecCode(auth, email, pwd);
       user = cred.user;
       const m = await fs.doc("membres/" + user.uid).get();
-      if (!m.exists) { await auth.signOut(); user = null; rebrancher(); return false; }
-      rebrancher(); if (pret2) await attendre(pret2); return true;
+      if (!m.exists) { await auth.signOut(); user = null; droits = null; rebrancher(); return false; }
+      droits = m.data();
+      rebrancher(); await attendre(() => [...ecoutes].every(e => e.recu !== false)); if (pret2) await attendre(pret2); return true;
     } catch(e) { return false; }
+  },
+  /* droits de chaque compte pour les règles (appelé par un compte à accès total) ; comptes sans _acces réécrits */
+  async majDroits(L){
+    if (!user) return 0; let n = 0;
+    for (const c of L) {
+      try {
+        const a = await fs.doc("annuaire/" + c.identifiant).get(), uid = a.exists ? a.data().uid : "";
+        const cr = await fs.doc("comptes/" + c.id).get();
+        if (cr.exists && typeof cr.data()._acces !== "string") await fs.doc("comptes/" + c.id).set(enc(dec(cr.data()), "comptes"));
+        if (!uid || c.actif === false) continue;
+        const d = membreDoc(c), m = await fs.doc("membres/" + uid).get();
+        if (!m.exists || JSON.stringify(m.data()) !== JSON.stringify(d)) { await fs.doc("membres/" + uid).set(d); n++; if (uid === user.uid) droits = d; }
+      } catch(e) {}
+    }
+    return n;
   },
   async logout(){ try { await auth.signOut(); } catch(e) {} location.reload(); },
   async importer(fichierJSON){ /* transfert des donnees de l'ancienne plateforme */
@@ -189,7 +220,7 @@ window.FB = {
     for (const [col, docs] of Object.entries(data)) {
       if (["membres", "annuaire", "public"].includes(col)) continue;
       for (const { id, data:d } of docs) { if (col === "comptes" && d.role === "president" && [...(await fs.collection("comptes").get()).docs].some(s => (dec(s.data()) || {}).identifiant === d.identifiant)) continue;
-        if (col === "journal") await fs.collection("journal").doc(id).set(enc(d)); else await fs.doc(col + "/" + id).set(enc(d)); n++; }
+        if (col === "journal") await fs.collection("journal").doc(id).set(enc(d)); else await fs.doc(col + "/" + id).set(enc(d, col)); n++; }
     }
     return n;
   }
@@ -197,8 +228,8 @@ window.FB = {
 window.FBCL = { async use(name){ if (name !== "db") return null; return { collection:p => query(p, []), doc:p => docRef(p) }; } };
 
 auth.onAuthStateChanged(async u => {
-  if (u) { try { const m = await fs.doc("membres/" + u.uid).get(); user = m.exists ? u : null; } catch(e) { user = null; } }
-  else user = null;
+  if (u) { try { const m = await fs.doc("membres/" + u.uid).get(); user = m.exists ? u : null; droits = m.exists ? m.data() : null; } catch(e) { user = null; droits = null; } }
+  else { user = null; droits = null; }
   if (amorce === null) { try { amorce = (await fs.doc("public/amorce").get()).exists; } catch(e) { amorce = true; } }
   pret = true; rebrancher();
 });

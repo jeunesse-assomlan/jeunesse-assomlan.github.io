@@ -1,28 +1,56 @@
 rules_version = '2';
+/* Jeunesse d'Assomlan : règles avec verrou par poste (27/12/2026).
+   Chaque compte du bureau a un document membres/{uid} écrit par le site (compte à accès total seulement) :
+   total (président, vice-présidents, secrétaire général, concepteur JA-0001), lire et ecrire (collections permises).
+   Retour arrière : recoller firestore-avant-verrou.rules. */
 service cloud.firestore {
   match /databases/{db}/documents {
     function membre() { return request.auth != null && exists(/databases/$(db)/documents/membres/$(request.auth.uid)); }
     function amorce() { return exists(/databases/$(db)/documents/public/amorce); }
     function fondateur() { return request.auth != null && request.auth.token.email == "valdo@jeunesse-assomlan.app" && !amorce(); }
+    function m() { return get(/databases/$(db)/documents/membres/$(request.auth.uid)).data; }
+    /* le compte du président (adresse de mise en service) n'est jamais bloqué */
+    function president() { return request.auth != null && request.auth.token.email == "valdo@jeunesse-assomlan.app"; }
+    function total() { return membre() && (president() || m().get("total", false) == true); }
+    function base(col) { return col in ["config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"]; }
+    function lit(col) { return total() || (membre() && (base(col) || col in m().get("lire", []))); }
+    function ecrit(col) { return total() || (membre() && col in m().get("ecrire", [])); }
+
     match /public/{d} {
       allow read: if true;
-      allow create: if fondateur() || membre();
-      allow update, delete: if membre();
+      allow create: if fondateur() || ecrit("public");
+      allow update, delete: if ecrit("public");
     }
     match /annuaire/{id} {
       allow read: if true;
-      allow write: if membre();
+      allow write: if total() || (ecrit("annuaire") && id.matches("^[0-9]{10}$"));
     }
     match /membres/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || membre());
-      allow create: if membre() || (fondateur() && request.auth.uid == uid);
-      allow update, delete: if membre();
+      allow read: if request.auth != null && (request.auth.uid == uid || total());
+      allow create: if total() || (fondateur() && request.auth.uid == uid);
+      allow update, delete: if total();
+    }
+    /* comptes : chacun lit le sien et peut le mettre à jour (mot de passe, dernière connexion) sans toucher à ses accès (_acces) */
+    match /comptes/{id} {
+      allow read: if lit("comptes") || (membre() && m().get("compte", "") == id);
+      allow create, delete: if total() || fondateur();
+      allow update: if total() || (membre() && m().get("compte", "") == id && request.resource.data.get("_acces", "") == resource.data.get("_acces", "x"));
+    }
+    match /jeunes/{id} {
+      allow read: if lit("jeunes") || (membre() && m().get("jeuneId", "") == id);
+      allow write: if ecrit("jeunes");
     }
     match /espace/{uid} {
-      allow read: if membre() || (request.auth != null && request.auth.uid == uid && request.auth.token.auth_time < resource.data.codeExpire);
-      allow write: if membre();
+      allow read: if lit("espace") || (request.auth != null && request.auth.uid == uid && request.auth.token.auth_time < resource.data.codeExpire);
+      allow write: if ecrit("espace");
     }
-    /* CV des jeunes : le bureau lit et écrit tout ; un jeune n'écrit que son propre CV,
+    /* journal : chaque membre ajoute ses lignes ; personne ne les modifie, sauf accès total */
+    match /journal/{id} {
+      allow read: if lit("journal");
+      allow create: if membre();
+      allow update, delete: if total();
+    }
+    /* CV des jeunes : le bureau autorisé lit et écrit ; un jeune n'écrit que son propre CV,
        tant que son code « Ma situation » est valable, avec des champs et des tailles limités. */
     match /cvjeune/{jid} {
       function esp() { return get(/databases/$(db)/documents/espace/$(request.auth.uid)).data; }
@@ -32,39 +60,37 @@ service cloud.firestore {
         && d.majPar == "jeune" && txt(d,"titre",120) && txt(d,"profil",1500) && txt(d,"tel",40) && txt(d,"email",120) && txt(d,"adresse",200)
         && txt(d,"formations",6000) && txt(d,"experiences",9000) && txt(d,"competences",1500) && txt(d,"langues",400) && txt(d,"informatique",400)
         && txt(d,"interets",400) && txt(d,"references",800) && txt(d,"majLe",40); }
-      allow read: if membre() || jeuneCV();
-      allow create, update: if membre() || (jeuneCV() && cvOk(request.resource.data));
-      allow delete: if membre();
+      allow read: if lit("cvjeune") || jeuneCV();
+      allow create, update: if ecrit("cvjeune") || (jeuneCV() && cvOk(request.resource.data));
+      allow delete: if ecrit("cvjeune");
     }
     /* Professeurs volontaires du soutien scolaire : un compte professeur n'est PAS membre du bureau.
-       Il lit sa propre fiche (profs/{uid}, avec la liste de ses élèves tenue par le bureau)
-       et ne lit ou n'écrit que ses propres cours et ses propres séances. Rien d'autre dans la base. */
+       Il lit sa propre fiche (profs/{uid}) et ne lit ou n'écrit que ses propres cours et séances. */
     function prof() { return request.auth != null && exists(/databases/$(db)/documents/profs/$(request.auth.uid)) && get(/databases/$(db)/documents/profs/$(request.auth.uid)).data.actif == true; }
     function s160(d, k) { return !(k in d) || (d[k] is string && d[k].size() <= 160); }
     match /profs/{uid} {
-      allow read: if membre() || (request.auth != null && request.auth.uid == uid);
-      allow write: if membre();
+      allow read: if lit("profs") || (request.auth != null && request.auth.uid == uid);
+      allow write: if ecrit("profs");
     }
     match /cours/{id} {
       function coursOk(d) { return d.keys().hasOnly(["profUid","volontaireId","classe","matiere","theme","date","heure","duree","salle","code","statut","creeLe"])
         && d.profUid == request.auth.uid && d.salle is string && d.salle.size() >= 30 && d.salle.size() <= 60 && s160(d,"theme") && s160(d,"classe") && s160(d,"matiere")
         && d.duree is number && d.duree > 0 && d.duree <= 6; }
-      allow read: if membre() || (prof() && resource.data.profUid == request.auth.uid);
-      allow create: if membre() || (prof() && coursOk(request.resource.data));
-      allow update: if membre() || (prof() && resource.data.profUid == request.auth.uid && coursOk(request.resource.data));
-      allow delete: if membre() || (prof() && resource.data.profUid == request.auth.uid);
+      allow read: if lit("cours") || (prof() && resource.data.profUid == request.auth.uid);
+      allow create: if ecrit("cours") || (prof() && coursOk(request.resource.data));
+      allow update: if ecrit("cours") || (prof() && resource.data.profUid == request.auth.uid && coursOk(request.resource.data));
+      allow delete: if ecrit("cours") || (prof() && resource.data.profUid == request.auth.uid);
     }
     match /seances/{id} {
       function seanceOk(d) { return d.keys().hasOnly(["profUid","volontaireId","classe","matiere","theme","date","duree","presents","enLigne","devoirs","coursId","cree"])
         && d.profUid == request.auth.uid && d.presents is list && d.presents.size() <= 150 && s160(d,"theme") && s160(d,"classe") && s160(d,"matiere")
         && (!("devoirs" in d) || (d.devoirs is string && d.devoirs.size() <= 600)) && d.duree is number && d.duree > 0 && d.duree <= 6; }
-      allow read: if membre() || (prof() && resource.data.profUid == request.auth.uid);
-      allow create: if membre() || (prof() && seanceOk(request.resource.data));
-      allow update: if membre() || (prof() && resource.data.profUid == request.auth.uid && seanceOk(request.resource.data));
-      allow delete: if membre();
+      allow read: if lit("seances") || (prof() && resource.data.profUid == request.auth.uid);
+      allow create: if ecrit("seances") || (prof() && seanceOk(request.resource.data));
+      allow update: if ecrit("seances") || (prof() && resource.data.profUid == request.auth.uid && seanceOk(request.resource.data));
+      allow delete: if ecrit("seances");
     }
-    /* Commission Communication (26/12/2026) : diaspora (formulaire public, lecture bureau seulement),
-       idées et votes des jeunes (code « Ma situation » valable, un vote par sondage). */
+    /* Commission Communication : diaspora (formulaire public), idées et votes des jeunes (code « Ma situation » valable). */
     function espJ() { return get(/databases/$(db)/documents/espace/$(request.auth.uid)).data; }
     function jeuneCode() { return request.auth != null && exists(/databases/$(db)/documents/espace/$(request.auth.uid)) && request.auth.token.auth_time < espJ().codeExpire; }
     function ch(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
@@ -74,24 +100,27 @@ service cloud.firestore {
         && ch(request.resource.data,"nom",120) && ch(request.resource.data,"pays",80) && ch(request.resource.data,"ville",80) && ch(request.resource.data,"metier",120)
         && ch(request.resource.data,"message",800) && ch(request.resource.data,"contact",120) && ch(request.resource.data,"cree",40)
         && request.resource.data.aide is list && request.resource.data.aide.size() <= 8;
-      allow read, update, delete: if membre();
+      allow read: if lit("diaspora");
+      allow update, delete: if ecrit("diaspora");
     }
     match /idees/{id} {
-      allow create: if membre() || (jeuneCode() && request.resource.data.keys().hasOnly(["texte","theme","jeuneId","cree"])
+      allow create: if ecrit("idees") || (jeuneCode() && request.resource.data.keys().hasOnly(["texte","theme","jeuneId","cree"])
         && request.resource.data.jeuneId == espJ().jeuneId && request.resource.data.texte is string && request.resource.data.texte.size() <= 600
         && ch(request.resource.data,"theme",60) && ch(request.resource.data,"cree",40));
-      allow read: if membre() || (jeuneCode() && resource.data.jeuneId == espJ().jeuneId);
-      allow update, delete: if membre();
+      allow read: if lit("idees") || (jeuneCode() && resource.data.jeuneId == espJ().jeuneId);
+      allow update, delete: if ecrit("idees");
     }
     match /votes/{id} {
-      allow create: if membre() || (jeuneCode() && request.resource.data.keys().hasOnly(["sondage","choix","jeuneId","le"])
+      allow create: if ecrit("votes") || (jeuneCode() && request.resource.data.keys().hasOnly(["sondage","choix","jeuneId","le"])
         && request.resource.data.jeuneId == espJ().jeuneId && id == request.resource.data.sondage + "_" + espJ().jeuneId
         && request.resource.data.choix is int && request.resource.data.choix >= 0 && request.resource.data.choix < 6 && ch(request.resource.data,"sondage",40));
-      allow read: if membre() || (jeuneCode() && resource.data.jeuneId == espJ().jeuneId);
-      allow update, delete: if membre();
+      allow read: if lit("votes") || (jeuneCode() && resource.data.jeuneId == espJ().jeuneId);
+      allow update, delete: if ecrit("votes");
     }
+    /* toutes les autres collections : lecture et écriture selon les droits du poste */
     match /{col}/{doc} {
-      allow read, write: if membre();
+      allow read: if lit(col);
+      allow write: if ecrit(col);
     }
   }
 }

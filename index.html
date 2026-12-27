@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227035258"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227040820"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -1376,6 +1376,47 @@ const GENERALES_ACT = ["Assemblée générale", "Assemblée générale d'évalua
 const actDeMaComm = a => !!maComm() && (canonComm(a.responsable || "") === maComm() || a.responsable === porteurComm(maComm()) || piloteActivite(a) === "C:" + maComm());
 const actVisible = a => !maComm() || actDeMaComm(a) || GENERALES_ACT.includes(a.type);
 const allowed = v => { if (!S.session) return false; if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
+
+/* ---------- verrou de la base : droits lus par les règles Firestore (membres/{uid}) ---------- */
+const DB_BASE = ["config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"];
+const DB_VUES = { recensement:["jeunes", "binomes", "accompagnements"], actifs:["jeunes", "binomes", "accompagnements"], chomage:["jeunes", "binomes", "accompagnements"],
+  tirage:["jeunes", "binomes"], binomes:["jeunes", "binomes"], accompagnements:["jeunes", "accompagnements"], cv:["jeunes", "cvjeune", "cvpj", "cvfichier"], cartes:["jeunes"],
+  soutien:["jeunes", "eleves", "volontaires", "seances", "evaluations", "profs", "cours"], finances:["operations", "patrimoine", "rapprochements", "budgets", "jeunes", "espace"],
+  bilan:["operations", "patrimoine", "rapprochements", "budgets", "jeunes", "binomes", "accompagnements", "eleves", "seances", "evaluations", "volontaires"],
+  historique:["journal"], communication:["partenaires", "commpub", "diaspora", "idees", "votes"], nomination:["jeunes", "comptes"], administration:["comptes"], parametres:["comptes"] };
+const DB_ECR_ACT = ["activites", "photos", "photosHD"], DB_ECR_FIN = ["operations", "patrimoine", "rapprochements", "budgets", "espace", "annuaire"],
+  DB_ECR_SOUT = ["eleves", "volontaires", "seances", "evaluations", "profs", "cours"], DB_ECR_COMM = ["partenaires", "commpub", "commcfg", "diaspora", "idees", "votes", "public"];
+const DB_TOUTES_VUES = () => [...new Set([...TOUTES_VUES, "nomination", "monmodule", "soutien", "communication", "cv", "cartes", "historique", "administration", "parametres"])];
+function droitsBase(c){
+  if (!c) return null;
+  const total = accesTotal(c), lire = new Set(DB_BASE), ecr = new Set();
+  if (!total) {
+    const sv = S.session, had = S.comptes.has(c.id), old = S.comptes.get(c.id), cw = S.canWrite;
+    S.session = { id:c.id, nom:c.nom, role:c.role, identifiant:c.identifiant }; S.comptes.set(c.id, c); S.canWrite = true;
+    try {
+      const ok = v => { try { return !!allowed(v); } catch(e) { return false; } };
+      DB_TOUTES_VUES().filter(ok).forEach(v => (DB_VUES[v] || []).forEach(x => lire.add(x)));
+      const r = role(), add = L => L.forEach(x => ecr.add(x));
+      if (r === "poste") { add(["tachesmod", "actions"]); const sf = SAISIE_FONCTION[c.fonction || ""] || []; if (sf.includes("activite")) add(DB_ECR_ACT); if (sf.includes("finances")) add(DB_ECR_FIN); }
+      if (r === "commission") { add(["tachesmod", "actions", ...DB_ECR_ACT]); const cm = c.commission || ""; if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
+      if (r === "utilisateur") { const P = permsDe(c); if (P.includes("saisieActivites")) add(DB_ECR_ACT); if (P.includes("saisieSoutien")) add(["eleves", "seances", "evaluations", "volontaires"]); if (P.includes("saisieRencontres")) add(["binomes"]); }
+      if (r !== "utilisateur" && ok("communication")) add(DB_ECR_COMM);
+    } finally { S.session = sv; S.canWrite = cw; if (had) S.comptes.set(c.id, old); else S.comptes.delete(c.id); }
+    ecr.forEach(x => { if (x !== "annuaire") lire.add(x); });
+  }
+  return { compte:c.id, jeuneId:c.jeuneId || "", total, lire:total ? [] : [...lire].sort(), ecrire:total ? [] : [...ecr].sort(), v:1 };
+}
+window.droitsBase = droitsBase;
+let droitsSig = "";
+async function majDroitsBase(){
+  if (S.mode !== "db" || !window.FB || !window.FB.majDroits || !S.session || !S.loaded.comptes || !accesTotal(monCompte()) || S.canWrite === false) return;
+  const L = [...S.comptes.values()].filter(c => c && c.identifiant), sig = JSON.stringify(L.map(c => [c.id, c.identifiant, c.actif, droitsBase(c)]));
+  if (sig === droitsSig) return; droitsSig = sig;
+  try { const n = await window.FB.majDroits(L); if (n) { toast(`Verrou de la base : droits de ${plural(n, "compte")} mis à jour.`); journal("Comptes", `Verrou de la base : droits d'accès de ${plural(n, "compte")} écrits pour les règles Firestore.`); } }
+  catch(e) { droitsSig = ""; }
+}
+let droitsT = null;
+const planDroits = () => { clearTimeout(droitsT); droitsT = setTimeout(majDroitsBase, 3000); };
 /* Peut delivrer les statuts : le president, et les administrateurs vice-presidents ou secretaire general. */
 const FICHES_DELIVRANTES = { includes:j => !!j && j === (S.config.gestionnaire === undefined ? "JA-0001" : (S.config.gestionnaire || "")) }; /* pilier de la présidence (décision de Valdez, 26/12/2026) */
 const delivre = c => !!c && c.actif !== false && (c.role === "president" || (c.role === "admin" && (FONCTIONS_DELIVRANTES.includes(c.fonction) || FICHES_DELIVRANTES.includes(c.jeuneId))));
@@ -1525,7 +1566,7 @@ async function doLogin(){
     S.authShown = null; document.body.classList.remove("locked");
     if (S.syncDir && c.role !== "utilisateur") { permissionSync(true).then(ok => { if (ok) scheduleSync(500); else { S.syncState = "permission"; majSync(); } }); }
     if (!allowed(S.view)) S.view = "tableau";
-    render(); toast(`Bienvenue, ${c.nom}.`);
+    render(); toast(`Bienvenue, ${c.nom}.`); planDroits();
     if (c.doitChanger) openPwd(true);
   } catch(e) { $("#authBtn").disabled = false; $("#authBtn").textContent = "Se connecter"; authErr(errText(e)); }
 }
@@ -3131,7 +3172,7 @@ async function boot(){
     db.collection("binomes").onSnapshot(s => { S.binomes = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); S.loaded.binomes = true; render(); }, onErr);
     subscribeJournal();
     Object.keys(S.mod).forEach(k => db.collection(k).onSnapshot(s => { S.mod[k] = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); (S.modLoaded = S.modLoaded || {})[k] = true; render(); }, onErr));
-    db.collection("comptes").onSnapshot(s => { S.comptes = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); S.loaded.comptes = true; restoreSession(); syncSession(); render(); }, onErr);
+    db.collection("comptes").onSnapshot(s => { S.comptes = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); S.loaded.comptes = true; restoreSession(); syncSession(); render(); planDroits(); }, onErr);
     db.doc("config/programme").onSnapshot(s => { if (s.exists) S.config = { ...S.config, ...s.data() }; render(); }, onErr);
   } else { S.mode = "local"; await Local.load(); S.loaded = { jeunes:true, binomes:true, comptes:true }; restoreSession();
     if (DEMO.length && !S.jeunes.size) { let fait = false; try { fait = await IDB.get("demoCharge"); } catch(e) {} if (!fait) await chargerDemo(true); }
@@ -7931,7 +7972,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227035258";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227040820";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
