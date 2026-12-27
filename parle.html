@@ -102,7 +102,7 @@ const auth = ok ? app.auth() : null; let E = null, JID = "", D = null, MI = [];
 const POSTES = [["president", "Le président de la jeunesse"], ["vp1", "Le 1er vice-président"], ["vp2", "Le 2ème vice-président"], ["vp3", "Le 3ème vice-président"], ["vp4", "Le 4ème vice-président"], ["sg", "Le secrétaire général"]];
 const dt = d => d ? new Date(d).toLocaleString("fr-FR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
 function vue(){
-  const dest = POSTES.map(([k, lib]) => { const p = D && D[k], okp = p && p.jeuneId && p.jeuneId !== JID;
+  const dest = POSTES.filter(([k]) => !(D && D[k] && D[k].supprime)).map(([k, lib0]) => { const lib = esc((D && D[k] && D[k].lib) || lib0); const p = D && D[k], okp = p && p.jeuneId && p.jeuneId !== JID;
     return `<label class="opt" style="${okp ? "" : "opacity:.55"}"><input type="radio" name="a" value="${k}" ${okp ? "" : "disabled"} style="min-height:auto"> <span><b>${lib}</b>${p && p.nom ? " · " + esc(p.nom) : ""}<br><span class="note">${!p || !p.jeuneId ? "Poste à pourvoir" : p.jeuneId === JID ? "C'est vous" : p.compte ? "" : "Lira votre message dès qu'il aura son compte"}</span></span></label>`; }).join("");
   const fil = m => `<div style="border-top:1px solid var(--line);padding:12px 0">${m.luAuteur ? "" : '<span class="pill av">Nouvelle réponse</span> '}<b>${esc(m.sujet || "Message")}</b> <span class="note">à ${esc(m.aLib)} · ${dt(m.cree)}</span><p style="white-space:pre-line;margin:6px 0 0">${esc(m.texte)}</p>
     ${(m.fil || []).map(r => `<p class="rep" style="white-space:pre-line"><span class="note">${r.qui === "dest" ? esc(m.aLib) : "Vous"} · ${dt(r.le)}</span><br>${esc(r.texte)}</p>`).join("")}
@@ -113,7 +113,7 @@ function vue(){
   const f = $("f"); if (f) f.onsubmit = async e => { e.preventDefault(); const a = (f.querySelector('input[name="a"]:checked') || {}).value, t = $("txt").value.trim(), er = $("err"); er.textContent = "";
     if (!a) { er.textContent = "Choisissez à qui vous écrivez."; return; } if (t.length < 5) { er.textContent = "Écrivez votre message."; return; }
     $("go").disabled = true; const p = D[a], now = new Date().toISOString();
-    try { await fs.collection("messages").add({ a, aLib:POSTES.find(x => x[0] === a)[1], aJeuneId:p.jeuneId, aNom:p.nom || "", deJeuneId:JID, deNom:String(E.nom || "Jeune " + JID).slice(0, 120), sujet:$("suj").value.trim(), texte:t, cree:now, maj:now, fil:[], luDest:false, luAuteur:true }); await charger(); }
+    try { await fs.collection("messages").add({ a, aLib:p.lib || POSTES.find(x => x[0] === a)[1], aJeuneId:p.jeuneId, aNom:p.nom || "", deJeuneId:JID, deNom:String(E.nom || "Jeune " + JID).slice(0, 120), sujet:$("suj").value.trim(), texte:t, cree:now, maj:now, fil:[], luDest:false, luAuteur:true }); await charger(); }
     catch(x) { $("go").disabled = false; er.textContent = "L'envoi n'a pas abouti. Votre code a peut-être expiré : reconnectez-vous dans Ma situation."; } };
   document.querySelectorAll("form[data-m]").forEach(fm => fm.onsubmit = async e => { e.preventDefault(); const t = fm.querySelector("textarea").value.trim(); if (!t) return;
     const m = MI.find(x => x.id === fm.dataset.m), now = new Date().toISOString();
