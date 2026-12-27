@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227040820"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227041325"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -5730,6 +5730,22 @@ function partagerWhatsApp(){
   const u = lienSite(), msg = `Jeunesse d'Assomlan — Travail, Honneur, Unité.\nRetrouvez notre site : ${u}`;
   window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
 }
+
+/* ---------- tableau de bord : élèves et étudiants hors chômeurs, par appui souhaité ---------- */
+function panneauScolaires(){
+  if (!allowed("recensement")) return "";
+  const L = all().filter(j => ["eleve", "etu"].includes(catBase(j)) && !choParAppui(j)); if (!L.length) return "";
+  const ap = j => j.appui || "Non renseigné", G = {}; L.forEach(j => { (G[ap(j)] = G[ap(j)] || []).push(j); });
+  const ordre = ["Stage", "Formation qualifiante", "Financement d'un projet", "Orientation scolaire", "Aucun pour l'instant", "Non renseigné"];
+  const cles = Object.keys(G).sort((a, b) => (ordre.indexOf(a) + 99) % 99 - (ordre.indexOf(b) + 99) % 99), f = S.filters.scolAp || "";
+  const V = (f && G[f] ? G[f] : L).slice().sort((a, b) => full(a).localeCompare(full(b), "fr"));
+  const ne = L.filter(j => catBase(j) === "eleve").length;
+  return `<div class="panel" id="scolPan"><h3 style="margin-bottom:4px">Élèves et étudiants : ce qu'ils souhaitent</h3>
+    <p class="sub2" style="margin:0 0 10px">${plural(L.length, "jeune")} (${ne} élève${ne > 1 ? "s" : ""}, ${L.length - ne} étudiant${L.length - ne > 1 ? "s" : ""}) qui n'ont demandé ni emploi ni mentor : ils ne sont pas comptés chez les chômeurs.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="chip ${!f ? "info" : "full"}" data-scolap="" style="cursor:pointer;border:0">Tous · ${L.length}</button>${cles.map(k => `<button class="chip ${f === k ? "info" : "full"}" data-scolap="${esc(k)}" style="cursor:pointer;border:0">${esc(k)} · ${G[k].length}</button>`).join("")}</div>
+    <details${f ? " open" : ""}><summary>Voir la liste${f ? ` : ${esc(f)}` : ""} (${V.length})</summary><div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>Jeune</th><th>Situation</th><th>Appui souhaité</th><th></th></tr></thead><tbody>${V.map(j => `<tr class="rowlink" tabindex="0" data-fiche="${esc(j.id)}"><td><b>${esc(full(j))}</b> <span class="mono sub2">${esc(j.id)}</span></td><td>${esc(SIT[catBase(j)])}</td><td>${esc(ap(j))}</td><td><button class="btn ghost" data-fiche="${esc(j.id)}">Fiche</button></td></tr>`).join("")}</tbody></table></div></details></div>`;
+}
+document.addEventListener("click", e => { const t = e.target.closest("[data-scolap]"); if (!t) return; S.filters.scolAp = t.dataset.scolap; render(); });
 function vTableau(){
   if (role() === "commission") return vTableauCommission();
   const J = all(), act = list("actif"), cho = list("chomage"), B = bins(), c = charges();
@@ -5751,6 +5767,7 @@ function vTableau(){
     <div class="kpi"><span class="lab">Charge moyenne</span><span class="val num">${c.moy.toLocaleString("fr-FR", { maximumFractionDigits:1 })}</span><span class="hint">filleuls par mentor</span></div>
     <div class="kpi"><span class="lab">Répartition</span><span class="val" style="font-size:1.35rem;padding-block:7px;color:${equil ? "var(--ok)" : "var(--bad)"}">${equil ? "Équilibrée" : "À rééquilibrer"}</span><span class="hint">écart entre mentors : ${plural(ecart, "filleul")}</span></div>
   </div>
+  ${panneauScolaires()}
   <div class="grid2">
     <div style="display:grid;gap:16px;align-content:start">
       <div class="panel"><h3>Derniers binômes</h3>${recent.length ? `<div class="recent">${recent.map(b => { const f = S.jeunes.get(b.id), mt = S.jeunes.get(b.mentorId);
@@ -7972,7 +7989,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227040820";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227041325";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
