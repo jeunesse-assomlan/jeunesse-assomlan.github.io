@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227032652"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227033304"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -85,6 +85,7 @@ tr.rowlink[data-bfa]:hover td{background:rgba(13,92,99,.05)}
 @media (max-width:899px){.mgt-feat{grid-template-columns:1fr;padding:14px}.mgt-big{max-width:440px;margin:0 auto}.mgt-sel{margin-left:0;width:100%}.mgt-grid{grid-template-columns:repeat(2,1fr)}}
 .guide-cr{margin-top:6px;font-size:.85rem;background:rgba(214,128,30,.08);border-left:3px solid #D6801E;border-radius:4px;padding:6px 10px}.guide-cr summary{cursor:pointer;font-weight:700;color:#9a5a10}.guide-cr ol{margin:6px 0;padding-left:18px}.guide-cr li{margin:3px 0}.guide-cr p{margin:4px 0 8px}
 .chip.poste{background:#eef3f4;color:#0F2B45}
+.nom-com{border-top:1px solid var(--line);padding:8px 0}.nom-com summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.nom-com[open] summary{margin-bottom:8px}
 .mgk{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
 .mgk-it{background:var(--surface,#fff);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(15,43,69,.06)}
 .mgk-cov{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:210/297;padding:14px;border:0;background:#16324A;color:#fff;text-align:left;cursor:pointer;overflow:hidden;font:inherit}
@@ -1063,6 +1064,7 @@ dl.regles dt{font-weight:700;color:var(--lagune)} dl.regles dd{margin:0}
       <a href="#communication" data-v="communication"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span class="lbl">Communication</span></a>
       <a href="#finances" data-v="finances"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 9.5h.01M18 15.5h.01"/></svg><span class="lbl">Finances</span></a>
       <a href="#bureau" data-v="bureau"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/></svg><span class="lbl">Bureau</span></a>
+      <a href="#nomination" data-v="nomination"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2"/><path d="M16 14l2 2 4-4"/></svg><span class="lbl">Nomination</span></a>
       <a href="#modules" data-v="modules"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">Commissions et postes</span></a>
       <a href="#monmodule" data-v="monmodule" id="navMonMod" hidden><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="lbl">Mon module</span></a>
       <a href="#taches" data-v="taches"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span class="lbl">Suivi des tâches</span><span class="count" id="cRet" hidden>0</span></a>
@@ -1175,7 +1177,7 @@ const FIELDS = [
   { sec:"Situation professionnelle", k:"chomageDepuis", l:"Sans emploi depuis (année)", t:"number", show:c => c === "chomage", w:10 },
   { sec:"Projet et accompagnement", k:"domaine", l:"Domaine d'insertion souhaité", t:"select", o:SECTEURS, show:notActif, w:18 }, { sec:"Projet et accompagnement", k:"domainePrec", l:"Domaine d'insertion souhaité : précisez", t:"text", prec:"domaine", w:18 },
   { sec:"Projet et accompagnement", k:"projet", l:"Projet professionnel", t:"textarea", w:30, full:true },
-  { sec:"Projet et accompagnement", k:"appui", l:"Appui souhaité", t:"select", o:["Recherche d'emploi","Stage","Formation qualifiante","Financement d'un projet","Orientation scolaire","Conseil et parrainage","Aucun pour l'instant"], w:18 },
+  { sec:"Projet et accompagnement", k:"appui", l:"Appui souhaité", t:"select", o:["Recherche d'emploi","Stage","Formation qualifiante","Financement d'un projet","Orientation scolaire","Conseil et parrainage","Être suivi par un mentor","Aucun pour l'instant"], w:18 },
   { sec:"Engagement et observations", k:"interets", l:"Centres d'intérêt, talents, sport", t:"text", w:22 },
   { sec:"Engagement et observations", k:"engagement", l:"Engagement associatif ou communautaire", t:"text", w:22 },
   { sec:"Engagement et observations", k:"observations", l:"Observations", t:"textarea", w:30, full:true }
@@ -1257,7 +1259,7 @@ const SESSION_KEY = "mentorat-assomlan-session", SESSION_MAX_MIN = 30;
 /* Fonctions au sein du bureau : seules celles marquees « delivre » permettent, avec le statut d'administrateur, de delivrer les statuts. */
 const FONCTIONS = ["1er Vice-président", "2ème Vice-président", "3ème Vice-président", "4ème Vice-président", "Secrétaire général", "1er Secrétaire général adjoint", "2ème Secrétaire général adjoint", "3ème Secrétaire général adjoint", "Secrétaire général adjoint", "Trésorier", "Trésorier adjoint", "Porte-parole", "Porte-parole adjoint", "Commissaire aux comptes", "Commissaire adjoint aux comptes", "Responsable de commission", "Adjoint au responsable de commission", "Membre de commission", "Membre de la commission Discipline et Civisme", "Membre du Conseil des sages", "Gestionnaire du site", "Membre de la jeunesse"];
 const FONCTIONS_DELIVRANTES = ["1er Vice-président", "2ème Vice-président", "3ème Vice-président", "4ème Vice-président", "Vice-président", "Secrétaire général"];
-const TOUTES_VUES = ["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","monmodule","soutien","historique","parametres","administration"];
+const TOUTES_VUES = ["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","monmodule","soutien","historique","parametres","administration"];
 /* Fonctionnalites secondaires attribuables, une a une, aux utilisateurs. */
 const PERMS = [
   ["recensement", "Consulter le recensement, les fiches et les CV des jeunes", ["recensement", "actifs", "chomage", "cv", "cartes"]],
@@ -1276,7 +1278,7 @@ const PERM = Object.fromEntries(PERMS.map(([k, l, v]) => [k, { l, v }]));
 const PERMS_DEFAUT = ["recensement", "programme"];
 const PERM_DEP = { saisieActivites:"programme", saisieRencontres:"mentorat", saisieSoutien:"soutien" };
 const VIEWS_ROLE = {
-  controle:["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","monmodule","soutien","historique"],
+  controle:["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","monmodule","soutien","historique"],
   admin:TOUTES_VUES, president:TOUTES_VUES
 };
 
@@ -1314,7 +1316,7 @@ const vuesCommission = c => [...VUES_GENERALES, ...VUES_COMMISSION, ...(COMM_VUE
 const GENERALES_ACT = ["Assemblée générale", "Assemblée générale d'évaluation", "Festival de la Jeunesse"];
 const actDeMaComm = a => !!maComm() && (canonComm(a.responsable || "") === maComm() || a.responsable === porteurComm(maComm()) || piloteActivite(a) === "C:" + maComm());
 const actVisible = a => !maComm() || actDeMaComm(a) || GENERALES_ACT.includes(a.type);
-const allowed = v => { if (!S.session) return false; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
+const allowed = v => { if (!S.session) return false; if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
 /* Peut delivrer les statuts : le president, et les administrateurs vice-presidents ou secretaire general. */
 const FICHES_DELIVRANTES = { includes:j => !!j && j === (S.config.gestionnaire === undefined ? "JA-0001" : (S.config.gestionnaire || "")) }; /* pilier de la présidence (décision de Valdez, 26/12/2026) */
 const delivre = c => !!c && c.actif !== false && (c.role === "president" || (c.role === "admin" && (FONCTIONS_DELIVRANTES.includes(c.fonction) || FICHES_DELIVRANTES.includes(c.jeuneId))));
@@ -2083,7 +2085,8 @@ const DISPOSITIFS = [
   ["Financer", ["Dossier à l'Agence Emploi Jeunes", "Programme Jeunesse du Gouvernement", "Fonds de la diaspora", "Micro-subvention de la jeunesse"]],
   ["Se reconvertir", ["Reconversion vers un autre métier", "Permis Jeunes d'Assomlan", "Préparation aux concours"]],
   ["Numérique", ["Académie numérique", "Travail en ligne"]],
-  ["Protection et scolarité", ["Couverture Maladie Universelle (CMU)", "Soutien scolaire"]]
+  ["Protection et scolarité", ["Couverture Maladie Universelle (CMU)", "Soutien scolaire"]],
+  ["Mentorat", ["Être suivi par un mentor"]]
 ];
 const FAMILLE = Object.fromEntries(DISPOSITIFS.flatMap(([f, l]) => l.map(d => [d, f])));
 const ASTATUTS = ["Inscrit", "En cours", "Réussi", "Abandonné"];
@@ -3730,7 +3733,7 @@ const STATUTS_POSTE = (() => { const L = [], A = (g, k, l, role, f, o) => L.push
     A("Commission " + c, "adj:" + c, `Adjoint au responsable — ${c}`, "commission", "Adjoint au responsable de commission", { comm:c });
     A("Commission " + c, "mbr:" + c, `Membre de la commission ${c}`, "commission", "Membre de commission", { comm:c }); });
   A("Sans poste au bureau", "gest", "Gestionnaire du site (sans poste au bureau)", "admin", "Gestionnaire du site");
-  A("Sans poste au bureau", "jeune", "Membre de la jeunesse (accès choisis un à un)", "utilisateur", "Membre de la jeunesse");
+  A("Sans poste au bureau", "jeune", "Utilisateur : membre de la jeunesse sans poste", "utilisateur", "Membre de la jeunesse", { perms:[] });
   return L; })();
 const SPK = Object.fromEntries(STATUTS_POSTE.map(p => [p.k, p]));
 const roleDuPoste = (p, jid) => p.comm && jid === FICHE_CONCEPTEUR ? "admin" : p.role;
@@ -3745,7 +3748,12 @@ const accesPoste = p => p.role === "president" ? "Toutes les fonctionnalités, p
 const moduleDePoste = p => { if (p.role === "president") return "Président de la jeunesse"; if (p.comm) return p.comm === "Discipline et Civisme" ? "Commission Discipline et Civisme" : "Commission " + p.comm;
   const m = MODULES.find(m => (m.type === "Bureau exécutif" && m.poste === p.f) || (m.s && (m.s.postes || []).includes(p.f))); return m ? m.l : ""; };
 /* poste du jeune s'il est deja nomme dans le bureau */
-const posteNomme = jid => { const b = jid && M("bureau").find(x => x.jeuneId === jid && !x.vacant); if (!b) return "";
+const cleDuDoc = b => { if (!b) return ""; if (b.instance === "Bureau exécutif") return b.poste === "Président" ? "president" : (STATUTS_POSTE.find(p => p.f === b.poste) || {}).k || "";
+  if (b.instance === "Commission") { const c = canonComm(b.commission || ""); return (/Responsable/i.test(b.poste) ? "resp:" : /Adjoint/i.test(b.poste) ? "adj:" : "mbr:") + c; }
+  if (/Discipline/.test(b.instance || "")) return "disc"; if (/sages/i.test(b.instance || "")) return "sage";
+  const p = STATUTS_POSTE.find(p => p.f === b.poste || p.l === b.poste); return p ? p.k : ""; };
+const posteNomme = jid => { const b = jid && M("bureau").find(x => x.jeuneId === jid && !x.vacant); return cleDuDoc(b); };
+const posteNomme_v1 = jid => { const b = jid && M("bureau").find(x => x.jeuneId === jid && !x.vacant); if (!b) return "";
   if (b.instance === "Bureau exécutif") return b.poste === "Président" ? "president" : (STATUTS_POSTE.find(p => p.f === b.poste) || {}).k || "";
   if (b.instance === "Commission") { const c = canonComm(b.commission || ""); return (/Responsable/.test(b.poste) ? "resp:" : "adj:") + c; }
   if (/Discipline/.test(b.instance || "")) return "disc"; if (/sages/i.test(b.instance || "")) return "sage";
@@ -4880,6 +4888,94 @@ function partagerMagazine(buf, m, nom){
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-mgk],[data-mgtravail]"); if (!t) return;
   if (t.dataset.mgtravail !== undefined) { S.filters.mgTravail = t.dataset.mgtravail === "1"; render(); window.scrollTo(0, 0); return; }
   genererMagazine(t.dataset.m, t.dataset.mgk === "dl" ? "" : t.dataset.mgk); });
+
+/* =================== NOMINATION (27/12/2026) =================== */
+const NOM_INST = ["Bureau exécutif", "Poste stratégique", "Commissaires aux comptes", "Commission Discipline et Civisme"];
+const postesNom = () => M("bureau").filter(b => b.instance !== "Conseil des sages");
+const compteDe = jid => jid ? [...S.comptes.values()].find(x => x.jeuneId === jid) || null : null;
+const nomReserve = b => { const k = cleDuDoc(b), p = SPK[k]; return k === "president" || (!!p && FONCTIONS_DELIVRANTES.includes(p.f)); };
+const peutNommer = b => S.canWrite && (isPresident() || (delivre(monCompte()) && !nomReserve(b)));
+async function syncCompteNom(jid, docs){
+  const c = compteDe(jid); if (!c || c.role === "president" || jid === FICHE_CONCEPTEUR) return "";
+  const b = docs.find(x => x.jeuneId === jid && !x.vacant), k = b ? cleDuDoc(b) : "jeune", p = SPK[k];
+  if (!p || k === "president") return "";
+  const rec = { ...c, role:p.role, fonction:p.f };
+  if (p.comm) rec.commission = p.comm; else delete rec.commission;
+  if (p.role === "utilisateur") rec.perms = p.perms || []; else delete rec.perms;
+  if (rec.role === c.role && rec.fonction === (c.fonction || "") && (rec.commission || "") === (c.commission || "") && JSON.stringify(rec.perms || null) === JSON.stringify(c.perms || null)) return "";
+  rec.statutPar = S.session.nom; rec.statutLe = new Date().toISOString();
+  await Store.putCompte(rec); S.comptes.set(rec.id, rec);
+  journal("Comptes", `Compte de ${c.nom} (${c.identifiant}) : statut « ${p.l} » appliqué après nomination.`); return p.l; }
+async function nommer(b, jid, depuis){
+  const j = jid ? S.jeunes.get(jid) : null, now = new Date().toISOString(), avant = b.jeuneId && !b.vacant ? b.jeuneId : "";
+  const ancien = jid ? postesNom().find(x => x.id !== b.id && x.jeuneId === jid && !x.vacant) : null;
+  const vide = x => ({ ...x, nom:VACANT, vacant:true, jeuneId:"", tel:"", sexe:"", depuis:"", modifie:now });
+  const nd = j ? { ...b, jeuneId:j.id, nom:full(j), sexe:j.sexe || "", tel:j.tel || "", depuis:depuis || today(), vacant:false, modifie:now } : vide(b);
+  const docs = M("bureau").map(x => x.id === nd.id ? nd : ancien && x.id === ancien.id ? vide(ancien) : x);
+  if (ancien) await Store.putDoc("bureau", vide(ancien), true);
+  await Store.putDoc("bureau", nd, true);
+  journal("Bureau", j ? `${full(j)} nommé(e) ${b.poste.toLowerCase()}${b.commission ? " — commission " + b.commission : ""} (${b.instance})${ancien ? `, à la place de son poste de ${ancien.poste.toLowerCase()}` : ""}.` : `Poste ${b.poste.toLowerCase()}${b.commission ? " — commission " + b.commission : ""} : nomination retirée, poste à désigner.`);
+  const msgs = []; for (const x of [...new Set([jid, avant].filter(Boolean))]) { const r = await syncCompteNom(x, docs); if (r) msgs.push(r); }
+  return msgs; }
+function vNomination(){
+  const B = postesNom(), occ = B.filter(b => !b.vacant && b.jeuneId), J = all().filter(j => !j.profVol), nommes = new Set(occ.map(b => b.jeuneId)), sans = J.filter(j => !nommes.has(j.id));
+  const sansCpt = occ.filter(b => !compteDe(b.jeuneId)).length, F = S.filters, q = (F.nomQ || "").toLowerCase();
+  const ligne = b => { const c = b.vacant ? null : compteDe(b.jeuneId), pe = peutNommer(b), k = cleDuDoc(b), p = SPK[k];
+    return `<tr><td><b>${esc(b.poste)}</b>${b.instance === "Commission Discipline et Civisme" ? ` <span class="sub2">— Discipline et Civisme</span>` : ""}${nomReserve(b) ? `<div class="sub2">nommé par le président</div>` : ""}</td>
+      <td>${b.vacant || !b.jeuneId ? `<span class="chip warn">À désigner</span>` : `<b>${esc(b.nom)}</b><div class="sub2 mono">${esc(b.jeuneId)}${b.depuis ? ` · depuis le ${fmtDate(b.depuis)}` : ""}</div>`}</td>
+      <td style="font-size:.84rem">${b.vacant || !b.jeuneId ? `<span class="sub2">—</span>` : c ? `${esc(c.identifiant)} · ${esc(posteLib(c))}` : `<span class="chip full">pas de compte</span>${canDonnerCompte() ? ` <button class="lnkbtn" data-nomcpt="${esc(b.jeuneId)}">Donner un compte</button>` : ""}`}</td>
+      <td style="white-space:nowrap">${pe ? `<button class="btn ghost" data-nomer="${esc(b.id)}">${b.vacant ? "Nommer" : "Changer"}</button>${!b.vacant ? ` <button class="btn ghost" data-nomret="${esc(b.id)}">Retirer</button>` : ""}` : ""}</td></tr>`; };
+  const table = L => `<div class="table-wrap"><table><thead><tr><th>Poste</th><th>Titulaire</th><th>Compte de connexion</th><th></th></tr></thead><tbody>${L.map(ligne).join("") || `<tr><td colspan="4"><span class="sub2">Aucun poste.</span></td></tr>`}</tbody></table></div>`;
+  const grp = (t, L) => L.length ? `<div class="panel"><h3>${esc(t)}</h3>${table(L)}</div>` : "";
+  const comms = [...new Set(B.filter(b => b.instance === "Commission").map(b => canonComm(b.commission || "")))].sort((a, b) => a.localeCompare(b, "fr"));
+  const S2 = sans.filter(j => !q || `${full(j)} ${j.id}`.toLowerCase().includes(q)).sort((a, b) => full(a).localeCompare(full(b), "fr"));
+  return `<section class="view nomv"><div class="view-head"><div><h2>Nomination</h2><p>Affectez les jeunes recensés aux postes du bureau. La nomination met à jour la page Bureau, le statut et les accès du compte du jeune, et son module. Un jeune recensé sans poste a le rôle d'<b>utilisateur</b> : il ne voit que les menus communs à toute la jeunesse.</p></div></div>
+  <div class="kpis"><div class="kpi nuit"><span class="lab">Postes pourvus</span><span class="val num">${occ.length}</span><span class="hint">sur ${B.length} postes</span></div>
+    <div class="kpi ocre"><span class="lab">À désigner</span><span class="val num">${B.length - occ.length}</span><span class="hint">postes vacants</span></div>
+    <div class="kpi lag"><span class="lab">Utilisateurs</span><span class="val num">${sans.length}</span><span class="hint">jeunes recensés sans poste</span></div>
+    <div class="kpi"><span class="lab">Nommés sans compte</span><span class="val num">${sansCpt}</span><span class="hint">ne peuvent pas encore se connecter</span></div></div>
+  ${grp("Bureau exécutif", B.filter(b => b.instance === "Bureau exécutif"))}
+  ${grp("Postes stratégiques", B.filter(b => b.instance === "Poste stratégique"))}
+  ${grp("Organes de contrôle", B.filter(b => b.instance === "Commissaires aux comptes" || b.instance === "Commission Discipline et Civisme"))}
+  <div class="panel"><h3>Commissions</h3>${comms.map(c => `<details class="nom-com"${F.nomCom === c ? " open" : ""}><summary><b>Commission ${esc(c)}</b> <span class="sub2">${B.filter(b => b.instance === "Commission" && canonComm(b.commission || "") === c && !b.vacant).length} / ${B.filter(b => b.instance === "Commission" && canonComm(b.commission || "") === c).length} pourvus</span></summary>
+    ${table(B.filter(b => b.instance === "Commission" && canonComm(b.commission || "") === c))}${S.canWrite && delivre(monCompte()) || isPresident() ? `<p style="margin:6px 0 0"><button class="btn ghost" data-nomadd="${esc(c)}">+ Ajouter un membre à cette commission</button></p>` : ""}</details>`).join("")}</div>
+  <div class="panel"><h3>Jeunes recensés sans poste : rôle utilisateur</h3><p class="sub2" style="margin:-4px 0 10px">Ils voient le tableau de bord, le programme, le bureau, les événements, la photothèque et le magazine. Pour leur donner un poste, utilisez « Nommer » ci-dessus ou le bouton de la ligne.</p>
+    <div class="toolbar" style="margin-bottom:8px"><input type="search" id="nomQ" placeholder="Nom ou numéro de fiche…" value="${esc(F.nomQ || "")}" aria-label="Rechercher un jeune"><span class="num sub2">${S2.length} jeune(s)</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Jeune</th><th>Compte de connexion</th><th></th></tr></thead><tbody>
+    ${S2.slice(0, 300).map(j => { const c = compteDe(j.id); return `<tr><td><b>${esc(full(j))}</b><div class="sub2 mono">${esc(j.id)}</div></td><td style="font-size:.84rem">${c ? `${esc(c.identifiant)} · ${esc(posteLib(c))}` : `<span class="chip full">pas de compte</span>`}</td>
+      <td style="white-space:nowrap">${S.canWrite && (delivre(monCompte()) || isPresident()) ? `<button class="btn ghost" data-nomjeune="${esc(j.id)}">Nommer à un poste</button>` : ""}${!c && canDonnerCompte() ? ` <button class="lnkbtn" data-nomcpt="${esc(j.id)}">Donner un compte</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="3"><span class="sub2">Aucun.</span></td></tr>`}</tbody></table></div></div>
+  </section>`; }
+const canDonnerCompte = () => S.canWrite && (isPresident() || delivre(monCompte()));
+function openNommer(b, jidPre){
+  const occupes = new Map(postesNom().filter(x => !x.vacant && x.jeuneId).map(x => [x.jeuneId, x]));
+  const err = sheet("fNom", b.vacant ? `Nommer : ${b.poste}` : `Changer : ${b.poste}`,
+    `<p class="full" style="margin:0">${esc(b.instance)}${b.commission ? ` · commission ${esc(b.commission)}` : ""}${b.vacant ? "" : ` · titulaire actuel : <b>${esc(b.nom)}</b>`}</p>`
+    + fld("Jeune recensé", jeuneOptions(jidPre || (b.vacant ? "" : b.jeuneId), j => !j.profVol), "full")
+    + `<p class="full sub2" id="nomInfo" style="margin:0"></p>` + fld("En fonction depuis", inp("nomDep", b.vacant ? today() : (b.depuis || today()), "date")), "", false);
+  const info = () => { const jid = val("xJeune"), o = occupes.get(jid), c = compteDe(jid), p = SPK[cleDuDoc(b)];
+    $("#nomInfo").innerHTML = !jid ? "" : [o && o.id !== b.id ? `Ce jeune occupe déjà le poste « ${esc(o.poste)}${o.commission ? " — " + esc(o.commission) : ""} », qui redeviendra « À désigner ».` : "",
+      c ? (jid === FICHE_CONCEPTEUR || c.role === "president" ? "Son compte garde ses accès actuels." : `Son compte (${esc(c.identifiant)}) recevra le statut « ${esc(p ? p.l : b.poste)} ».`) : "Ce jeune n'a pas encore de compte : il ne pourra se connecter qu'après « Donner un compte »."].filter(Boolean).join(" "); };
+  $("#xJeune").onchange = info; info();
+  $("#fNom").onsubmit = async ev => { ev.preventDefault(); if (!peutNommer(b)) return err("Seul le président nomme le président, les vice-présidents et le secrétaire général.");
+    const jid = val("xJeune"); if (!jid || !S.jeunes.has(jid)) return err("Choisissez un jeune recensé. S'il n'apparaît pas, recensez-le d'abord.");
+    try { const m = await nommer(b, jid, val("nomDep")); closeLayer(); toast("Nomination enregistrée." + (m.length ? " Compte mis à jour." : "")); render(); } catch(x) { err(errText(x)); } };
+}
+function openPosteJeune(jid){
+  const j = S.jeunes.get(jid); if (!j) return; const V = postesNom().filter(b => b.vacant && peutNommer(b));
+  const err = sheet("fNomJ", `Nommer ${full(j)}`, `<label class="f full"><span>Poste à pourvoir</span><select id="nomPoste"><option value="">— Choisir —</option>${[...new Set(V.map(b => b.instance))].map(g => `<optgroup label="${esc(g)}">${V.filter(b => b.instance === g).map(b => `<option value="${esc(b.id)}">${esc(b.poste)}${b.commission ? " — " + esc(b.commission) : ""}</option>`).join("")}</optgroup>`).join("")}</select><small>Seuls les postes « À désigner » sont proposés. Pour remplacer un titulaire, utilisez « Changer » sur la ligne du poste.</small></label>` + fld("En fonction depuis", inp("nomDep", today(), "date")), "", false);
+  $("#fNomJ").onsubmit = async ev => { ev.preventDefault(); const b = S.mod.bureau.get(val("nomPoste")); if (!b) return err("Choisissez un poste.");
+    try { const m = await nommer(b, jid, val("nomDep")); closeLayer(); toast("Nomination enregistrée." + (m.length ? " Compte mis à jour." : "")); render(); } catch(x) { err(errText(x)); } };
+}
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-nomer],[data-nomret],[data-nomjeune],[data-nomcpt],[data-nomadd]"); if (!t || S.view !== "nomination") return;
+  if (t.dataset.nomer) { const b = S.mod.bureau.get(t.dataset.nomer); if (b && peutNommer(b)) openNommer(b); return; }
+  if (t.dataset.nomret) { const b = S.mod.bureau.get(t.dataset.nomret); if (!b || !peutNommer(b)) return;
+    confirmBox("Retirer cette nomination ?", `<p style="margin:0"><b>${esc(b.nom)}</b> quitte le poste « ${esc(b.poste)}${b.commission ? " — " + esc(b.commission) : ""} », qui redevient « À désigner ». S'il n'a pas d'autre poste, son compte passe au rôle d'utilisateur (menus communs seulement).</p>`, "Retirer", async () => { await nommer(b, "", ""); toast("Nomination retirée."); render(); }); return; }
+  if (t.dataset.nomjeune) { openPosteJeune(t.dataset.nomjeune); return; }
+  if (t.dataset.nomadd) { const c = t.dataset.nomadd, d = { id:uid("MBR"), instance:"Commission", poste:"Membre", commission:c, nom:VACANT, vacant:true, jeuneId:"", tel:"", sexe:"", depuis:"", cree:new Date().toISOString(), origine:"Nomination" };
+    S.filters.nomCom = c; Store.putDoc("bureau", d, true).then(() => { journal("Bureau", `Poste de membre ajouté à la commission ${c}.`); render(); openNommer(d); }); return; }
+  if (t.dataset.nomcpt) { const jid = t.dataset.nomcpt; openCompte(); setTimeout(() => { const s = $("#ccJeune"); if (s) { s.value = jid; s.dispatchEvent(new Event("change")); }
+    if ($("#ccPoste") && !$("#ccPoste").value) { $("#ccPoste").value = "jeune"; appliquerPoste(); } }, 50); } });
+document.addEventListener("input", e => { if (e.target && e.target.id === "nomQ") { S.filters.nomQ = e.target.value; clearTimeout(window.__nomT); window.__nomT = setTimeout(() => { render(); const x = $("#nomQ"); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 300); } });
 function imageEnData(url, max){
   return new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
     c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); try { ok({ data:c.toDataURL("image/jpeg", .82), w:c.width, h:c.height }); } catch(e) { ok(null); } }; im.onerror = () => ok(null); im.src = url; });
@@ -5346,7 +5442,7 @@ function panneauDiaspora(J){
     ${L.length ? `<div class="dsp-l">${L.map(([p, n]) => `<button class="chip info" data-rpaysf="${esc(p)}">${esc(p)} · ${n}</button>`).join("")}</div>` : ""}</div>`;
 }
 
-const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","monmodule","soutien","historique","parametres","administration"];
+const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","taches","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","monmodule","soutien","historique","parametres","administration"];
 function route(){ const h = location.hash.replace("#", ""); if (h === "modules" && S.view !== "modules") S.filters.mod = ""; S.view = VIEWS.includes(h) ? h : "tableau"; render(); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", route);
 function go(v){ if (location.hash === "#" + v) route(); else location.hash = v; }
@@ -5464,7 +5560,7 @@ function render(){
   $("#banners").innerHTML = b ? `<div style="display:grid;gap:8px;margin-bottom:16px">${b}</div>` : "";
   if (!(S.loaded.jeunes && S.loaded.binomes)) { $("#app").innerHTML = `<p class="loading">Chargement des registres…</p>`; return; }
   const ae = document.activeElement, fid = ae && ae.id, pos = ae && ae.selectionStart;
-  $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, taches:vTaches, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
+  $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, taches:vTaches, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, nomination:vNomination, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
   monterCarrousel();
   if (fid) { const el = document.getElementById(fid); if (el && el !== ae) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch(e) {} } }
 }
@@ -7775,7 +7871,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227032652";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227033304";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
