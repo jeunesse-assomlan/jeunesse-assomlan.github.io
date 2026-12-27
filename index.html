@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227165500"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227170500"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -1208,7 +1208,7 @@ dl.regles dt{font-weight:700;color:var(--lagune)} dl.regles dd{margin:0}
 "use strict";
 const AGE_MIN = 15, AGE_MAX = 45;
 const SECTEURS = ["Administration publique","Agriculture","Pêche et aquaculture","Commerce","Éducation et formation","Santé","Transport et logistique","Bâtiment et travaux publics","Artisanat","Banque, assurance et finance","Informatique et numérique","Hôtellerie et restauration","Industrie","Communication et médias","Sport et culture","Autre"];
-const NIVEAUX = ["Sans diplôme","Primaire","CEPE","BEPC","CAP / BT","BAC","BTS / DUT","Licence","Master","Doctorat","Autre"];
+const NIVEAUX = ["Sans diplôme","Primaire","CEPE","BEPC","CAP / BT","BAC","BTS / DUT","Licence","Maîtrise","Master","Doctorat","Autre"];
 const STATUTS = ["Actif","Suspendu","Terminé"];
 const SITUATIONS = [["actif","En activité"],["chomage","Au chômage"],["eleve","Élève"],["etu","Étudiant"],["formation","Apprentissage / formation"],["autre","Autre situation"]];
 const SIT = { ...Object.fromEntries(SITUATIONS), etudiant:"Élève ou étudiant (à préciser)" };
@@ -1219,7 +1219,7 @@ const SITS = () => [...S.jeunes.values()].some(j => j.categorie === "etudiant") 
 function sitDeduite(j){
   const n = j.niveau || "", e = String(j.etablissement || "");
   if (["Sans diplôme","Primaire","CEPE","BEPC"].includes(n)) return "eleve";
-  if (["BTS / DUT","Licence","Master","Doctorat"].includes(n)) return "etu";
+  if (["BTS / DUT","Licence","Maîtrise","Master","Doctorat"].includes(n)) return "etu";
   if (/\b(lyc[ée]e|coll[èe]ge|EPP|[ée]cole primaire)\b/i.test(e) && !/universit|sup[ée]rieur/i.test(e)) return "eleve";
   if (/universit|\bUFR\b|\bINP|grande [ée]cole|enseignement sup[ée]rieur|institut sup[ée]rieur/i.test(e)) return "etu";
   return "";
@@ -1317,7 +1317,7 @@ const sitNorm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g
 const SITCL_CHO = /\b(chom|sans (emploi|travail|activite|boulot|occupation|revenu)|pas (de |d')?(travail|emploi|boulot|activite)|ne travaille (pas|plus)|aucun(e)? (emploi|travail|activite|occupation)|en recherche|a la recherche|(je )?cherche (du |un |une )?(travail|emploi|boulot)|recherche (d'|du |un )?(emploi|travail)|demandeur d'emploi|desoeuvr|inoccup|inacti(f|ve)|rien|en attente (d'|du )?(emploi|travail|recrutement|affectation)|licenci|au foyer|menagere?s?\b)/;
 const SITCL_EDU = [
   ["formation", /\b(apprenti|apprentissage|en formation|formation (professionnelle|en|de|d'|au|a la)|stagiaire|en stage|stage\b)/],
-  ["etu", /\b(etudiant|universit|ufr\b|bts\b|dut\b|licence\b|master\b|doctorat|doctorant|fac\b|faculte|grande ecole|institut superieur|enseignement superieur)/],
+  ["etu", /\b(etudiant|universit|ufr\b|bts\b|dut\b|licence\b|(en|niveau) maitrise\b|master\b|doctorat|doctorant|fac\b|faculte|grande ecole|institut superieur|enseignement superieur)/],
   ["eleve", /\b(eleves?\b|lycee|lyceen|college\b|collegien|terminale|classe de|ecole primaire|cm2\b|cm1\b)/]
 ];
 const SITCL_ACT = /\b(commer[cç]|vend|revend|coutur|coiff|mecani|menuis|macon|soud|electricien|plombi|chauffeur|taxi|transport|planteur|agricult|cultivat|paysan|pech(e|eur)|eleveu|elevage|plantation|champ|hevea|palmier|cacao|manioc|attieke|restaura|maquis|cuisin|entrepreneur|entreprise|business|a mon (propre )?compte|propre compte|independant|freelance|fonctionnaire|enseignant|instituteur|professeur|infirmi|sage[- ]femme|medecin|militaire|gendarme|polic|douan|agent|employe|salarie|ouvrier|journalier|manoeuvre|gardien|vigile|petits? (boulots?|metiers?|jobs?)|debrouill|artisan|boutique|magasin|livreur|caissi|secretaire|comptable|informaticien|technicien|ingenieur|pasteur|imam|pretre|artiste|musicien|footballeur|photographe|tailleur|boulang|patissi|bijout|forgeron|peintre|carreleur|gerant|directeur|consultant|travaill)/;
@@ -3370,7 +3370,7 @@ const TOUTES_MATIERES = [...new Set(CLASSES.flatMap(c => MATIERES[c]))];
 const CLASSE_CHIP = { "CM2":"ok", "3ème":"info", "Terminale A":"ocre", "Terminale C":"warn", "Terminale D":"full" };
 const ETYPES = ["Évaluation diagnostique", "Devoir", "Examen blanc"];
 const RESULTATS = ["", "Admis", "Ajourné"];
-const NIV_VOLONTAIRE = ["BAC", "BTS / DUT", "Licence", "Master", "Doctorat"];
+const NIV_VOLONTAIRE = ["BAC", "BTS / DUT", "Licence", "Maîtrise", "Master", "Doctorat"];
 const ordreClasse = c => CLASSES.indexOf(c);
 const eleves = cl => M("eleves").filter(e => !cl || e.classe === cl).sort((a, b) => ordreClasse(a.classe) - ordreClasse(b.classe) || `${a.nom} ${a.prenoms}`.localeCompare(`${b.nom} ${b.prenoms}`, "fr"));
 const volontaires = () => M("volontaires").sort((a, b) => (a.nom || "").localeCompare(b.nom || "", "fr"));
@@ -7154,6 +7154,8 @@ async function importerFormulaire(file){
     if (vus.has(k)) { doublons.push(`${o.prenoms} ${o.nom} (${o.id}, déjà sous ${vus.get(k)})`); continue; }
     const a = age(o.naissance); if (a === "" || a < AGE_MIN || a > AGE_MAX) { horsAge.push(`${o.prenoms} ${o.nom} (${a} ans)`); continue; }
     const rec = { id:`JA-${String(++suite).padStart(4, "0")}`, refForm:o.id, cree:o.cree || new Date().toISOString(), modifie:new Date().toISOString(), consentement:true, origine:"Formulaire en ligne" };
+    // Choix ajouté au formulaire mais inconnu de son script (« Autre » + « Maîtrise ») : remis dans la liste
+    if (o.niveau === "Autre") { const n = NIVEAUX.find(x => sitNorm(x) === sitNorm(o.niveauPrec).trim()); if (n) { o.niveau = n; o.niveauPrec = ""; } }
     FIELDS.forEach(f => { let v = o[f.k] || "";
       if (f.k === "categorie" && !SIT[v]) v = "autre";
       if (f.k === "sexe" && !["M", "F"].includes(v)) v = "";
@@ -9218,7 +9220,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227165500";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227170500";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
