@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227101721"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227114500"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -139,6 +139,7 @@ main.wrap:focus{outline:none}
 .skip-main:focus{top:12px}
 #toTop{position:fixed;right:18px;bottom:22px;z-index:900;width:46px;height:46px;border-radius:50%;border:0;background:#16324A;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:1.3rem;cursor:pointer;display:none;align-items:center;justify-content:center}
 #toTop.on{display:flex}
+body:has(#layer > *) #toTop{display:none}
 @media (max-width:820px){#toTop{bottom:84px;right:12px}}
 
 .cm-aff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
@@ -1560,6 +1561,8 @@ async function hashPwd(pwd, selB64, iter = 150000){
 }
 const pwdOk = p => p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
 const PWD_RULE = "8 caractères au moins, dont au moins une lettre et un chiffre.";
+/* Ce qui manque au mot de passe, dit en clair ; "" s'il convient. */
+const pwdManque = p => { const n = p.length, M = []; if (n < 8) M.push(`il a ${n} caractère${n > 1 ? "s" : ""}, il en faut au moins 8`); if (!/[A-Za-z]/.test(p)) M.push("il manque une lettre"); if (!/\d/.test(p)) M.push("il manque un chiffre"); return M.join(" ; "); };
 
 function saveSession(){ try { if (S.session) sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id:S.session.id, t:Date.now() })); else sessionStorage.removeItem(SESSION_KEY); } catch(e) {} }
 function restoreSession(){
@@ -1655,11 +1658,14 @@ async function doLogin(){
     if (window.FB && !(await window.FB.login(ident, pwd, () => [...S.comptes.values()].some(x => x.identifiant === ident)))) {
       fails++; if (fails >= 5) { lockUntil = Date.now() + 60000; fails = 0; }
       $("#authBtn").disabled = false; $("#authBtn").textContent = "Se connecter";
-      return authErr("Identifiant ou mot de passe incorrect.");
+      return authErr(ERR_AUTH[window.FB.erreurLogin] || "Identifiant ou mot de passe incorrect.");
     }
     const c = [...S.comptes.values()].find(x => x.identifiant === ident);
     let ok = false;
-    if (c) { const h = await hashPwd(pwd, c.sel, c.iter || 150000); ok = h.hash === c.hash; }
+    if (!c && window.FB) { $("#authBtn").disabled = false; $("#authBtn").textContent = "Se connecter"; return authErr("Votre mot de passe est bon, mais votre compte n'a pas pu être chargé. Vérifiez votre connexion internet et réessayez. Si cela continue, prévenez le concepteur du site."); }
+    if (c) { const h = await hashPwd(pwd, c.sel, c.iter || 150000); ok = h.hash === c.hash;
+      if (!ok && window.FB) { /* Firebase vient d'accepter ce mot de passe : le dernier changement a été coupé avant la fin (réseau), on le termine */
+        Object.assign(c, await hashPwd(pwd, b64(crypto.getRandomValues(new Uint8Array(16))))); delete c.doitChanger; ok = true; } }
     else await hashPwd(pwd); // meme duree de calcul, que l'identifiant existe ou non
     if (!ok || c.actif === false) {
       fails++; if (fails >= 5) { lockUntil = Date.now() + 60000; fails = 0; }
@@ -1749,6 +1755,7 @@ document.addEventListener("submit", e => { const f = e.target; if (!f || !f.quer
 setInterval(() => { try {
   if (!S.session || document.body.classList.contains("locked") || !window.DA || !window.firebase || !firebase.auth) return;
   const u = firebase.auth().currentUser; if (!u || !u.multiFactor || DA.vu === u.uid || DA.actif(u)) return;
+  if (document.getElementById("pwdForce")) return; /* d'abord le mot de passe personnel, ensuite le code */
   DA.vu = u.uid; DA.exiger({ user:u, ident:S.session.identifiant, deconnexion:() => logout() });
 } catch(e) {} }, 1500);
 
@@ -1968,8 +1975,9 @@ function openPwd(force){
         `<p style="margin:0"><b>${esc(c.nom)}</b> · <span class="mono">${esc(c.identifiant)}</span> <button type="button" class="btn ghost" id="pwIdent" style="min-height:28px;padding:2px 10px;font-size:.8rem;margin-left:4px">Changer l'identifiant</button>${fonctionDe(c) ? ` · ${esc(fonctionDe(c))}` : ""}<br><span class="chip ${ROLE_CHIP[c.role]}" style="margin-top:6px">${ROLES[c.role]}</span>${delivre(c) ? ` <span class="chip ocre">délivre les statuts</span>` : ""}</p>
         <p class="sub2" style="margin:0">${c.role === "utilisateur" ? "Accès attribués : " + (permsDe(c).map(p => PERM[p] ? PERM[p].l.toLowerCase() : p).join(", ") || "tableau de bord seulement") + "." : c.role === "controle" ? "Consultation de tous les états, historique compris." : "Accès à toutes les fonctionnalités."}</p>`}
       ${force ? "" : `<label class="f"><span>Mot de passe actuel</span><input type="password" id="pwOld" autocomplete="current-password"></label>`}
-      <label class="f"><span>Nouveau mot de passe</span><input type="password" id="pwNew" autocomplete="new-password"><small>${PWD_RULE}</small></label>
-      <label class="f"><span>Confirmer le nouveau mot de passe</span><input type="password" id="pwNew2" autocomplete="new-password"></label>
+      <label class="f"><span>Nouveau mot de passe</span><input type="password" id="pwNew" autocomplete="new-password"><small id="pwEtat1" aria-live="polite">${PWD_RULE}</small></label>
+      <label class="f"><span>Confirmer le nouveau mot de passe</span><input type="password" id="pwNew2" autocomplete="new-password"><small id="pwEtat2" aria-live="polite">Le même mot de passe, une deuxième fois.</small></label>
+      <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="pwVoir" style="width:20px;height:20px"> <span>Afficher le mot de passe</span></label>
       <p class="form-err" id="pwErr" role="alert" hidden></p>
     </div>
     <footer>${force ? `<button type="button" class="btn" id="pwLogout">Se déconnecter</button>` : `<button type="button" class="btn" id="pwCancel">Fermer</button>`}<button type="submit" class="btn primary" id="pwSave">Enregistrer le mot de passe</button></footer></form></div>`;
@@ -1977,17 +1985,23 @@ function openPwd(force){
   if ($("#pwCancel")) $("#pwCancel").onclick = closeLayer;
   if ($("#pwIdent")) $("#pwIdent").onclick = openIdent;
   if ($("#pwLogout")) $("#pwLogout").onclick = () => logout();
+  $("#pwVoir").onchange = e => ["#pwOld", "#pwNew", "#pwNew2"].forEach(i => { if ($(i)) $(i).type = e.target.checked ? "text" : "password"; });
+  const etat = (id, t, bon) => { const x = $(id); x.textContent = (bon ? "✓ " : "") + t; x.style.color = bon ? "var(--ok)" : ""; x.style.fontWeight = bon ? "600" : ""; };
+  const suivre = () => { const a = $("#pwNew").value, b = $("#pwNew2").value, m = pwdManque(a); $("#pwErr").hidden = true;
+    if (!a) etat("#pwEtat1", PWD_RULE); else etat("#pwEtat1", m ? "Pas encore : " + m + "." : "Ce mot de passe convient.", !m);
+    if (!b) etat("#pwEtat2", "Le même mot de passe, une deuxième fois."); else etat("#pwEtat2", a === b ? "Les deux cases sont identiques." : "Les deux cases sont différentes.", a === b); };
+  $("#pwNew").oninput = $("#pwNew2").oninput = suivre;
   ($("#pwOld") || $("#pwNew")).focus();
   $("#" + (force ? "pwdForce" : "pwdForm")).onsubmit = async e => {
     e.preventDefault();
     const cur = S.comptes.get(S.session.id), n1 = $("#pwNew").value, n2 = $("#pwNew2").value;
-    if (!force) { const h = await hashPwd($("#pwOld").value, cur.sel, cur.iter || 150000); if (h.hash !== cur.hash) return err("Le mot de passe actuel est incorrect."); }
-    if (!pwdOk(n1)) return err("Mot de passe trop faible : " + PWD_RULE);
-    if (n1 !== n2) return err("Les deux mots de passe ne sont pas identiques.");
-    $("#pwSave").disabled = true;
+    if (!force) { const h = await hashPwd($("#pwOld").value, cur.sel, cur.iter || 150000); if (h.hash !== cur.hash) return err("Le mot de passe actuel est incorrect."); if (window.FB) window.FB.noterActuel($("#pwOld").value); }
+    if (!pwdOk(n1)) { err("Dans la case « Nouveau mot de passe » : " + pwdManque(n1) + "."); $("#pwNew").focus(); return; }
+    if (n1 !== n2) { err("La case « Confirmer » ne contient pas le même mot de passe que la première. Retapez-le."); $("#pwNew2").focus(); return; }
+    $("#pwSave").disabled = true; $("#pwSave").textContent = "Enregistrement…";
     try { const h = await hashPwd(n1); const c2 = { ...cur, ...h }; delete c2.doitChanger; await Store.putCompte(c2); S.comptes.set(c2.id, c2);
       journal("Comptes", `${cur.nom} a changé son mot de passe.`); closeLayer(); toast("Mot de passe enregistré."); }
-    catch(x) { $("#pwSave").disabled = false; err(errText(x)); }
+    catch(x) { $("#pwSave").disabled = false; $("#pwSave").textContent = "Enregistrer le mot de passe"; err(errText(x)); }
   };
 }
 
@@ -6744,7 +6758,12 @@ function confirmBox(title, html, okLabel, onOk){
   $("#cfNo").onclick = closeLayer; $("#cfNo").focus();
   $("#cfYes").onclick = async () => { $("#cfYes").disabled = true; try { await onOk(); closeLayer(); } catch(e) { $("#cfYes").disabled = false; toast(errText(e)); } };
 }
-const errText = e => !e ? "Erreur inconnue." : e.code === "quota_exceeded" ? "Capacité de stockage atteinte." : e.code === "invalid_argument" ? "Enregistrement refusé : vos droits ne permettent pas de modifier les registres." : e.code === "too_large" ? "Photo trop lourde." : (e.message || "L'opération a échoué. Réessayez.");
+const ERR_AUTH = { "auth/network-request-failed":"La connexion internet est trop faible ou coupée. Vérifiez le réseau, puis réessayez.", "unavailable":"La connexion internet est trop faible ou coupée. Vérifiez le réseau, puis réessayez.",
+  "auth/too-many-requests":"Trop de tentatives. Attendez quelques minutes, puis réessayez.", "auth/annule":"Le code à 6 chiffres n'a pas été saisi. Réessayez.",
+  "auth/requires-recent-login":"Votre connexion est trop ancienne. Touchez « Se déconnecter », reconnectez-vous, puis choisissez votre mot de passe.",
+  "auth/user-token-expired":"Votre connexion a expiré. Touchez « Se déconnecter », puis reconnectez-vous.",
+  "auth/weak-password":"Ce mot de passe est trop simple. Choisissez-en un plus long.", "permission-denied":"Enregistrement refusé par la base de données. Prévenez le concepteur du site." };
+const errText = e => !e ? "Erreur inconnue." : ERR_AUTH[e.code] ? ERR_AUTH[e.code] : e.code === "quota_exceeded" ? "Capacité de stockage atteinte." : e.code === "invalid_argument" ? "Enregistrement refusé : vos droits ne permettent pas de modifier les registres." : e.code === "too_large" ? "Photo trop lourde." : (e.message || "L'opération a échoué. Réessayez.");
 function nextId(){ const n = [...S.jeunes.keys()].filter(k => k.startsWith("JA-")).map(k => parseInt(k.slice(3), 10) || 0); return `JA-${String((n.length ? Math.max(...n) : 0) + 1).padStart(4, "0")}`; }
 
 function accompHtml(jid){
@@ -8716,7 +8735,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227101721";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227114500";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
