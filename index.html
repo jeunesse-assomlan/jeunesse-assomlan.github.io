@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227033304"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261227034715"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -1210,7 +1210,60 @@ const de = v => /^[AEIOUYÉÈÊaeiouyéèê]/.test(v || "") ? "d'" : "de ";
 const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
 const all = () => [...S.jeunes.values()].filter(j => !j.profVol).sort((a, b) => a.id.localeCompare(b.id));
 const fichesProf = () => [...S.jeunes.values()].filter(j => j.profVol).sort((a, b) => full(a).localeCompare(full(b), "fr"));
-const list = cat => all().filter(j => j.categorie === cat);
+
+/* ---------- « Autre situation » : analyse de la précision écrite par le jeune ---------- */
+const sitNorm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’`]/g, "'").replace(/œ/g, "oe");
+const SITCL_CHO = /\b(chom|sans (emploi|travail|activite|boulot|occupation|revenu)|pas (de |d')?(travail|emploi|boulot|activite)|ne travaille (pas|plus)|aucun(e)? (emploi|travail|activite|occupation)|en recherche|a la recherche|(je )?cherche (du |un |une )?(travail|emploi|boulot)|recherche (d'|du |un )?(emploi|travail)|demandeur d'emploi|desoeuvr|inoccup|inacti(f|ve)|rien|en attente (d'|du )?(emploi|travail|recrutement|affectation)|licenci|au foyer|menagere?s?\b)/;
+const SITCL_EDU = [
+  ["formation", /\b(apprenti|apprentissage|en formation|formation (professionnelle|en|de|d'|au|a la)|stagiaire|en stage|stage\b)/],
+  ["etu", /\b(etudiant|universit|ufr\b|bts\b|dut\b|licence\b|master\b|doctorat|doctorant|fac\b|faculte|grande ecole|institut superieur|enseignement superieur)/],
+  ["eleve", /\b(eleves?\b|lycee|lyceen|college\b|collegien|terminale|classe de|ecole primaire|cm2\b|cm1\b)/]
+];
+const SITCL_ACT = /\b(commer[cç]|vend|revend|coutur|coiff|mecani|menuis|macon|soud|electricien|plombi|chauffeur|taxi|transport|planteur|agricult|cultivat|paysan|pech(e|eur)|eleveu|elevage|plantation|champ|hevea|palmier|cacao|manioc|attieke|restaura|maquis|cuisin|entrepreneur|entreprise|business|a mon (propre )?compte|propre compte|independant|freelance|fonctionnaire|enseignant|instituteur|professeur|infirmi|sage[- ]femme|medecin|militaire|gendarme|polic|douan|agent|employe|salarie|ouvrier|journalier|manoeuvre|gardien|vigile|petits? (boulots?|metiers?|jobs?)|debrouill|artisan|boutique|magasin|livreur|caissi|secretaire|comptable|informaticien|technicien|ingenieur|pasteur|imam|pretre|artiste|musicien|footballeur|photographe|tailleur|boulang|patissi|bijout|forgeron|peintre|carreleur|gerant|directeur|consultant|travaill)/;
+const SITCL_GEN = /\b(emploi|travail|metier|job|activite)/;
+function classerAutre(txt){
+  const t = sitNorm(txt).trim(); if (!t) return "";
+  const edu = SITCL_EDU.filter(([, r]) => r.test(t)).map(([k]) => k), ch = SITCL_CHO.test(t), act = SITCL_ACT.test(t) || (!ch && SITCL_GEN.test(t));
+  if (edu.length === 1) return edu[0];
+  if (edu.length > 1) return "";
+  if (ch) return "chomage";
+  if (act) return "actif";
+  return "";
+}
+const sitAuto = j => j && j.categorie === "autre" ? classerAutre(j.categoriePrec) : "";
+function catEff(j){ if (!j) return ""; if (j.categorie !== "autre") return j.categorie;
+  if (j.sitBureau) return j.sitBureau === "aclasser" ? "autre" : j.sitBureau; return sitAuto(j) || "autre"; }
+const estAClasser = j => j && j.categorie === "autre" && catEff(j) === "autre";
+const SITCL_CHOIX = [["actif","En activité (actifs)"],["chomage","Au chômage (chômeurs)"],["eleve","Élève"],["etu","Étudiant"],["formation","Apprentissage / formation"]];
+const sitFiltre = (j, v) => !v || (v === "aclasser" ? estAClasser(j) : catEff(j) === v || j.categorie === v);
+function sitClasseHtml(j){
+  if (!j || j.categorie !== "autre") return "";
+  const c = catEff(j), a = sitAuto(j), lab = c === "autre" ? "À classer" : SIT[c];
+  const origine = j.sitBureau ? `classé par le bureau${j.sitBureauLe ? ` le ${fmtDate(j.sitBureauLe)}` : ""}${j.sitBureau === "aclasser" ? "" : a && a !== j.sitBureau ? ` (l'analyse proposait : ${SIT[a]})` : ""}` : a ? "analyse automatique de la précision" : j.categoriePrec ? "la précision ne permet pas de conclure" : "aucune précision saisie";
+  return `<section class="fiche-sec"><h4>Situation réelle (« Autre situation »)</h4>
+    <p style="margin:0 0 6px">Texte du jeune : <b class="rec-maj">${esc(j.categoriePrec || "—")}</b></p>
+    <p style="margin:0 0 8px">Compté parmi : <span class="chip ${c === "autre" ? "warn" : SIT_CHIP[c] || "full"}">${esc(lab)}</span> <span class="sub2">${esc(origine)}</span></p>
+    ${CAN() ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="sitCl" class="field" aria-label="Corriger le classement" style="max-width:320px"><option value="">Analyse automatique${a ? ` (${SIT[a]})` : " (à classer)"}</option>${SITCL_CHOIX.map(([k, l]) => `<option value="${k}" ${j.sitBureau === k ? "selected" : ""}>${l}</option>`).join("")}<option value="aclasser" ${j.sitBureau === "aclasser" ? "selected" : ""}>Laisser « à classer »</option></select><button class="btn" id="sitClOk">Enregistrer le classement</button></div><p class="sub2" style="margin:6px 0 0">Une correction du bureau n'est jamais remplacée par l'analyse automatique.</p>` : ""}
+  </section>`;
+}
+function bindSitClasse(j){
+  const b = $("#sitClOk"); if (!b) return;
+  b.onclick = async () => { const v = $("#sitCl").value, d = { ...j, modifie:new Date().toISOString() };
+    if (v) { d.sitBureau = v; d.sitBureauLe = new Date().toISOString(); } else { delete d.sitBureau; delete d.sitBureauLe; }
+    try { await Store.putJeune(d); S.jeunes.set(d.id, d); if (S.mode === "local") await Local.save(); } catch(e) { toast(errText(e)); return; }
+    journal("Recensement", `Situation de ${full(d)} (${d.id}) : « ${d.categoriePrec || "Autre situation"} » ${v ? `classé(e) par le bureau : ${v === "aclasser" ? "à classer" : SIT[v]}` : `rendu(e) à l'analyse automatique (${SIT[catEff(d)] || "à classer"})`}.`, d.id);
+    toast("Classement enregistré."); closeLayer(); render(); openFiche(d.id); };
+}
+function panneauAutres(J){
+  const L = J.filter(j => j.categorie === "autre"); if (!L.length || !CAN()) return "";
+  const n = k => L.filter(j => catEff(j) === k).length, ac = L.filter(estAClasser);
+  const parts = SITCL_CHOIX.map(([k]) => [k, n(k)]).filter(([, x]) => x).map(([k, x]) => `${x} ${k === "actif" ? "chez les actifs" : k === "chomage" ? "chez les chômeurs" : "en « " + SIT[k] + " »"}`);
+  return `<details class="panel" style="border-left:4px solid ${ac.length ? "var(--ocre)" : "var(--lag, #2a7)"}"><summary><b>${plural(L.length, "jeune")} en « Autre situation »</b> <span class="sub2">· ${parts.length ? "rangés d'après leur précision : " + parts.join(", ") : "aucun rangé"}${ac.length ? ` · <b>${ac.length} à classer</b>` : ""}</span></summary>
+    <p class="sub2" style="margin:8px 0">Le site lit la précision écrite par le jeune et le compte dans le groupe qui correspond (actifs, chômeurs, élèves, étudiants ou apprentissage). Le texte du jeune n'est pas modifié. Ouvrez une fiche pour corriger le classement.</p>
+    <div class="table-wrap"><table><thead><tr><th>Jeune</th><th>Précision du jeune</th><th>Compté parmi</th><th></th></tr></thead><tbody>${L.map(j => { const c = catEff(j); return `<tr class="rowlink" tabindex="0" data-fiche="${esc(j.id)}"><td><b>${esc(full(j))}</b> <span class="mono sub2">${esc(j.id)}</span></td><td class="rec-maj">${esc(j.categoriePrec || "—")}</td><td><span class="chip ${c === "autre" ? "warn" : SIT_CHIP[c] || "full"}">${esc(c === "autre" ? "À classer" : SIT[c])}</span>${j.sitBureau ? ` <span class="sub2">bureau</span>` : ""}</td><td><button class="btn ghost" data-fiche="${esc(j.id)}">Fiche</button></td></tr>`; }).join("")}</tbody></table></div>
+    ${ac.length ? `<div style="margin-top:8px"><button class="btn" data-sitacl="1">Afficher seulement les fiches à classer</button></div>` : ""}</details>`;
+}
+const list = cat => all().filter(j => catEff(j) === cat);
 const bins = () => [...S.binomes.values()].sort((a, b) => (a.num || 0) - (b.num || 0));
 const binOfFilleul = id => S.binomes.get(id) || null;
 const binsOfMentor = id => bins().filter(b => b.mentorId === id);
@@ -1225,9 +1278,10 @@ function toast(t){ document.querySelectorAll(".toast").forEach(x => x.remove());
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const today = () => new Date().toISOString().slice(0, 10);
-function avatar(j, cls = "s"){ const src = photoSrc(j), c = j && j.categorie === "actif" ? "act" : "cho";
+function avatar(j, cls = "s"){ const src = photoSrc(j), c = j && catEff(j) === "actif" ? "act" : "cho";
   return src ? `<img class="av ${cls}" src="${esc(src)}" alt="" loading="lazy">` : `<span class="av ${cls} ${c}" aria-hidden="true">${esc(initials(j))}</span>`; }
-const sitChip = j => `<span class="chip ${SIT_CHIP[j.categorie] || "full"}">${esc(sitLib(j) || "—")}</span>`;
+const sitChip = j => { const b = `<span class="chip ${SIT_CHIP[j.categorie] || "full"}">${esc(sitLib(j) || "—")}</span>`; if (!j || j.categorie !== "autre") return b; const c = catEff(j);
+  return b + (c === "autre" ? ` <span class="chip warn" title="Précision à classer par le bureau">À classer</span>` : ` <span class="chip ${SIT_CHIP[c] || "full"}" title="${j.sitBureau ? "Classé par le bureau" : "Classement automatique d'après la précision du jeune"}">→ ${esc(c === "actif" ? "Actif" : c === "chomage" ? "Chômeur" : SIT[c])}</span>`); };
 
 /* ---------------- stockage ---------------- */
 const IDB = {
@@ -5254,7 +5308,7 @@ function vCV(){
   const F = S.filters, q = (F.cvq || "").toLowerCase();
   const J = all().map(j => ({ j, cv:cvDe(j) })).map(x => ({ ...x, sc:cvScore(x.cv) }));
   const rows = J.filter(({ j, cv, sc }) => (!q || [j.id, j.nom, j.prenoms, cv.titre, cv.competences, j.specialite, j.activite, residenceDe(j)].join(" ").toLowerCase().includes(q))
-    && (!F.cvsit || j.categorie === F.cvsit)
+    && sitFiltre(j, F.cvsit)
     && (!F.cvst || (F.cvst === "complet" ? sc === 100 : F.cvst === "incomplet" ? sc < 100 : F.cvst === "jeune" ? cv.majPar === "jeune" : F.cvst === "fichier" ? !!cv.fichier : true)));
   const complets = J.filter(x => x.sc === 100).length, parJeune = J.filter(x => x.cv.majPar === "jeune").length;
   return `<section class="view">
@@ -5686,15 +5740,15 @@ function vTableau(){
 function vRecensement(){
   const J = all(), F = S.filters, q = (F.rq || "").toLowerCase();
   const rows = J.filter(j => (!q || [j.id, j.nom, j.prenoms, j.tel, j.tel2, j.quartier, j.residence, j.paysRes, j.villeRes, j.communeRes, j.activite, j.diplome, j.specialite, j.pere, j.mere].join(" ").toLowerCase().includes(q))
-    && (!F.rsit || j.categorie === F.rsit) && (!F.rsexe || j.sexe === F.rsexe) && (!F.rtr || tranche(age(j.naissance)) === F.rtr) && (!F.rpays || (j.paysRes || "") === F.rpays) && (!F.rville || (j.villeRes || "") === F.rville) && (!F.rdia || (F.rdia === "diaspora" ? estDiaspora(j) : F.rdia === "ci" ? estResident(j) : !estDiaspora(j) && !estResident(j))));
+    && sitFiltre(j, F.rsit) && (!F.rsexe || j.sexe === F.rsexe) && (!F.rtr || tranche(age(j.naissance)) === F.rtr) && (!F.rpays || (j.paysRes || "") === F.rpays) && (!F.rville || (j.villeRes || "") === F.rville) && (!F.rdia || (F.rdia === "diaspora" ? estDiaspora(j) : F.rdia === "ci" ? estResident(j) : !estDiaspora(j) && !estResident(j))));
   return `<section class="view">
   <div class="view-head"><div><h2>Recensement de la jeunesse</h2><p>Tous les jeunes du village âgés de ${AGE_MIN} à ${AGE_MAX} ans, quelle que soit leur situation. Cliquez sur un jeune pour ouvrir sa fiche complète.</p></div>
     <div class="actions">${canDownload() && J.length ? `<button class="btn" data-export="recensement">${ICON.dl} Exporter (CSV)</button><button class="btn" data-pdf="1">${ICON.pdf} Liste PDF des jeunes</button><button class="btn" data-badges="1" title="Badges des jeunes affichés (selon la recherche et les filtres)">${ICON.pdf} Badges (PDF)</button>` : ""}${CAN() && J.length ? `<button class="btn" data-cartes="1" title="Cartes de membre des jeunes affichés (selon la recherche et les filtres)">Cartes de membre</button>` : ""}${CAN() ? `<button class="btn primary" data-new="">${ICON.plus} Recenser un jeune</button>` : ""}</div></div>
   ${(() => { const n = J.filter(j => j.categorie === "etudiant").length; return n && CAN() ? `<div class="panel" style="border-left:4px solid var(--ocre)"><h3 style="margin-bottom:4px">${plural(n, "fiche")} à préciser : élève ou étudiant ?</h3><p class="sub2" style="margin:0 0 10px">La situation « Élève / étudiant » est désormais séparée en deux. Ces fiches ne disaient pas clairement le niveau d'études : ouvrez chacune et choisissez « Élève » ou « Étudiant ».</p><button class="btn" data-sitprec="1">Afficher ces fiches</button></div>` : ""; })()}
   ${fichesProf().length && CAN() ? `<details class="panel"><summary><b>${plural(fichesProf().length, "fiche")} professeur${fichesProf().length > 1 ? "s" : ""} volontaire${fichesProf().length > 1 ? "s" : ""}</b> <span class="sub2">· hors effectifs des jeunes</span></summary><div class="table-wrap" style="margin-top:10px"><table><tbody>${fichesProf().map(p => `<tr class="rowlink" tabindex="0" data-fiche="${esc(p.id)}"><td><b>${esc(full(p))}</b> <span class="mono sub2">${esc(p.id)}</span></td><td>${age(p.naissance) !== "" ? age(p.naissance) + " ans" : ""}</td><td>${esc(p.tel || "")}</td><td><button class="btn ghost" data-fiche="${esc(p.id)}">Fiche</button></td></tr>`).join("")}</tbody></table></div></details>` : ""}
-  ${J.length ? panneauDiaspora(J) : ""}${J.length ? `<div class="toolbar">
+  ${panneauAutres(J)}${J.length ? panneauDiaspora(J) : ""}${J.length ? `<div class="toolbar">
     <input type="search" id="rq" placeholder="Nom, identifiant, téléphone, quartier, parent…" value="${esc(F.rq || "")}" aria-label="Rechercher">
-    <select id="rsit" class="field" aria-label="Situation"><option value="">Toutes situations</option>${SITS().map(([k, l]) => `<option value="${k}" ${F.rsit === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <select id="rsit" class="field" aria-label="Situation"><option value="">Toutes situations</option>${SITS().map(([k, l]) => `<option value="${k}" ${F.rsit === k ? "selected" : ""}>${l}</option>`).join("")}${J.some(estAClasser) || F.rsit === "aclasser" ? `<option value="aclasser" ${F.rsit === "aclasser" ? "selected" : ""}>Autre situation : à classer</option>` : ""}</select>
     <select id="rsexe" class="field" aria-label="Sexe"><option value="">Les deux sexes</option><option value="M" ${F.rsexe === "M" ? "selected" : ""}>Hommes</option><option value="F" ${F.rsexe === "F" ? "selected" : ""}>Femmes</option></select>
     <select id="rtr" class="field" aria-label="Tranche d'âge"><option value="">Tous âges</option>${[...TRANCHES, "Plus de 45 ans"].map(t => `<option ${F.rtr === t ? "selected" : ""}>${t}</option>`).join("")}</select>
     <select id="rdia" class="field" aria-label="Diaspora"><option value="">Diaspora et résidents</option><option value="diaspora" ${F.rdia === "diaspora" ? "selected" : ""}>Diaspora (hors Côte d'Ivoire)</option><option value="ci" ${F.rdia === "ci" ? "selected" : ""}>En Côte d'Ivoire</option><option value="nr" ${F.rdia === "nr" ? "selected" : ""}>Pays non renseigné ou à vérifier</option></select>
@@ -5923,10 +5977,10 @@ function openFiche(id){
         <div style="display:grid;gap:6px;min-width:0"><h3 style="font-size:1.4rem">${esc(full(j))}</h3>
           <div style="display:flex;gap:6px;flex-wrap:wrap">${sitChip(j)}${j.fictif ? `<span class="chip warn">Enregistrement de test</span>` : ""}${a !== "" ? `<span class="chip ${inRange(j) ? "info" : "bad"}">${a} ans · ${esc(tranche(a))}</span>` : ""}</div>
           <span style="color:var(--muted);font-size:.85rem">Recensé le ${fmtDate(j.cree)}${j.origine === "Formulaire en ligne" ? " via le formulaire en ligne" : ""}${j.modifie && j.modifie !== j.cree ? ` · mis à jour le ${fmtDate(j.modifie)}` : ""}${(() => { const a = affectationDe(j.id); return a.length ? ` · Affectation : ${esc(a.map(modLabel).join(", "))}` : " · Sans affectation"; })()}</span></div></div>
-      ${ment}${accompHtml(j.id)}${secs}
+      ${ment}${sitClasseHtml(j)}${accompHtml(j.id)}${secs}
     </div>
     <footer><button class="btn" id="fiClose">Fermer</button>${canDownload() ? `<button class="btn" data-badge1="${esc(j.id)}">${ICON.pdf} Badge</button>` : ""}${!j.profVol && allowed("cartes") ? `<button class="btn" data-carte="${esc(j.id)}">Carte de membre</button>` : ""}${CAN() ? `<button class="btn primary" id="fiEdit">Modifier la fiche</button>` : ""}</footer></div></div>`;
-  $("#fiClose").onclick = closeLayer; $("#fiClose").focus();
+  $("#fiClose").onclick = closeLayer; $("#fiClose").focus(); bindSitClasse(j);
   if ($("#fiEdit")) $("#fiEdit").onclick = () => openForm(j.categorie, j.id);
 }
 
@@ -5989,7 +6043,7 @@ function openForm(cat, id){
     if (doublon) return err(`Ce jeune semble déjà recensé sous ${doublon.id} (mêmes nom, prénoms et date de naissance).`);
     $("#fmSave").disabled = true; $("#fmSave").textContent = "Enregistrement…";
     try {
-      const rec = { id:j ? j.id : nextId(), cree:j && j.cree || new Date().toISOString(), modifie:new Date().toISOString(), consentement:true, ...(j && j.affectation && !pv ? { affectation:j.affectation } : {}), ...(pv ? { profVol:true } : {}) };
+      const rec = { id:j ? j.id : nextId(), cree:j && j.cree || new Date().toISOString(), modifie:new Date().toISOString(), consentement:true, ...(j && j.affectation && !pv ? { affectation:j.affectation } : {}), ...(pv ? { profVol:true } : {}), ...(j && j.sitBureau ? { sitBureau:j.sitBureau, sitBureauLe:j.sitBureauLe } : {}) };
       FIELDS.forEach(f => { if (f.k === "categorie" && lk) { rec.categorie = j.categorie; return; }
         const v = g(f.k); if (!f.show || f.show(g("categorie"))) rec[f.k] = f.t === "number" && v !== "" ? Number(v) : enMaj(f, v); });
       if (photo.file) { const p = await preparePhoto(photo.file);
@@ -6124,7 +6178,7 @@ const slugify = v => (v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").
 function recensementFiltre(){
   const F = S.filters, q = (F.rq || "").toLowerCase();
   return all().filter(j => (!q || [j.id, j.nom, j.prenoms, j.tel, j.tel2, j.quartier, j.residence, j.paysRes, j.villeRes, j.communeRes, j.activite, j.diplome, j.specialite, j.pere, j.mere].join(" ").toLowerCase().includes(q))
-    && (!F.rsit || j.categorie === F.rsit) && (!F.rsexe || j.sexe === F.rsexe) && (!F.rtr || tranche(age(j.naissance)) === F.rtr) && (!F.rpays || (j.paysRes || "") === F.rpays) && (!F.rville || (j.villeRes || "") === F.rville) && (!F.rdia || (F.rdia === "diaspora" ? estDiaspora(j) : F.rdia === "ci" ? estResident(j) : !estDiaspora(j) && !estResident(j))));
+    && sitFiltre(j, F.rsit) && (!F.rsexe || j.sexe === F.rsexe) && (!F.rtr || tranche(age(j.naissance)) === F.rtr) && (!F.rpays || (j.paysRes || "") === F.rpays) && (!F.rville || (j.villeRes || "") === F.rville) && (!F.rdia || (F.rdia === "diaspora" ? estDiaspora(j) : F.rdia === "ci" ? estResident(j) : !estDiaspora(j) && !estResident(j))));
 }
 
 /* ---------- cartes de membre : recto / verso au format carte bancaire (85,6 x 54 mm), dessinées sur canvas ---------- */
@@ -6239,7 +6293,7 @@ async function remplirCartes(){
 function cartesFiltrees(){
   const F = S.filters, q = (F.kq || "").toLowerCase();
   return all().filter(j => (!q || `${j.id} ${j.nom} ${j.prenoms} ${fonctionCarte(j)}`.toLowerCase().includes(q))
-    && (!F.ksit || j.categorie === F.ksit)
+    && sitFiltre(j, F.ksit)
     && (!F.kfo || (F.kfo === "bureau" ? M("bureau").some(m => m.jeuneId === j.id && !m.vacant) : F.kfo === "membre" ? fonctionCarte(j) === "Membre" : fonctionCarte(j) !== "Membre"))
     && (!F.kinc || manqueCarte(j).length));
 }
@@ -6409,7 +6463,7 @@ async function genererPDF(){
       prog(`Fiche ${++i} sur ${J.length} : ${full(j)}…`);
       doc.addPage(); pageHeader("Fiche individuelle");
       txt(j.id, W - M, 6.6, { s:8, b:true, c:[255, 255, 255], a:"right" });
-      const isA = j.categorie === "actif", col = isA ? NUIT : LAG;
+      const isA = catEff(j) === "actif", col = isA ? NUIT : LAG;
       const px = M, py = 15, pw = 32, ph = 40;
       const data = await photoJpeg(j, 300, 375);
       doc.setDrawColor(...col); doc.setLineWidth(0.8);
@@ -6789,7 +6843,7 @@ async function construireClasseur(prog, opts = {}){
       let r = 5;
       const sorted = J.slice().sort((a, b) => `${a.nom} ${a.prenoms}`.localeCompare(`${b.nom} ${b.prenoms}`, "fr"));
       for (const j of sorted) {
-        const a = age(j.naissance), col = j.categorie === "actif" ? C.nuit2 : C.lag;
+        const a = age(j.naissance), col = catEff(j) === "actif" ? C.nuit2 : C.lag;
         fs.getRow(r).height = 26;
         band(fs, `B${r}:J${r}`, `${full(j)}   ·   ${j.id}   ·   ${(j.categorie === "autre" && j.categoriePrec ? j.categoriePrec : SITL[j.categorie]) || ""}${a !== "" ? `   ·   ${a} ans` : ""}`, col, { s:11, h:"left" });
         const top = r + 1;
@@ -7541,6 +7595,7 @@ document.addEventListener("click", e => {
   if (t.id === "newAct" && canAct("activite")) { openActivite(); return; }
   if (t.id === "btnExa") { openExamens(); return; }
   if (t.dataset.sitprec) { S.filters.rsit = "etudiant"; render(); return; }
+  if (t.dataset.sitacl) { S.filters.rsit = "aclasser"; render(); return; }
   if (t.dataset.profacc) { openAccesProf(t.dataset.profacc); return; }
   if (t.dataset.tm) { openTacheMod(t.dataset.tmm, t.dataset.tm); return; }
   if (t.dataset.tmadd) { openTacheMod(t.dataset.tmadd, ""); return; }
@@ -7871,7 +7926,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227033304";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261227034715";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
