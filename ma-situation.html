@@ -130,8 +130,8 @@ function show(d, err){
   const retardM = Math.max(dus - couverts, 0);
   const ok = solde >= 0;
   const statut = ok
-    ? `<div class="st ok"><b>Vous êtes à jour.</b><p>${jusqua ? `Vos cotisations sont payées jusqu'en ${esc(lblM(jusqua))}${solde >= mens ? `, soit ${Math.floor(solde / mens)} mois d'avance` : ""}.` : "Aucune cotisation n'est encore due."}</p></div>`
-    : `<div class="st bad"><b>Il vous reste ${esc(fmtF(-solde))} à payer.</b><p>${retardM} mois de retard${jusqua ? ` : vos cotisations sont payées jusqu'en ${esc(lblM(jusqua))}` : ""}. Réglez auprès du trésorier ou du trésorier adjoint.</p></div>`;
+    ? `<div class="st ok"><b>Cotisation mensuelle : vous êtes à jour.</b><p>${jusqua ? `Vos cotisations sont payées jusqu'en ${esc(lblM(jusqua))}${solde >= mens ? `, soit ${Math.floor(solde / mens)} mois d'avance` : ""}.` : "Aucune cotisation n'est encore due."}</p></div>`
+    : `<div class="st bad"><b>Cotisation mensuelle : il vous reste ${esc(fmtF(-solde))} à payer.</b><p>${retardM} mois de retard${jusqua ? ` : vos cotisations sont payées jusqu'en ${esc(lblM(jusqua))}` : ""}. Réglez auprès du trésorier ou du trésorier adjoint.</p></div>`;
   // grille des 12 derniers mois dus et 2 à venir
   const from = diffM(debut, curYM) >= 11 ? addM(curYM, -11) : debut, cells = [];
   for (let ym = from; diffM(ym, addM(curYM, 2)) >= 0; ym = addM(ym, 1)) {
@@ -140,6 +140,9 @@ function show(d, err){
     const [y, m] = ym.split("-"); cells.push(`<span class="${c}" title="${esc(lblM(ym))}">${MOIS[+m - 1]}<br>${y.slice(2)}</span>`);
   }
   const V = (Array.isArray(d.versements) ? d.versements : []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const X = Array.isArray(d.ext) ? d.ext : [], jour = `${curYM}-${pad(now.getDate())}`;
+  const ext = !X.length ? "" : `<section class="card"><h2 style="font-size:20px">Cotisations extraordinaires</h2><p class="note" style="margin:0">En plus de la cotisation mensuelle, pour un motif précis validé par le président.</p>
+    ${X.map(x => { const r = Math.max((+x.montant || 0) - (+x.paye || 0), 0), k = !r || !x.ouverte; return `<div class="st ${k ? "ok" : "bad"}"><b>${esc(x.titre)} : ${!r ? "payée" : x.ouverte ? `il vous reste ${esc(fmtF(r))} à payer` : "clôturée"}</b><p>${esc(x.motif)}</p><p>${esc(fmtF(x.montant))} par jeune, ${esc(fmtF(x.paye))} versés${x.ouverte && r ? `. À payer avant le ${esc(fmtD(x.echeance))}${x.echeance < jour ? " (date dépassée)" : ""}, auprès du trésorier ou de son adjoint` : ""}.</p></div>`; }).join("")}</section>`;
   $("vMe").innerHTML = `<section class="card">
     <p class="note" style="margin:0">Bonjour</p><div class="big">${esc(d.nom || "")}</div>
     ${statut}
@@ -148,9 +151,10 @@ function show(d, err){
     <div class="months">${cells.join("")}</div>
     <p class="note">Vert : payé. Rouge : en retard. Pointillé : à venir.${reste ? ` ${esc(fmtF(reste))} sont déjà versés sur le mois suivant.` : ""}</p>
   </section>
+  ${ext}
   <section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="font-size:20px">Mon CV</h2><p class="note" style="margin:0">Remplissez ou mettez à jour votre curriculum vitae.</p></div><a href="mon-cv.html" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--lagune);color:#fff;font-weight:700;text-decoration:none">Ouvrir mon CV</a></section><section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="font-size:20px">Idées et sondages</h2><p class="note" style="margin:0">Proposez vos idées à la jeunesse et votez aux sondages.</p></div><a href="idees.html" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--lagune);color:#fff;font-weight:700;text-decoration:none">Donner mon avis</a></section><section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="font-size:20px">Messagerie de la jeunesse</h2><p class="note" style="margin:0">Discutez avec les autres jeunes : à deux, en groupe ou dans le salon général.</p></div><a href="messagerie.html" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--lagune);color:#fff;font-weight:700;text-decoration:none">Ouvrir la messagerie</a></section><section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="font-size:20px">Annonces</h2><p class="note" style="margin:0">Réunions, activités, emplois, stages et formations de la jeunesse.</p></div><a href="annonces.html" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--lagune);color:#fff;font-weight:700;text-decoration:none">Voir les annonces</a></section><section class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h2 style="font-size:20px">Je parle à mon président</h2><p class="note" style="margin:0">Écrivez au président, à un vice-président ou au secrétaire général. Lui seul lira votre message.</p></div><a href="parle.html" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--lagune);color:#fff;font-weight:700;text-decoration:none">Écrire</a></section>
   <section class="card"><h2 style="font-size:20px;margin-bottom:8px">Mes versements</h2>
-    ${V.length ? `<table><thead><tr><th>Date</th><th>Reçu</th><th>Montant</th></tr></thead><tbody>${V.map(v => `<tr><td>${esc(fmtD(v.date))}</td><td>${esc(v.num || "")}</td><td>${esc(fmtF(v.montant))}</td></tr>`).join("")}</tbody></table>` : `<p class="note">Aucun versement enregistré.</p>`}
+    ${V.length ? `<table><thead><tr><th>Date</th><th>Reçu</th><th>Montant</th></tr></thead><tbody>${V.map(v => `<tr><td>${esc(fmtD(v.date))}</td><td>${esc(v.num || "")}<div class="note">${esc(v.quoi || "Cotisation mensuelle")}</div></td><td>${esc(fmtF(v.montant))}</td></tr>`).join("")}</tbody></table>` : `<p class="note">Aucun versement enregistré.</p>`}
     <p class="note">Mis à jour par le bureau le ${esc(fmtD(d.majLe))}. Une erreur ? Signalez-la au trésorier avec votre reçu.</p>
   </section>`;
 }

@@ -12,10 +12,14 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 /* ---- encodage : chaque document est garde en JSON (Firestore refuse les tableaux imbriques) ---- */
 /* VERROU-BASE (27/12/2026) : les champs d'accès d'un compte sont recopiés en clair dans _acces ; seul un compte à accès total peut les changer (règles). */
 const accesDe = d => JSON.stringify([d.role || "", d.fonction || "", d.commission || "", d.jeuneId || "", d.actif !== false, d.perms || null]);
-const enc = (d, col) => { const o = { _j:JSON.stringify(d) }; if (d && d.t != null) o.t = d.t; if (col === "comptes" && d) o._acces = accesDe(d); return o; };
+/* CIRCUIT DE L'ARGENT (27/12/2026) : ces champs sont aussi écrits en clair, et priment sur _j, pour que les règles vérifient qui fait passer une opération d'une étape à l'autre. */
+const COEUR = { operations:["num","sens","montant","caisse","compte","caisseVers","compteVers","libelle","tiers","categorie","jeuneId","cotisExt","lien","duree"], cotisext:["titre","motif","montant","echeance","qui","liste","caisse"] };
+const enClair = (o, d, col) => { const c = {}; COEUR[col].forEach(k => { if (d[k] != null) c[k] = d[k]; }); Object.assign(o, JSON.parse(JSON.stringify({ _coeur:c, _etape:d.etape, _vis:d.vis || {} }))); if (col === "operations") Object.assign(o, JSON.parse(JSON.stringify({ _date:d.date || "", _pj:d.pj || [], _ctl:d.ctl || null }))); };
+const enc = (d, col) => { const o = { _j:JSON.stringify(d) }; if (d && d.t != null) o.t = d.t; if (col === "comptes" && d) o._acces = accesDe(d); if (COEUR[col] && d && d.etape) enClair(o, d, col); return o; };
 const dec = (raw, col) => { if (!raw) return undefined; let d = raw;
   if (typeof raw._j === "string") { try { d = JSON.parse(raw._j); } catch(e) { d = {}; } }
   if (col === "comptes" && d && typeof raw._acces === "string") { try { const [role, fonction, commission, jeuneId, actif, perms] = JSON.parse(raw._acces); Object.assign(d, { role, fonction, commission, jeuneId, actif }); if (perms) d.perms = perms; else delete d.perms; } catch(e) {} }
+  if (raw._coeur && d) { const col0 = "_pj" in raw ? "operations" : "cotisext"; COEUR[col0].forEach(k => { delete d[k]; }); Object.assign(d, raw._coeur, { etape:raw._etape, vis:raw._vis || {} }); if (col0 === "operations") Object.assign(d, { date:raw._date, pj:raw._pj || [], ctl:raw._ctl || null }); }
   return d; };
 const colDe = s => { try { return s.ref.parent.id; } catch(e) { return ""; } };
 const docSnap = s => ({ id:s.id, exists:s.exists, data:() => dec(s.data(), colDe(s)) });
