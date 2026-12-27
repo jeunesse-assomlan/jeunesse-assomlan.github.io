@@ -15,7 +15,6 @@ service cloud.firestore {
     function base(col) { return col in ["annonces", "config", "bureau", "activites", "actions", "engagements", "objectifs", "attribs", "tachesmod", "photos", "photosHD", "commcfg", "public"]; }
     function lit(col) { return total() || (membre() && (base(col) || col in m().get("lire", []))); }
     function ecrit(col) { return total() || (membre() && col in m().get("ecrire", [])); }
-
     match /public/{d} {
       allow read: if true;
       allow create: if fondateur() || (ecrit("public") && (d != "annonces" || ecrit("annonces")));
