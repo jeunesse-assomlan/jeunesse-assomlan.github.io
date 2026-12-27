@@ -7068,6 +7068,8 @@ async function importerFormulaire(file){
     if (vus.has(k)) { doublons.push(`${o.prenoms} ${o.nom} (${o.id}, déjà sous ${vus.get(k)})`); continue; }
     const a = age(o.naissance); if (a === "" || a < AGE_MIN || a > AGE_MAX) { horsAge.push(`${o.prenoms} ${o.nom} (${a} ans)`); continue; }
     const rec = { id:`JA-${String(++suite).padStart(4, "0")}`, refForm:o.id, cree:o.cree || new Date().toISOString(), modifie:new Date().toISOString(), consentement:true, origine:"Formulaire en ligne" };
+    // Choix ajouté au formulaire mais inconnu de son script (« Autre » + « Maîtrise ») : remis dans la liste
+    if (o.niveau === "Autre") { const n = NIVEAUX.find(x => sitNorm(x) === sitNorm(o.niveauPrec).trim()); if (n) { o.niveau = n; o.niveauPrec = ""; } }
     FIELDS.forEach(f => { let v = o[f.k] || "";
       if (f.k === "categorie" && !SIT[v]) v = "autre";
       if (f.k === "sexe" && !["M", "F"].includes(v)) v = "";
