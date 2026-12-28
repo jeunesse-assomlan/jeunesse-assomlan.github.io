@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261228190500"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261228213000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -4627,7 +4627,7 @@ async function genererBilanModule(m, p){
 }
 document.addEventListener("change", e => { if (e.target && e.target.id === "bmod") { S.filters.bmod = e.target.value; render(); } });
 
-/* ---------- photos : phototheque, diaporama, affiches. Les photos publiees avec le site (dossier photos/) sont visibles de tous ; celles ajoutees depuis le site sont reservees aux comptes connectes. ---------- */
+/* ---------- photos : phototheque, diaporama, affiches. Les photos publiees avec le site (dossier photos/) sont visibles de tous ; celles jointes aux evenements depuis le site y sont recopiees (public/evphotos), sauf choix contraire (horsAcc). ---------- */
 /* ----------  : phototheque, diaporama d'accueil, affiches des evenements ---------- */
 /* Deux collections : « photos » (vignette et informations, legere) et « photosHD » (image en grand, chargee a la demande). */
 const PH = { docs:new Map(), charge:false, ecoute:null, hd:new Map(), idx:0, timer:null, masquees:new Set(), horsAccueil:new Set(), legendes:{}, mq:false };
@@ -4668,9 +4668,10 @@ const PHOTOS_FIXES = [
 ].map((p, k) => ({ affiche:false, accueil:false, ...p, legende:p.lg || (p.affiche || p.id === "FX-pagne-invest" ? p.t : ""), pay:/^(chefferie-2026-11-12-03|chefferie-2026-11-12-04|chefferie-2026-11-12-05|chefferie-2026-11-12-06|chefferie-2026-11-12-07|noel-03|noel-07|noel-09|noel-10|noel-11|noel-12)$/.test(p.f), mini:"photos/mini/" + p.f + ".jpg", moyen:"photos/moyen/" + p.f + ".jpg", src:"photos/" + p.f + ".jpg", fixe:true, ordre:k - 1000 }));
 const DIAPO_BASE = DIAPO.slice();
 function diapoPhotos(){ /* page de connexion (publique) : photos publiees d'abord, puis les images d'origine */
-  const ordre = typeof diapoActu === "function" && typeof ACTU_PUB !== "undefined" && diapoActu() ? diapoActu().split("|") : null;
-  const L = PHOTOS_FIXES.filter(p => p.accueil && !PH.masquees.has(p.id) && !PH.horsAccueil.has(p.id)).sort((a, b) => ordre ? ordre.indexOf(a.id) - ordre.indexOf(b.id) : 0).map(p => ({ t:p.t, s:p.s, src:p.src, mini:p.mini, pos:"50% 40%", nom:true }));
-  const avant = DIAPO.map(d => d.src).join("|"); DIAPO.length = 0; DIAPO.push(...(typeof ACTU_PUB !== "undefined" ? diapoNouv() : []), ...L, ...DIAPO_BASE); if (diapoIdx >= DIAPO.length) diapoIdx = 0;
+  const dt = typeof ACTU_PUB !== "undefined" ? dateImg() : null;
+  const fixes = PHOTOS_FIXES.filter(p => p.accueil && !PH.masquees.has(p.id) && !PH.horsAccueil.has(p.id)).map(p => ({ act:p.act, t:p.t, s:p.s, src:p.src, mini:p.mini, pos:"50% 40%", nom:true }));
+  const L = dt ? [...diapoEvts(), ...fixes.map(x => ({ ...x, d:dt(x.act) }))].sort((a, b) => b.d.localeCompare(a.d)) : fixes; /* de l'image la plus récente à la plus ancienne (Valdez, 28/12/2026) */
+  const avant = DIAPO.map(d => d.src).join("|"); DIAPO.length = 0; DIAPO.push(...L, ...DIAPO_BASE); if (diapoIdx >= DIAPO.length) diapoIdx = 0;
   return avant !== DIAPO.map(d => d.src).join("|");
 }
 diapoPhotos();
@@ -4687,11 +4688,11 @@ async function majListePublique(cle, id, ajouter){
 function ecouterPhotos(){
   assurerMasquees();
   if (PH.ecoute || !S.db || S.mode !== "db") return;
-  PH.ecoute = true; S.db.collection("photos").onSnapshot(s => { PH.docs = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); PH.charge = true; if (["tableau", "phototheque", "evenements"].includes(S.view)) render(); }, () => { PH.charge = true; });
+  PH.ecoute = true; S.db.collection("photos").onSnapshot(s => { PH.docs = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); PH.charge = true; if (["tableau", "phototheque", "evenements"].includes(S.view)) render(); }, () => { PH.charge = true; PH.err = true; });
 }
 const fxLeg = p => PH.legendes[p.id] != null ? { ...p, legende:PH.legendes[p.id] } : p;
 const photoPar = id => { const f = PHOTOS_FIXES.find(p => p.id === id && !PH.masquees.has(p.id)); return f ? fxLeg(f) : PH.docs.get(id); };
-const photos = () => [...PHOTOS_FIXES.filter(p => !PH.masquees.has(p.id)).map(p => ({ ...fxLeg(p), accueil:p.accueil && !PH.horsAccueil.has(p.id) })), ...PH.docs.values()].sort((a, b) => (a.ordre || 0) - (b.ordre || 0) || String(a.le || "").localeCompare(String(b.le || "")));
+const photos = () => [...PHOTOS_FIXES.filter(p => !PH.masquees.has(p.id)).map(p => ({ ...fxLeg(p), accueil:p.accueil && !PH.horsAccueil.has(p.id) })), ...[...PH.docs.values()].map(p => ({ ...p, accueil:!p.horsAcc }))].sort((a, b) => (a.ordre || 0) - (b.ordre || 0) || String(a.le || "").localeCompare(String(b.le || "")));
 const photosDe = actId => photos().filter(p => p.act === actId);
 const photosAccueil = () => photos().filter(p => p.accueil && !p.affiche);
 const afficheDe = actId => photosDe(actId).find(p => p.affiche);
@@ -4714,15 +4715,15 @@ function openAjoutPhotos(actId){
   const err = sheet("fPh", "Ajouter des photos",
     fld("Activité ou événement", `<select id="phAct">${acts.map(a => `<option value="${esc(a.id)}" ${a.id === actId ? "selected" : ""}>${fmtDate(a.date)} — ${esc(a.titre || a.type)}</option>`).join("")}</select>`, "full")
     + fld("Photos", `<input type="file" id="phFiles" accept="image/*" multiple>`, "full") + fld("Légende (pour toutes ces photos ; ensuite « Légende » sur chaque photo)", inp("phLeg", "", "text", 'maxlength="160" placeholder="Ex. : Au micro, la représentante du comité d\'organisation s\'adresse aux enfants."'), "full") + `<p class="sub2" style="margin:-6px 0 8px;grid-column:1/-1">Une bonne légende dit qui (par sa fonction), fait quoi, et ce que montre la photo, en une phrase. Jamais de nom d'enfant.</p>`
-    + `<label class="full" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="phAcc"> <span>Faire défiler ces photos dans le diaporama de l'accueil</span></label>`
+    + `<label class="full" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="phAcc" checked> <span>Faire défiler ces photos sur la page d'accueil, visible de tout le monde</span></label>`
     + `<label class="full" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="phAff"> <span>C'est l'affiche de l'événement</span></label>`
-    + `<p class="full sub2" style="margin:0">Les photos ajoutées ici ne sont visibles que par les comptes connectés. Elles sont réduites avant l'envoi. Ne mettez aucun nom d'enfant dans la légende.</p>`);
+    + `<p class="full sub2" style="margin:0">Sans cette case, les photos ne sont visibles que par les comptes connectés. Elles sont réduites avant l'envoi. Ne mettez aucun nom d'enfant dans la légende.</p>`);
   $("#fPh").onsubmit = async ev => { ev.preventDefault(); const F = [...$("#phFiles").files], act = val("phAct"); if (!act) return err("Choisissez l'activité."); if (!F.length) return err("Choisissez au moins une photo.");
     $("#fPhSave").disabled = true; let n = 0;
     try { for (const f of F) { $("#fPhSave").textContent = `Envoi ${++n}/${F.length}…`;
         const [mini, hd] = await Promise.all([reduireImage(f, 480, .74), reduireImage(f, 1400, .8)]), id = uid("PH");
         await S.db.doc("photosHD/" + id).set({ id, data:hd });
-        await S.db.doc("photos/" + id).set({ id, act, mini, legende:val("phLeg"), accueil:$("#phAcc").checked, affiche:$("#phAff").checked, ordre:Date.now() + n, le:new Date().toISOString(), par:moi().nom }); }
+        await S.db.doc("photos/" + id).set({ id, act, mini, legende:val("phLeg"), horsAcc:!$("#phAcc").checked, affiche:$("#phAff").checked, ordre:Date.now() + n, le:new Date().toISOString(), par:moi().nom }); }
       const a = S.mod.activites.get(act); journal("Activité", `${plural(F.length, "photo")} ajoutée${F.length > 1 ? "s" : ""} : ${a ? a.titre || a.type : act}.`); closeLayer(); toast("Photos enregistrées.");
     } catch(x) { $("#fPhSave").disabled = false; $("#fPhSave").textContent = "Enregistrer"; err(errText(x)); } };
 }
@@ -4795,7 +4796,8 @@ const pjZone = (a, peut) => {
   return `<div class="full pj" id="pjZone"><span class="pj-lab">Photos et vidéos</span><div class="ph-grid" id="pjGrid"></div>
     ${!peut ? "" : !enLigne ? `<small>L'ajout de photos et de vidéos fonctionne sur le site en ligne.</small>` : `<label class="pj-choix" for="pjFiles"><input type="file" id="pjFiles" accept="image/*,video/*" multiple><b>${ICON.plus} Joindre des photos ou des vidéos</b><small>Depuis votre téléphone ou votre ordinateur. Vidéo : 3 minutes au plus, allégée si elle est lourde.</small></label>
     <label class="f" id="pjLegWrap" hidden><span>Légende des nouvelles photos (facultatif, sans nom d'enfant)</span><input type="text" id="pjLeg" maxlength="160"></label>
-    <small>Les images et vidéos jointes sont visibles par les comptes connectés. Les photos paraissent aussi dans le magazine.</small>`}
+    <label id="pjAccWrap" style="display:none;gap:10px;align-items:center"><input type="checkbox" id="pjAcc" checked> <span>Faire défiler les nouvelles photos sur la page d'accueil, visible de tout le monde</span></label>
+    <small>Les vidéos jointes sont visibles par les comptes connectés. Les photos paraissent aussi dans le magazine.</small>`}
     <p class="form-err" id="pjErr" role="alert" hidden></p></div>`; };
 function pjMonter(a, peut){
   const J = { a, neufs:[], retirees:new Set(), clipsRetires:new Set(), n:0 }, zone = $("#pjZone"); if (!zone) return J;
@@ -4807,7 +4809,8 @@ function pjMonter(a, peut){
     g.innerHTML = P.map(p => `<div class="pj-t"><button type="button" class="ph-mini" data-phid="${esc(p.id)}" data-phact="${esc(a.id)}" aria-label="Agrandir la photo">${imgNette(p, p.legende || "Photo", "130px")}</button>${p.fixe ? "" : croix("p:" + p.id, "cette photo")}</div>`).join("")
       + C.map((c, i) => `<div class="pj-t">${clipTuile(a, c, i)}${croix("c:" + c.id, "cette vidéo")}</div>`).join("")
       + J.neufs.map(f => `<div class="pj-t"><div class="ph-mini">${f.mini ? `<img src="${f.mini}" alt="${esc(f.file.name)}">` : `<span class="pj-att">…</span>`}${f.video ? `<span class="pj-play" aria-hidden="true">▶</span>` : ""}<span class="ph-tag">${f.video && f.duree ? pjTemps(f.duree) + " · " : ""}Nouveau</span></div>${croix("n:" + f.k, "ce fichier")}</div>`).join("");
-    g.hidden = !g.innerHTML; const l = $("#pjLegWrap"); if (l) l.hidden = !J.neufs.some(f => !f.video); };
+    g.hidden = !g.innerHTML; const l = $("#pjLegWrap"); if (l) l.hidden = !J.neufs.some(f => !f.video);
+    const w = $("#pjAccWrap"); if (w) w.style.display = J.neufs.some(f => !f.video) ? "flex" : "none"; };
   J.dessiner = dessiner;
   const ajouter = async F => { const refus = []; dire("");
     for (const file of F) { const video = /^video\//.test(file.type) || /\.(mp4|mov|m4v|webm|3gp|mkv|avi)$/i.test(file.name);
@@ -4840,7 +4843,7 @@ async function pjEnvoyer(J, d, dire){
       if (!actif()) throw { annule:true };
       if (!f.video) { dire(`Photo ${rang}…`); const hd = await reduireImage(f.file, 1400, .8), id = uid("PH");
         await S.db.doc("photosHD/" + id).set({ id, data:hd });
-        const p = { id, act:d.id, mini:f.mini, legende:leg, accueil:false, affiche:false, ordre:Date.now(), le:new Date().toISOString(), par:moi().nom }; await S.db.doc("photos/" + id).set(p); PH.docs.set(id, p); }
+        const p = { id, act:d.id, mini:f.mini, legende:leg, horsAcc:!($("#pjAcc") && $("#pjAcc").checked), affiche:false, ordre:Date.now(), le:new Date().toISOString(), par:moi().nom }; await S.db.doc("photos/" + id).set(p); PH.docs.set(id, p); }
       else { let b = f.leger || f.file;
         if (f.alleger && !f.leger) { b = f.leger = await allegerVideo(f.file, f.duree, n => dire(`Allègement vidéo ${rang} : ${n} %`), actif); if (b.size > PJ_MAX) { f.leger = null; throw { message:`« ${f.file.name} » reste trop lourde. Collez plutôt un lien.` }; } }
         if (pjTotal() + b.size > PJ_TOTAL) throw { message:"L'espace gratuit réservé aux vidéos est plein. Supprimez d'anciennes vidéos ou collez un lien." };
@@ -4876,7 +4879,7 @@ async function voirClip(actId, clipId){
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-clip]"); if (b) voirClip(...b.dataset.clip.split("|")); });
 async function voirPhoto(id, liste){
   const L = liste && liste.length ? liste : photos().map(p => p.id); let i = Math.max(0, L.indexOf(id));
-  const dessiner = async () => { const p0 = photoPar(L[i]); if (!p0) return; const p = p0.fixe ? { ...p0, accueil:p0.accueil && !PH.horsAccueil.has(p0.id) } : p0; const a = S.mod.activites.get(p.act);
+  const dessiner = async () => { const p0 = photoPar(L[i]); if (!p0) return; const p = p0.fixe ? { ...p0, accueil:p0.accueil && !PH.horsAccueil.has(p0.id) } : { ...p0, accueil:!p0.horsAcc }; const a = S.mod.activites.get(p.act);
     $("#phView").innerHTML = `<div class="phv-top"><span>${esc(a ? `${a.titre || a.type} · ${fmtDate(a.date)}` : "")}${p.legende ? ` — ${esc(p.legende)}` : ""}</span><span class="num">${i + 1}/${L.length}</span>
       ${CAN() ? `<button class="btn ghost" data-phacc="${esc(p.id)}">${p.accueil ? "Retirer de l'accueil" : "Mettre à l'accueil"}</button><button class="btn ghost" data-phleg="${esc(p.id)}">Légende</button><button class="btn ghost" data-phdel="${esc(p.id)}">${p.fixe ? "Retirer du site" : "Supprimer"}</button>` : ""}<button class="btn ghost" data-phclose="1" aria-label="Fermer">✕</button></div>
       <button class="phv-nav prev" data-phnav="-1" aria-label="Photo précédente">‹</button><img src="${p.fixe ? p.src : p.mini}" alt="${esc(p.legende || (a && a.titre) || "Photo")}" id="phImg"><button class="phv-nav next" data-phnav="1" aria-label="Photo suivante">›</button>`;
@@ -4888,7 +4891,7 @@ async function voirPhoto(id, liste){
     if (t.dataset.phleg && CAN()) { const p = photoPar(t.dataset.phleg); if (!p) return; const n = prompt("Légende de la photo (ce que l'on y voit, sans nom d'enfant) :", p.legende || ""); if (n == null) return; const lg = n.trim().slice(0, 200);
       if (p.fixe) { PH.legendes = { ...PH.legendes, [p.id]:lg }; if (S.mode === "db") await S.db.doc("public/amorce").update({ legendes:PH.legendes }); } else { await S.db.doc("photos/" + p.id).set({ ...p, legende:lg }); PH.docs.set(p.id, { ...p, legende:lg }); }
       journal("Activité", "Légende de photo modifiée."); dessiner(); return; }
-    if (t.dataset.phacc && CAN()) { const fx = PHOTOS_FIXES.find(q => q.id === t.dataset.phacc); if (fx) { await majListePublique("photosHorsAccueil", fx.id, !PH.horsAccueil.has(fx.id)); journal("Activité", PH.horsAccueil.has(fx.id) ? "Photo retirée du diaporama de l'accueil." : "Photo remise dans le diaporama de l'accueil."); dessiner(); return; } const p = PH.docs.get(t.dataset.phacc); await S.db.doc("photos/" + p.id).set({ ...p, accueil:!p.accueil }); PH.docs.set(p.id, { ...p, accueil:!p.accueil }); dessiner(); return; }
+    if (t.dataset.phacc && CAN()) { const fx = PHOTOS_FIXES.find(q => q.id === t.dataset.phacc); if (fx) { await majListePublique("photosHorsAccueil", fx.id, !PH.horsAccueil.has(fx.id)); journal("Activité", PH.horsAccueil.has(fx.id) ? "Photo retirée du diaporama de l'accueil." : "Photo remise dans le diaporama de l'accueil."); dessiner(); return; } const p = PH.docs.get(t.dataset.phacc); const q = { ...p, horsAcc:!p.horsAcc }; await S.db.doc("photos/" + p.id).set(q); PH.docs.set(p.id, q); journal("Activité", q.horsAcc ? "Photo retirée de la page d'accueil." : "Photo montrée sur la page d'accueil."); dessiner(); return; }
     if (t.dataset.phdel && CAN() && PHOTOS_FIXES.some(q => q.id === t.dataset.phdel)) { if (!confirm("Retirer cette photo du site ? Elle ne sera plus affichée nulle part, ni sur la page d'accueil publique.")) return; await majListePublique("photosMasquees", t.dataset.phdel, true); journal("Activité", "Photo retirée du site."); L.splice(i, 1); if (!L.length) { v.remove(); return; } i = i % L.length; dessiner(); return; }
     if (t.dataset.phdel && CAN() && confirm("Supprimer définitivement cette photo ?")) { const pid = t.dataset.phdel; await S.db.doc("photos/" + pid).delete(); await S.db.doc("photosHD/" + pid).delete().catch(() => {}); journal("Activité", "Photo supprimée de la photothèque."); L.splice(i, 1); if (!L.length) { v.remove(); return; } i = i % L.length; dessiner(); } };
   const clav = e => { if (!$("#phView")) return document.removeEventListener("keydown", clav); if (e.key === "Escape") { $("#phView").remove(); document.removeEventListener("keydown", clav); } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { i = (i + (e.key === "ArrowRight" ? 1 : -1) + L.length) % L.length; dessiner(); } };
@@ -4900,7 +4903,7 @@ function vPhototheque(){
   const sel = acts.some(a => a.id === F.phAlb) ? F.phAlb : "";
   const albums = sel ? acts.filter(a => a.id === sel) : acts;
   return `<section class="view">
-  <div class="view-head"><div><h2>Photothèque</h2><p>Les photos des activités et des événements de la jeunesse, rangées par album. Les photos de la visite à la chefferie, de l'arbre de Noël, du coup de balai et les affiches défilent aussi sur la page d'accueil, visible de tous ; les photos ajoutées depuis le site restent réservées aux comptes connectés.</p></div>
+  <div class="view-head"><div><h2>Photothèque</h2><p>Les photos des activités et des événements de la jeunesse, rangées par album. Les photos de la visite à la chefferie, de l'arbre de Noël, du coup de balai et les affiches défilent aussi sur la page d'accueil, visible de tous ; les photos jointes aux événements y défilent également, sauf celles retirées avec « Retirer de l'accueil ».</p></div>
     <div class="actions">${CAN() && S.mode === "db" ? `<button class="btn primary" data-phadd="">${ICON.plus} Ajouter des photos</button>` : ""}</div></div>
   ${S.mode === "db" && !PH.charge && !acts.length ? `<p class="loading">Chargement des photos…</p>` : !acts.length ? `<div class="panel"><div class="empty-state"><h3>Aucune photo pour l'instant</h3><span>${CAN() ? "Ajoutez les photos d'une activité avec « Ajouter des photos »." : "Les photos des activités apparaîtront ici."}</span></div></div>` : `
   <div class="toolbar"><select id="phAlb" class="field" style="width:auto;max-width:100%" aria-label="Album"><option value="">Tous les albums (${acts.length})</option>${acts.map(a => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${a.date ? fmtDate(a.date) + " — " : ""}${esc(a.titre || a.type || "")} (${P.filter(p => p.act === a.id).length})</option>`).join("")}</select>
@@ -6494,19 +6497,25 @@ function carteActu(i, t){
     return `<article class="actu ann${a.epingle ? " epi" : ""}"><div class="actu-ic" aria-hidden="true">${a.epingle ? "📌" : "📣"}</div><div class="actu-c"><span class="actu-k">${i.nouv ? `<b class="actu-nv">Nouveau</b> ` : ""}Annonce${a.categorie ? " · " + esc(a.categorie) : ""}${a.epingle ? " · Épinglée" : ""}</span><h4>${esc(a.titre || "")}</h4>
       <p>${esc(String(a.texte || "").slice(0, 260))}${String(a.texte || "").length > 260 ? "…" : ""}</p><span class="actu-d">Publiée le ${esc(fmtJ(i.d))}${a.par ? " · " + esc(a.par) : ""}${a.lien ? ` · <a href="${esc(a.lien)}" target="_blank" rel="noopener">En savoir plus</a>` : ""}</span></div></article>`; }
   const e = i.x, av = i.d >= t, j = Math.round((new Date(i.d + "T00:00:00") - new Date(t + "T00:00:00")) / 864e5);
-  const im = e.f ? `<div class="actu-im"><span class="img-fond" style="background-image:url('photos/mini/${esc(e.f)}.jpg')" aria-hidden="true"></span><img src="photos/moyen/${esc(e.f)}.jpg" srcset="photos/mini/${esc(e.f)}.jpg 360w, photos/moyen/${esc(e.f)}.jpg 720w" sizes="(max-width:760px) 90vw, 300px" alt="${esc(e.titre)}" loading="lazy"></div>` : `<div class="actu-im vide"><b>${new Date(i.d + "T00:00:00").getDate()}</b><span>${new Date(i.d + "T00:00:00").toLocaleDateString("fr-FR", { month:"short" })}</span></div>`;
+  const ig = e.f ? null : imgCarte(e.id);
+  const im = e.f ? `<div class="actu-im"><span class="img-fond" style="background-image:url('photos/mini/${esc(e.f)}.jpg')" aria-hidden="true"></span><img src="photos/moyen/${esc(e.f)}.jpg" srcset="photos/mini/${esc(e.f)}.jpg 360w, photos/moyen/${esc(e.f)}.jpg 720w" sizes="(max-width:760px) 90vw, 300px" alt="${esc(e.titre)}" loading="lazy"></div>` : ig ? `<div class="actu-im"><span class="img-fond" style="background-image:url('${esc(ig.v)}')" aria-hidden="true"></span><img src="${esc(ig.v)}" ${ig.pub ? `data-evi="${esc(ig.id)}"` : ""} alt="${esc(e.titre)}"></div>` : `<div class="actu-im vide"><b>${new Date(i.d + "T00:00:00").getDate()}</b><span>${new Date(i.d + "T00:00:00").toLocaleDateString("fr-FR", { month:"short" })}</span></div>`;
   return `<article class="actu evt${av ? " avenir" : ""}">${im}<div class="actu-c"><span class="actu-k">${i.nouv ? `<b class="actu-nv">Nouveau</b> ` : ""}${av ? (j === 0 ? "Aujourd'hui" : j === 1 ? "Demain" : "À venir · dans " + j + " jours") : "Événement passé"}${e.rub ? " · " + esc(e.rub) : ""}</span><h4>${esc(e.titre)}</h4>
     <span class="actu-d">${esc(fmtJ(i.d))}${e.heure ? " · " + esc(e.heure.replace(":", "h")) : ""}${e.lieu ? " · " + esc(e.lieu) : ""}</span></div></article>`;
 }
 var ACTU_PUB = null;
+function imgCarte(id){ /* image d'un événement dans les actualités : son affiche, sinon sa première photo */
+  const L = !S.session && ACTU_PUB ? ACTU_PUB.ph.filter(p => p.act === id).map(p => ({ ...p, pub:true })).reverse() : [...PH.docs.values()].filter(p => p.act === id).map(p => ({ id:p.id, af:p.affiche, v:p.mini }));
+  return L.find(p => p.af) || L[0] || null;
+}
 async function chargerActuPub(){
   const z = document.getElementById("actuPub"); if (!z) return;
-  if (!ACTU_PUB) { try { const fs = firebase.firestore(); const [a, e] = await Promise.all([fs.doc("public/annonces").get(), fs.doc("public/evenements").get()]);
-      ACTU_PUB = { ann:(a.exists && a.data().liste) || [], evt:(e.exists && e.data().liste) || [] }; } catch(x) { ACTU_PUB = { ann:[], evt:[] }; } }
+  if (!ACTU_PUB) { try { const fs = firebase.firestore(); const [a, e, p] = await Promise.all([fs.doc("public/annonces").get(), fs.doc("public/evenements").get(), fs.doc("public/evphotos").get()]);
+      ACTU_PUB = { ann:(a.exists && a.data().liste) || [], evt:(e.exists && e.data().liste) || [], ph:((p.exists && p.data().liste) || []).filter(x => imgSure(x.v)) }; } catch(x) { ACTU_PUB = { ann:[], evt:[], ph:[] }; } }
   const t = today(), F = filActu(ACTU_PUB.ann, ACTU_PUB.evt, t), z2 = document.getElementById("actuPub"); if (!z2) return;
   const n = document.getElementById("actuNb"); if (n) { n.textContent = F.length; n.closest(".actu-lien").hidden = !F.length; }
   z2.hidden = !F.length; z2.innerHTML = F.length ? `<div class="actu-in"><div class="actu-h"><h2>Actualités de la jeunesse</h2><p>Les dernières publications d'abord, puis les événements à venir et les plus récents.</p></div>
     <div class="actu-grid">${F.slice(0, 12).map(i => carteActu(i, t)).join("")}</div>${F.length > 12 ? `<p class="actu-plus">Les actualités plus anciennes sont dans le site, après connexion.</p>` : ""}<p class="actu-plus"><a href="annonces.html">Toutes les annonces</a> · <a href="#authCard" data-actu-cnx="1">Se connecter</a></p></div>` : "";
+  if (EVI_OBS) z2.querySelectorAll("img[data-evi]").forEach(x => EVI_OBS.observe(x));
   if (!ACTU_PUB.trie) { ACTU_PUB.trie = true; const lg = document.getElementById("lgId"), su = document.getElementById("suNom");
     if (diapoPhotos() && !su && (!lg || !lg.value)) { diapoIdx = 0; renderAuth(); } }
 }
@@ -6521,13 +6530,25 @@ function imgEvt(e){
     <text x="540" y="335" ${f} font-size="42" font-weight="700" fill="#F2C58A">${esc(d.toLocaleDateString("fr-FR", { month:"long", year:"numeric" }).toUpperCase())}</text>
     ${L.map((l, k) => `<text x="540" y="${y + k * 68}" ${f} font-size="54" font-weight="700" fill="#fff">${esc(l)}</text>`).join("")}</svg>`);
 }
-const diapoNouv = () => !ACTU_PUB ? [] : filActu([], ACTU_PUB.evt, today()).filter(i => i.nouv && !i.x.f).slice(0, 3).map(i => { const e = i.x, u = imgEvt(e);
-  return { t:"Nouvel événement", alt:e.titre, s:new Date(e.date + "T00:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }) + (e.lieu ? " · " + e.lieu : ""), src:u, mini:u, pos:"50% 50%", nom:true }; });
-function diapoActu(){ /* diaporama : photos des événements les plus récents d'abord */
-  if (!ACTU_PUB || !ACTU_PUB.evt.length) return false; const t = today(), rang = new Map(); filActu([], ACTU_PUB.evt, t).forEach((i, k) => rang.set(i.x.id, k));
-  const L = PHOTOS_FIXES.filter(p => p.accueil && !PH.masquees.has(p.id) && !PH.horsAccueil.has(p.id)).map((p, k) => ({ p, k })).sort((a, b) => ((rang.has(a.p.act) ? rang.get(a.p.act) : 99) - (rang.has(b.p.act) ? rang.get(b.p.act) : 99)) || a.k - b.k).map(({ p }) => p);
-  return L.map(p => p.id).join("|");
+/* Images jointes aux événements (public/evphotos : liste et vignettes ; public/evimg-<photo> : image, chargée quand elle va paraître). */
+const EVI = new Map(), titreCourt = t => t.length > 60 ? t.slice(0, 60).replace(/\s+\S*$/, "") + "…" : t, imgSure = d => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d || "");
+function evi(id){ if (!EVI.has(id)) EVI.set(id, firebase.firestore().doc("public/evimg-" + id).get().then(r => { const d = r.exists ? r.data().data : ""; return imgSure(d) ? d : ""; }).catch(() => { EVI.delete(id); return ""; })); return EVI.get(id); }
+function diapoEvts(){
+  const ev = new Map(ACTU_PUB.evt.map(e => [e.id, e])), ph = ACTU_PUB.ph.filter(p => ev.has(p.act)), avec = new Set(ph.map(p => p.act));
+  const quand = e => new Date(e.date + "T00:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }) + (e.lieu ? " · " + e.lieu : "");
+  return [...ph.map(p => { const e = ev.get(p.act); return { act:e.id, d:p.le, t:titreCourt(e.titre), alt:e.titre, s:quand(e), src:p.v, mini:p.v, evi:p.id, pos:"50% 50%", nom:true }; }),
+    ...filActu([], ACTU_PUB.evt, today()).filter(i => i.nouv && !i.x.f && !avec.has(i.x.id)).slice(0, 3).map(i => { const u = imgEvt(i.x); return { act:i.x.id, d:i.cree, t:"Nouvel événement", alt:i.x.titre, s:quand(i.x), src:u, mini:u, pos:"50% 50%", nom:true }; })];
 }
+function dateImg(){ /* date d'une photo publiée avec le site : celle de l'événement ; affiche d'un événement à venir : sa mise en ligne (25/12/2026) */
+  if (!ACTU_PUB || !ACTU_PUB.evt.length) return null; const m = new Map(ACTU_PUB.evt.map(e => [e.id, e.date])), t = today();
+  return id => { const d = m.get(id) || ""; return d > t ? "2026-12-25" : d; };
+}
+function diapoNette(){ /* image en grand de la photo affichée et de ses voisines */
+  const n = DIAPO.length; [diapoIdx, (diapoIdx + 1) % n, (diapoIdx - 1 + n) % n].forEach(i => { const d = DIAPO[i]; if (!d || !d.evi) return; const id = d.evi; d.evi = "";
+    evi(id).then(u => { if (!u) { d.evi = id; return; } d.src = u; const k = DIAPO.indexOf(d), im = k < 0 ? null : document.querySelectorAll("#diapo .sl img.pic")[k]; if (im) im.src = u; }); });
+}
+setInterval(() => { if (!S.session && ACTU_PUB && document.getElementById("diapo")) diapoNette(); }, 700);
+const EVI_OBS = "IntersectionObserver" in window ? new IntersectionObserver(L => L.forEach(x => { if (!x.isIntersecting) return; EVI_OBS.unobserve(x.target); evi(x.target.dataset.evi).then(u => { if (u) x.target.src = u; }); }), { rootMargin:"300px" }) : null;
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-actu-cnx],[data-actu-go]"); if (!a) return; e.preventDefault();
   const el = document.getElementById(a.dataset.actuGo ? "actuPub" : "authCard"); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); if (!a.dataset.actuGo) { const f = document.getElementById("lgId"); if (f) setTimeout(() => f.focus(), 400); } });
 var ACTU_PUB_J = null;
@@ -6538,6 +6559,27 @@ async function recopierEvts(){ /* recopie publique des événements par un compt
     if (j === ACTU_PUB_J) return; await firebase.firestore().doc("public/evenements").set({ liste, maj:new Date().toISOString() }); ACTU_PUB_J = j;
   } catch(x) {} }
 setInterval(recopierEvts, 6000);
+/* Recopie publique des photos jointes aux événements (Valdez, 28/12/2026) : les 30 dernières, réduites, sans légende ni nom de l'auteur. */
+const PHPUB_MAX = 30, phPub = { liste:null, encours:false, ko:new Set() };
+function reduireData(u, max, q){ return new Promise((ok, ko) => { const im = new Image(); im.onerror = () => ko({ message:"Image illisible." });
+  im.onload = () => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", q)); }; im.src = u; }); }
+async function recopierPhotos(){
+  if (phPub.encours || !S.session || S.mode !== "db" || !S.canWrite || !(S.modLoaded && S.modLoaded.activites)) return; const c = monCompte(); if (!c || !(accesTotal(c) || annPeutC(c))) return;
+  ecouterPhotos(); if (!PH.charge || PH.err) return; phPub.encours = true;
+  try { const fs = firebase.firestore(), ref = fs.doc("public/evphotos");
+    const veut = [...PH.docs.values()].filter(p => !p.horsAcc && p.mini && !phPub.ko.has(p.id) && (S.mod.activites.get(p.act) || {}).date).sort((a, b) => String(b.le || "").localeCompare(String(a.le || ""))).slice(0, PHPUB_MAX);
+    if (!phPub.liste) { const r = await ref.get(); phPub.liste = r.exists ? r.data().liste || [] : []; }
+    const cle = p => [p.id, p.act, !!(p.af || p.affiche)].join("|"); if (veut.map(cle).join() === phPub.liste.map(cle).join()) return;
+    if (!PH.docs.size && !(await fs.collection("photos").limit(1).get({ source:"server" })).empty) return; /* photos pas encore reçues : ne rien effacer */
+    const avant = new Map(phPub.liste.map(p => [p.id, p])), liste = [], ids = new Set(veut.map(p => p.id));
+    for (const p of veut) { const o = avant.get(p.id); if (o) { liste.push({ ...o, act:p.act, af:!!p.affiche }); continue; }
+      const r = await S.db.doc("photosHD/" + p.id).get(), hd = r && r.exists ? r.data().data : "", d = hd ? await reduireData(hd, 1000, .78).catch(() => "") : "", v = d ? await reduireData(p.mini, 140, .6).catch(() => "") : "";
+      if (!v) { phPub.ko.add(p.id); continue; } await fs.doc("public/evimg-" + p.id).set({ data:d }); liste.push({ id:p.id, act:p.act, le:String(p.le || ""), af:!!p.affiche, v }); }
+    for (const id of avant.keys()) if (!ids.has(id)) await fs.doc("public/evimg-" + id).delete();
+    await ref.set({ liste, maj:new Date().toISOString() }); phPub.liste = liste;
+  } catch(x) { phPub.liste = null; } finally { phPub.encours = false; }
+}
+setInterval(recopierPhotos, 4000);
 function panneauActu(){
   const t = today(), F = filActu(M("annonces"), M("activites").filter(actVisible).filter(a => a.date).map(evtPublic), t).slice(0, 6);
   return `<div class="panel actu-pan"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Actualités <span style="display:flex;gap:6px">${allowed("annonces") ? `<button class="btn ghost" data-go="annonces" style="min-height:30px;padding:4px 10px">Annonces</button>` : ""}<button class="btn ghost" data-go="evenements" style="min-height:30px;padding:4px 10px">Événements</button></span></h3>
@@ -9245,7 +9287,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261228190500";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261228213000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
