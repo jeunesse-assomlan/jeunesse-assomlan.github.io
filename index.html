@@ -1,4 +1,6 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261227170500"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261228110000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.cv-mod .toolbar{margin-bottom:12px}
+@media (max-width:640px){.cv-mod th:nth-child(2),.cv-mod td:nth-child(2):not([colspan]),.cv-mod th:nth-child(4),.cv-mod td:nth-child(4),.cv-mod th:nth-child(5),.cv-mod td:nth-child(5){display:none}.cv-mod table{min-width:0!important;width:100%}.cv-mod th,.cv-mod td{padding:10px 6px!important}.cv-mod .who>:first-child{display:none}.cv-mod .who,.cv-mod th,.cv-mod td{min-width:0!important}.cv-mod td .btn{padding:6px 8px;white-space:normal}}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -4345,6 +4347,7 @@ function vModule(m){
     <div class="kpi nuit"><span class="lab">Tâches terminées</span><span class="val num">${sv.fait}/${sv.total}</span><span class="hint">${D.filter(b => !b.vacant).length}/${D.length} postes pourvus dans l'équipe</span></div>
     ${(() => { const P = sv.prochaine; return `<div class="kpi ocre"><span class="lab">Prochaine échéance</span><span class="val num" style="font-size:1.3rem">${P ? fmtDate(P.ech) : "—"}</span><span class="hint">${P ? esc(P.txt.slice(0, 60)) + (P.txt.length > 60 ? "…" : "") : "aucune tâche datée à venir"}</span></div>`; })()}
     <div class="kpi"><span class="lab">En retard</span><span class="val num" style="color:${sv.retard ? "var(--bad)" : "var(--ok)"}">${sv.retard}</span><span class="hint">tâches dont l'échéance est passée</span></div></div>
+  ${cvPanel(m)}
   ${suiviPanel(m, att)}
   ${supervisionPanel(m)}
   ${outilsPanel(m)}
@@ -5803,30 +5806,53 @@ function cvDe(j){ /* CV enregistré ; à défaut, ce que dit la fiche de recense
 function cvScore(cv){ const p = [cv.titre, cv.profil, cv.formations.length, cv.experiences.length, cv.competences, cv.langues].filter(Boolean).length; return Math.round(p / 6 * 100); }
 const cvPeutModifier = () => CAN();
 
-function vCV(){
+/* Liste des CV (recherche, filtres, tableau) : menu « CV des jeunes » et modules des commissions de CV_MODULES. */
+function cvSelection(){
   const F = S.filters, q = (F.cvq || "").toLowerCase();
   const J = all().map(j => ({ j, cv:cvDe(j) })).map(x => ({ ...x, sc:cvScore(x.cv) }));
   const rows = J.filter(({ j, cv, sc }) => (!q || [j.id, j.nom, j.prenoms, cv.titre, cv.competences, j.specialite, j.activite, residenceDe(j)].join(" ").toLowerCase().includes(q))
     && sitFiltre(j, F.cvsit)
     && (!F.cvst || (F.cvst === "complet" ? sc === 100 : F.cvst === "incomplet" ? sc < 100 : F.cvst === "jeune" ? cv.majPar === "jeune" : F.cvst === "fichier" ? !!cv.fichier : true)));
+  return { J, rows };
+}
+function cvOutils(n, total){
+  const F = S.filters;
+  return `<div class="toolbar">
+    <input type="search" id="q-cvq" placeholder="Nom, métier, compétence, ville…" value="${esc(F.cvq || "")}" aria-label="Rechercher un CV">
+    <select id="cvsit" class="field" aria-label="Situation"><option value="">Toutes situations</option>${SITS().map(([k, l]) => `<option value="${k}" ${F.cvsit === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <select id="cvst" class="field" aria-label="État du CV"><option value="">Tous les CV</option>${[["incomplet", "À compléter"], ["complet", "Complets"], ["jeune", "Remplis par le jeune"], ["fichier", "Avec un fichier joint"]].map(([k, l]) => `<option value="${k}" ${F.cvst === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <span class="num" style="color:var(--muted);font-size:.88rem">${n} sur ${total}</span></div>`;
+}
+const cvTableau = rows => `<div class="table-wrap"><table><thead><tr><th>Jeune</th><th>Situation</th><th>Titre du CV</th><th>Avancement</th><th>Mis à jour</th><th></th></tr></thead><tbody>
+  ${rows.map(({ j, cv, sc }) => `<tr class="rowlink" tabindex="0" data-cv="${esc(j.id)}"><td><div class="who">${avatar(j, "m")}<div><b>${esc(full(j))}</b><span class="mono">${esc(j.id)}</span></div></div></td>
+    <td>${sitChip(j)}</td><td>${esc(cv.titre || "—")}${residenceDe(j) ? `<div class="sub2">${esc(residenceDe(j))}</div>` : ""}</td>
+    <td style="min-width:120px"><div class="cv-bar"><i style="width:${sc}%"></i></div><span class="sub2">${sc} %${cv.fichier ? " · fichier joint" : ""}</span></td>
+    <td class="num" style="white-space:nowrap">${cv.majLe ? esc(fmtDate(cv.majLe.slice(0, 10))) + `<div class="sub2">${cv.majPar === "jeune" ? "par le jeune" : "par le bureau"}</div>` : `<span class="sub2">pas encore</span>`}</td>
+    <td><button class="btn ghost" data-cv="${esc(j.id)}">Voir le CV</button></td></tr>`).join("") || `<tr><td colspan="6"><div class="empty-state">Aucun CV ne correspond à ces critères.</div></td></tr>`}
+  </tbody></table></div>`;
+/* 28/12/2026 : les CV s'affichent dans le module de ces deux commissions. Seuls les comptes qui ont le menu « CV des jeunes » les voient. */
+const CV_MODULES = ["C:Emploi-Formation et Entrepreneuriat", "C:Mentorat et Insertion"], CV_MOD_MAX = 6;
+function cvPanel(m){
+  if (!CV_MODULES.includes(m.k) || !allowed("cv")) return "";
+  const { J, rows } = cvSelection(), rempli = x => x.cv.existe || x.cv.fichier ? 1 : 0;
+  rows.sort((a, b) => rempli(b) - rempli(a) || b.sc - a.sc || full(a.j).localeCompare(full(b.j), "fr"));
+  const nb = J.filter(rempli).length, tout = !!S.filters.cvtout, L = tout ? rows : rows.slice(0, CV_MOD_MAX);
+  return `<div class="panel cv-mod"><h3>CV des jeunes</h3>
+    ${J.length ? `<p class="sub2" style="margin:-4px 0 10px">${nb ? `${nb} CV rempli${nb > 1 ? "s" : ""} sur ${plural(J.length, "jeune")} recensé${J.length > 1 ? "s" : ""}, affiché${nb > 1 ? "s" : ""} en premier.` : "Aucun CV n'est encore rempli."} Pour les autres, l'aperçu reprend la fiche de recensement. Ces CV sont confidentiels.</p>
+    ${cvOutils(rows.length, J.length)}
+    ${cvTableau(L)}
+    ${rows.length > CV_MOD_MAX ? `<p style="margin:10px 0 0"><button type="button" class="btn ghost" data-cvtout="1">${tout ? "Réduire la liste" : `Afficher les ${rows.length} CV`}</button></p>` : ""}` : `<p class="muted-p">Aucun jeune recensé pour l'instant : les CV se créent à partir du recensement.</p>`}</div>`;
+}
+function vCV(){
+  const { J, rows } = cvSelection();
   const complets = J.filter(x => x.sc === 100).length, parJeune = J.filter(x => x.cv.majPar === "jeune").length;
   const corb = S.mod.corbeille && S.mod.corbeille.get(CV_CORB), nbS = corb ? new Set([...(corb.items || []), ...(corb.pjs || [])].map(x => x.id)).size : 0;
   const bandeau = corb && nbS && !corb.restaureLe && peutRestaurerCV() ? `<div class="panel" style="margin-bottom:14px"><p style="margin:0"><b>${nbS} CV supprimé${nbS > 1 ? "s" : ""} le 27/12/2026</b> à la demande du concepteur du site. Une copie est gardée. <button class="btn ghost" id="cvRestaurer">Restaurer</button></p></div>` : "";
   return `<section class="view">${bandeau}
   <div class="view-head"><div><h2>CV des jeunes</h2><p>Un CV pour chaque jeune recensé, qu'il soit élève, étudiant, en activité ou sans emploi. Il reprend sa fiche de recensement ; le bureau le complète ici, et le jeune peut le remplir lui-même depuis « Ma situation », bouton « Mon CV ». Les CV ne sont jamais publics.</p></div></div>
   ${J.length ? `<div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>Jeunes recensés</span><b>${J.length}</b></div><div class="kpi"><span>CV complets</span><b>${complets}</b></div><div class="kpi"><span>Remplis par le jeune</span><b>${parJeune}</b></div></div>
-  <div class="toolbar">
-    <input type="search" id="q-cvq" placeholder="Nom, métier, compétence, ville…" value="${esc(F.cvq || "")}" aria-label="Rechercher un CV">
-    <select id="cvsit" class="field" aria-label="Situation"><option value="">Toutes situations</option>${SITS().map(([k, l]) => `<option value="${k}" ${F.cvsit === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-    <select id="cvst" class="field" aria-label="État du CV"><option value="">Tous les CV</option>${[["incomplet", "À compléter"], ["complet", "Complets"], ["jeune", "Remplis par le jeune"], ["fichier", "Avec un fichier joint"]].map(([k, l]) => `<option value="${k}" ${F.cvst === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-    <span class="num" style="color:var(--muted);font-size:.88rem">${rows.length} sur ${J.length}</span></div>
-  <div class="table-wrap"><table><thead><tr><th>Jeune</th><th>Situation</th><th>Titre du CV</th><th>Avancement</th><th>Mis à jour</th><th></th></tr></thead><tbody>
-  ${rows.map(({ j, cv, sc }) => `<tr class="rowlink" tabindex="0" data-cv="${esc(j.id)}"><td><div class="who">${avatar(j, "m")}<div><b>${esc(full(j))}</b><span class="mono">${esc(j.id)}</span></div></div></td>
-    <td>${sitChip(j)}</td><td>${esc(cv.titre || "—")}${residenceDe(j) ? `<div class="sub2">${esc(residenceDe(j))}</div>` : ""}</td>
-    <td style="min-width:120px"><div class="cv-bar"><i style="width:${sc}%"></i></div><span class="sub2">${sc} %${cv.fichier ? " · fichier joint" : ""}</span></td>
-    <td class="num" style="white-space:nowrap">${cv.majLe ? esc(fmtDate(cv.majLe.slice(0, 10))) + `<div class="sub2">${cv.majPar === "jeune" ? "par le jeune" : "par le bureau"}</div>` : `<span class="sub2">pas encore</span>`}</td>
-    <td><button class="btn ghost" data-cv="${esc(j.id)}">Voir le CV</button></td></tr>`).join("") || `<tr><td colspan="6"><div class="empty-state">Aucun CV ne correspond à ces critères.</div></td></tr>`}
-  </tbody></table></div>` : `<div class="panel"><div class="empty-state"><h3>Aucun jeune recensé</h3><span>Les CV se créent à partir du recensement : recensez d'abord les jeunes.</span></div></div>`}
+  ${cvOutils(rows.length, J.length)}
+  ${cvTableau(rows)}` : `<div class="panel"><div class="empty-state"><h3>Aucun jeune recensé</h3><span>Les CV se créent à partir du recensement : recensez d'abord les jeunes.</span></div></div>`}
   </section>`;
 }
 
@@ -8630,6 +8656,7 @@ document.addEventListener("click", e => {
   if (t.dataset.new !== undefined) { openForm(t.dataset.new); return; }
   if (t.dataset.fiche) { openFiche(t.dataset.fiche); return; }
   if (t.dataset.cv) { openCV(t.dataset.cv); return; }
+  if (t.dataset.cvtout) { S.filters.cvtout = !S.filters.cvtout; render(); return; }
   if (t.dataset.rdia) { S.filters.rdia = S.filters.rdia === t.dataset.rdia ? "" : t.dataset.rdia; render(); return; }
   if (t.dataset.rpaysf) { S.filters.rpays = S.filters.rpays === t.dataset.rpaysf ? "" : t.dataset.rpaysf; S.filters.rdia = ""; render(); return; }
   if (t.dataset.show) { const b = S.binomes.get(t.dataset.show); if (b) { closeLayer(); S.shown = b; S.lastMsg = null; go("tirage"); } return; }
@@ -8729,7 +8756,7 @@ document.addEventListener("click", e => {
     journal("Effacement", `Effacement de toutes les données locales (${plural(nj, "jeune")}, ${plural(nb, "binôme")}). L'historique est conservé.`); render(); });
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#layer").innerHTML) closeLayer();
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr.rowlink")) { e.preventDefault(); if (e.target.dataset.eleve) ficheEleve(e.target.dataset.eleve); else openFiche(e.target.dataset.fiche); } });
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr.rowlink")) { e.preventDefault(); if (e.target.dataset.eleve) ficheEleve(e.target.dataset.eleve); else if (e.target.dataset.cv) openCV(e.target.dataset.cv); else openFiche(e.target.dataset.fiche); } });
 document.addEventListener("input", e => { const id = e.target.id || "";
   if (["kq", "rq", "hq", "fs", "as", "cs", "gq", "sq"].includes(id)) { S.filters[id] = e.target.value; render(); } else if (id.startsWith("q-")) { S.filters[id.slice(2)] = e.target.value; render(); } });
 document.addEventListener("change", async e => {
@@ -9220,7 +9247,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261227170500";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261228110000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
