@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Annonces — Jeunesse d'Assomlan</title>
-<meta name="description" content="Les annonces de la jeunesse d'Assomlan : réunions, activités, emplois, stages et formations.">
-<meta property="og:title" content="Annonces — Jeunesse d'Assomlan"><meta property="og:description" content="Les annonces de la jeunesse d'Assomlan : réunions, activités, emplois, stages et formations."><meta property="og:image" content="photos/plage-assomlan-1.jpg">
+<meta name="description" content="Les événements à venir de la jeunesse d'Assomlan : dates, heures et lieux.">
+<meta property="og:title" content="Annonces — Jeunesse d'Assomlan"><meta property="og:description" content="Les événements à venir de la jeunesse d'Assomlan : dates, heures et lieux."><meta property="og:image" content="photos/plage-assomlan-1.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 :root{--lagune:#0D5C63;--nuit:#16324A;--ocre:#E6A04A;--bg:#F3F6F5;--card:#fff;--fg:#13252B;--mut:#5A6B70;--line:#D3DEDD;--ok:#1E7A4A;--okbg:#DDF1E5;--bad:#A3261A;--badbg:#F8DEDA}
@@ -78,13 +78,14 @@ select{font:16px "Source Sans 3",system-ui;padding:10px 12px;border:1px solid va
 .opt{display:flex;align-items:center;gap:10px;font-weight:500;border:1px solid var(--line);border-radius:3px;padding:8px 12px;margin:0 0 8px}
 a.bt{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:3px;background:var(--lagune);color:#fff;font-weight:700;text-decoration:none}a.bt.wa{background:#1E8E4E}
 </style>
+<style data-actu>.eng article{color:var(--fg)}</style>
 </head>
 <body>
-<header><div class="w"><div><img src="logo/logo-192.png" width="64" height="64" alt="Logo de la jeunesse d'Assomlan" style="display:block;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff;margin:0 auto 10px"><span class="kick">Jeunesse d'Assomlan · Travail — Honneur — Unité</span><h1>Annonces</h1><p>Toutes les annonces de la jeunesse d'Assomlan</p></div></div></header>
+<header><div class="w"><div><img src="logo/logo-192.png" width="64" height="64" alt="Logo de la jeunesse d'Assomlan" style="display:block;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff;margin:0 auto 10px"><span class="kick">Jeunesse d'Assomlan · Travail — Honneur — Unité</span><h1>Annonces</h1><p>Les événements à venir de la jeunesse d'Assomlan</p></div></div></header>
 <main class="w">
 <div class="filt" id="filt"></div><div id="liste"><section class="card"><p class="note">Chargement…</p></section></div>
 </main>
-<footer class="sf"><b>Jeunesse d'Assomlan</b> · Assomlan, S/P d'Adiaké, Côte d'Ivoire<br><a href="./" style="color:#F2C58A">Site de la jeunesse</a> · <a href="promis.html" style="color:#F2C58A">Promis, tenu</a> · <a href="diaspora.html" style="color:#F2C58A">Diaspora</a> · <a href="idees.html" style="color:#F2C58A">Idées et sondages</a> · <a href="annonces.html" style="color:#F2C58A">Annonces</a></footer>
+<footer class="sf"><b>Jeunesse d'Assomlan</b> · Assomlan, S/P d'Adiaké, Côte d'Ivoire<br><a href="./" style="color:#F2C58A">Site de la jeunesse</a> · <a href="promis.html" style="color:#F2C58A">Promis, tenu</a> · <a href="diaspora.html" style="color:#F2C58A">Diaspora</a> · <a href="idees.html" style="color:#F2C58A">Idées et sondages</a> · <a href="informations.html" style="color:#F2C58A">Informations</a> · <a href="annonces.html" style="color:#F2C58A">Annonces</a></footer>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -99,15 +100,18 @@ const ok = !!(window.FIREBASE_CONFIG && window.firebase);
 const app = ok ? firebase.initializeApp(window.FIREBASE_CONFIG) : null, fs = ok ? app.firestore() : null;
 const lire = async id => { try { const s = await fs.doc("public/" + id).get(); return s.exists ? s.data() : null; } catch(e) { return null; } };
 const lien = location.origin + location.pathname;
-const CAT = ["Urgent", "Réunion", "Activité", "Emploi et stage", "Formation", "Information"]; let L = [], f = "";
-const dessine = () => { const V = L.filter(a => !f || a.categorie === f);
-  $("filt").innerHTML = L.length ? `<button aria-pressed="${!f}" data-c="">Toutes</button>` + CAT.filter(c => L.some(a => a.categorie === c)).map(c => `<button aria-pressed="${f === c}" data-c="${esc(c)}">${esc(c)}</button>`).join("") : "";
-  document.querySelectorAll("#filt button").forEach(b => b.onclick = () => { f = b.dataset.c; dessine(); });
-  $("liste").innerHTML = V.length ? `<div class="eng">${V.map(a => `<article class="${a.categorie === "Urgent" ? "re" : a.epingle ? "co" : "ok"}"><div class="t"><span class="pill ${a.categorie === "Urgent" ? "re" : a.categorie === "Emploi et stage" ? "av" : "co"}">${esc(a.categorie)}</span>${a.epingle ? ' <span class="pill av">Épinglée</span>' : ""}<h3>${esc(a.titre)}</h3><div class="m">${fmt(a.le)} · ${esc(a.par)}${a.fin ? " · jusqu'au " + fmt(a.fin) : ""}</div><p style="white-space:pre-line;margin:8px 0 0">${esc(a.texte)}</p>${a.lien ? `<p style="margin:8px 0 0"><a href="${esc(a.lien)}" target="_blank" rel="noopener">${esc(a.lien)}</a></p>` : ""}<p style="margin:10px 0 0"><a class="bt wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("📣 " + a.titre + "\n\n" + a.texte + "\n\n" + lien)}">Partager sur WhatsApp</a></p></div></article>`).join("")}</div>`
-    : `<section class="card"><p>Aucune annonce pour le moment. Revenez bientôt.</p></section>`; };
+const sur = u => /^https?:\/\//i.test(u || "") ? u : "";
+/* Annonces rédigées et événements à venir enregistrés dans le site, sans doublon ; le dernier annoncé en premier. Même règle que partageActu (index.html). */
+const cle = x => String(x.titre || "").toLowerCase().replace(/\s+/g, " ").trim() + "|" + String(x.date || "").slice(0, 10);
+const cree = id => { const m = /^ACT-([0-9A-Z]{8})[0-9A-Z]{1,4}$/.exec(id || ""), n = m ? parseInt(m[1], 36) : 0; return n > Date.UTC(2026, 0, 1) && n < Date.now() + 864e5 ? new Date(n).toISOString() : /^ACT-REPRISE/.test(id || "") ? "2026-12-25T00:00:00.000Z" : ""; };
+const dessine = L => { const auj = new Date(new Date().toISOString().slice(0, 10) + "T12:00:00");
+  $("liste").innerHTML = L.length ? `<div class="eng">${L.map(a => { const n = a.date ? Math.round((new Date(a.date + "T12:00:00") - auj) / 864e5) : 0, quand = a.date ? fmt(a.date) + (a.heure ? " à " + a.heure.replace(":", "h") : "") + (a.lieu ? " · " + a.lieu : "") : "";
+    return `<article class="${a.epingle ? "co" : "ok"}">${a.f ? `<img src="photos/moyen/${esc(a.f)}.jpg" alt="" loading="lazy">` : ""}<div class="t"><span class="pill co">${n === 1 ? "Demain" : n > 1 ? "Dans " + n + " jours" : "À venir"}</span>${a.epingle ? ' <span class="pill av">Épinglée</span>' : ""}<h3>${esc(a.titre)}</h3>${quand ? `<div class="m"><b>${esc(quand)}</b></div>` : ""}<div class="m">${esc(a.rub || "")}${a.le ? (a.rub ? " · " : "") + "annoncé le " + fmt(a.le) : ""}</div>${a.texte ? `<p style="white-space:pre-line;margin:8px 0 0">${esc(a.texte)}</p>` : ""}${sur(a.lien) ? `<p style="margin:8px 0 0;overflow-wrap:anywhere"><a href="${esc(a.lien)}" target="_blank" rel="noopener">${esc(a.lien)}</a></p>` : ""}<p style="margin:10px 0 0"><a class="bt wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("📣 " + a.titre + (quand ? "\n🗓 " + quand : "") + (a.texte ? "\n\n" + a.texte : "") + "\n\n" + lien)}">Partager sur WhatsApp</a></p></div></article>`; }).join("")}</div>`
+    : `<section class="card"><p>Aucun événement à venir pour le moment. Revenez bientôt.</p></section>`; };
 (async () => { if (!ok) { $("liste").innerHTML = `<section class="card"><p>Le service est momentanément indisponible.</p></section>`; return; }
-  const P = await lire("annonces"), auj = new Date().toISOString().slice(0, 10);
-  L = ((P && P.liste) || []).filter(a => !a.fin || a.fin >= auj); dessine(); })();
+  const [P, Q] = await Promise.all([lire("annonces"), lire("evenements")]), auj = new Date().toISOString().slice(0, 10), E = ((Q && Q.liste) || []).filter(e => e.date), pris = new Set();
+  const A = ((P && P.liste) || []).map(a => { const e = E.find(x => x.id === a.act) || E.find(x => cle(x) === cle(a)); if (e) pris.add(e.id); return { ...a, date:e ? e.date : a.date, heure:(e && e.heure) || a.heure, lieu:(e && e.lieu) || a.lieu, f:e ? e.f : "", rub:a.categorie }; });
+  dessine([...A.filter(a => !a.date || a.date > auj), ...E.filter(e => e.date > auj && !pris.has(e.id)).map(e => ({ ...e, le:cree(e.id) }))].sort((a, b) => (!!b.epingle - !!a.epingle) || String(b.le || "").localeCompare(String(a.le || "")))); })();
 }
 </script>
 </body>
