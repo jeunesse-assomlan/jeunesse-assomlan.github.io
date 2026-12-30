@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261229065000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261230043000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -3127,10 +3127,10 @@ function openAccomp(id, jeuneId){
 }
 
 function openMembre(id){
-  const m = id ? S.mod.bureau.get(id) : { instance:"Bureau exécutif", poste:"Membre", depuis:today() };
+  const m = id ? S.mod.bureau.get(id) : { instance:"Bureau exécutif", poste:"Membre", depuis:today() }, occupes = postesOccupes(id);
   const err = sheet("fMbr", id ? "Modifier un membre" : "Ajouter un membre",
     fld("Instance", sel("mInst", INSTANCES, m.instance)) + fld("Poste ou qualité", `<input type="text" id="mPoste" list="dlPoste" value="${esc(posteAff(m))}"><datalist id="dlPoste">${POSTES.map(p => `<option value="${esc(fctAff(p))}">`).join("")}<option value="Sage"><option value="Notable"></datalist>`)
-    + fld("Jeune recensé (obligatoire pour être nommé au bureau ; laissez vide pour un poste « À désigner »)", jeuneOptions(m.jeuneId, j => !j.profVol), "full")
+    + fld("Jeune recensé (obligatoire pour être nommé au bureau ; laissez vide pour un poste « À désigner »)", jeuneOptions(m.jeuneId, j => !j.profVol && (j.id === m.jeuneId || !occupes.has(j.id))) + `<small>${AIDE_NOMMES}</small>`, "full")
     + fld("Nom et prénoms", inp("mNom", m.nom, "text", 'maxlength="120"')) + fld("Sexe", sel("mSexe", ["M", "F"], m.sexe, "—"))
     + fld("Commission", `<input type="text" id="mComm" list="dlComm" value="${esc(m.commission || "")}">${commList}`) + fld("Téléphone", inp("mTel", m.tel, "tel"))
     + fld("En fonction depuis", inp("mDep", m.depuis, "date"))
@@ -3145,7 +3145,7 @@ function openMembre(id){
     if (!val("xJeune") && !["Conseil des sages"].includes(val("mInst")) && !["Sage", "Notable", "Doyen"].includes(val("mPoste"))) { if (val("mNom") && val("mNom") !== VACANT) return err("Pour être nommé au bureau, un jeune doit d'abord être recensé. Recensez-le, puis choisissez-le dans la liste « Jeune recensé ». Sinon, laissez le poste « À désigner »."); $("#mNom").value = VACANT; }
     if (!val("mNom")) return err("Indiquez le nom du membre.");
     const d = { ...m, id:m.id || uid("MBR"), instance:val("mInst"), poste:posteInterne(val("mPoste"), val("mInst"), val("mComm")), jeuneId:val("xJeune"), nom:val("mNom"), sexe:val("mSexe"), commission:val("mComm"), tel:val("mTel"), depuis:val("mDep"), vacant:!val("mNom") || val("mNom") === VACANT, opposition:val("mInst") === "Commissaires aux comptes" && $("#mOpp").checked, cree:m.cree || new Date().toISOString() };
-    { const ea = verifAffMembre(d); if (ea) return err(ea); }
+    { const ea = (d.jeuneId !== (m.jeuneId || "") && dejaNomme(d.jeuneId, id)) || verifAffMembre(d); if (ea) return err(ea); }
     try { await saveDoc("bureau", d, "Bureau", id ? `Membre mis à jour : ${d.nom}, ${d.poste} (${d.instance}).` : `${d.nom} nommé(e) ${d.poste.toLowerCase()} — ${d.instance}${d.commission ? `, ${d.commission}` : ""}.`); await lierAffMembre(d); } catch(x) { err(errText(x)); } };
 }
 
@@ -4028,14 +4028,16 @@ async function lierAffMembre(d){
 function openAffecter(k){
   const m = MODK[k]; if (!m || !CAN()) return;
   const lib = j => { const a = affectationDe(j.id).filter(x => x !== k); return a.length ? ` — déjà : ${a.map(modLabel).join(", ")}` : ""; };
-  const opts = all().filter(j => j.affectation !== k).sort((a, b) => full(a).localeCompare(full(b), "fr"));
+  const OC = postesOccupes(), nommeAilleurs = j => { const o = OC.get(j.id); return !!o && modOfMembre(o) !== k; };
+  const opts = all().filter(j => j.affectation !== k && !nommeAilleurs(j)).sort((a, b) => full(a).localeCompare(full(b), "fr"));
   const err = sheet("fAff", `Affecter un jeune — ${esc(modLabel(k))}`,
-    `<p class="full sub2" style="margin:0">Un jeune appartient à <b>une seule</b> commission <b>ou</b> à <b>un seul</b> poste stratégique. S'il est déjà affecté ailleurs, il faut le transférer : il quittera alors son affectation précédente.</p>`
+    `<p class="full sub2" style="margin:0">Un jeune appartient à <b>une seule</b> commission <b>ou</b> à <b>un seul</b> poste stratégique. S'il est déjà affecté ailleurs, il faut le transférer : il quittera alors son affectation précédente. Les jeunes déjà nommés à un autre poste n'apparaissent pas.</p>`
     + fld("Jeune recensé", `<select id="afJ"><option value="">— Choisir un jeune recensé —</option>${opts.map(j => `<option value="${esc(j.id)}">${esc(full(j))} (${esc(j.id)})${esc(lib(j))}</option>`).join("")}</select>`, "full")
     + `<label class="full" style="display:flex;gap:10px;align-items:center" id="afTrWrap" hidden><input type="checkbox" id="afTr"> <span id="afTrTxt"></span></label>`);
   $("#afJ").onchange = () => { const j = S.jeunes.get(val("afJ")), a = j ? affectationDe(j.id).filter(x => x !== k) : []; $("#afTrWrap").hidden = !a.length; $("#afTr").checked = false; $("#afTrTxt").textContent = a.length ? `Transférer ce jeune : il quitte « ${a.map(modLabel).join(", ")} » et rejoint « ${modLabel(k)} ».` : ""; };
   $("#fAff").onsubmit = async ev => { ev.preventDefault(); if (!CAN()) return;
     const j = S.jeunes.get(val("afJ")); if (!j) return err("Choisissez le jeune à affecter.");
+    { const o = postesOccupes().get(j.id); if (o && modOfMembre(o) !== k) return err(dejaNomme(j.id)); }
     const a = affectationDe(j.id).filter(x => x !== k);
     const e = affectationsPersonnes().get(j.id), postes = e ? [...e.mods].filter(([x, via]) => x !== k && via !== "Affectation") : [];
     if (postes.length) return err(`${full(j)} occupe déjà la fonction « ${postes[0][1]} » (${modLabel(postes[0][0])}). Modifiez d'abord le bureau avant de l'affecter ailleurs.`);
@@ -5478,7 +5480,13 @@ async function syncCompteNom(jid, docs){
   rec.statutPar = S.session.nom; rec.statutLe = new Date().toISOString();
   await Store.putCompte(rec); S.comptes.set(rec.id, rec);
   journal("Comptes", `Compte de ${c.nom} (${c.identifiant}) : statut « ${p.l} » appliqué après nomination.`); return p.l; }
-async function nommer(b, jid, depuis){
+/* Valdez (30/12/2026) : un jeune déjà nommé à un poste n'est plus proposé pour un autre poste. sauf = fiche du poste en cours de modification. */
+const postesOccupes = sauf => new Map(postesNom().filter(x => x.id !== sauf && !x.vacant && x.jeuneId).map(x => [x.jeuneId, x]));
+const dejaNomme = (jid, sauf) => { const o = jid && postesOccupes(sauf).get(jid); return o ? `${full(S.jeunes.get(jid)) || o.nom} occupe déjà le poste « ${posteAff(o)}${o.commission ? " — " + o.commission : ""} ». Pour le déplacer, utilisez « Changer de poste » sur sa ligne dans Nomination.` : ""; };
+const AIDE_NOMMES = "Les jeunes déjà nommés à un poste n'apparaissent pas. Pour déplacer un jeune, utilisez « Changer de poste » sur sa ligne dans Nomination.";
+/* de = poste que le jeune quitte (« Changer de poste ») ; sans lui, un jeune déjà nommé est refusé. */
+async function nommer(b, jid, depuis, de){
+  if (jid && jid !== b.jeuneId) { const o = postesOccupes(b.id).get(jid); if (o && !(de && o.id === de)) throw new Error(dejaNomme(jid, b.id)); }
   if (b.virtuel) { b = { ...b, id:uid("BUR"), cree:new Date().toISOString(), origine:"Nomination" }; delete b.virtuel; }
   const j = jid ? S.jeunes.get(jid) : null, now = new Date().toISOString(), avant = b.jeuneId && !b.vacant ? b.jeuneId : "";
   const ancien = jid ? postesNom().find(x => x.id !== b.id && x.jeuneId === jid && !x.vacant) : null;
@@ -5488,6 +5496,7 @@ async function nommer(b, jid, depuis){
   if (ancien) await Store.putDoc("bureau", vide(ancien), true);
   await Store.putDoc("bureau", nd, true);
   journal("Bureau", j ? `${cleDuDoc(b) === "president" ? `[Nomination du président par ${moi().nom}] ` : ""}${full(j)} nommé(e) ${posteAff(b).toLowerCase()}${b.commission ? " — commission " + b.commission : ""} (${b.instance})${ancien ? `, à la place de son poste de ${posteAff(ancien).toLowerCase()}` : ""}.` : `Poste ${posteAff(b).toLowerCase()}${b.commission ? " — commission " + b.commission : ""} : nomination retirée, poste à désigner.`);
+  if (ancien && j.affectation && j.affectation === modOfMembre(ancien)) await Store.putJeune({ ...j, affectation:modOfMembre(nd) || "", modifie:now });
   const msgs = []; for (const x of [...new Set([jid, avant].filter(Boolean))]) { const r = await syncCompteNom(x, docs); if (r) msgs.push(r); }
   return msgs; }
 function vNomination(){
@@ -5497,7 +5506,7 @@ function vNomination(){
     return `<tr><td><b>${esc(posteAff(b))}</b>${b.instance === "Commission Discipline et Civisme" ? ` <span class="sub2">— Discipline et Civisme</span>` : ""}${estSage(b) ? `<div class="sub2">désigné par la jeunesse et les notables (page Bureau)</div>` : nomReserve(b) ? `<div class="sub2">nommé par le président ou le concepteur du site</div>` : ""}${liensPoste(b)}</td>
       <td>${b.vacant || !b.jeuneId ? `<span class="chip warn">À désigner</span>` : `<b>${esc(b.nom)}</b><div class="sub2 mono">${esc(b.jeuneId)}${b.depuis ? ` · depuis le ${fmtDate(b.depuis)}` : ""}</div>`}</td>
       <td style="font-size:.84rem">${b.vacant || !b.jeuneId ? `<span class="sub2">—</span>` : c ? `${esc(c.identifiant)} · ${esc(posteLib(c))}` : `<span class="chip full">pas de compte</span>${canDonnerCompte() ? ` <button class="lnkbtn" data-nomcpt="${esc(b.jeuneId)}">Donner un compte</button>` : ""}`}</td>
-      <td style="white-space:nowrap">${pe ? `<button class="btn ghost" data-nomer="${esc(b.id)}">${b.vacant ? "Nommer" : "Changer"}</button>${!b.vacant ? ` <button class="btn ghost" data-nomret="${esc(b.id)}">Retirer</button>` : ""}` : ""}${pe && p && p.aj && !p.uniq && !b.vacant && b.id === (B.filter(x => cleDuDoc(x) === k).slice(-1)[0] || {}).id && !B.some(x => cleDuDoc(x) === k && x.vacant) ? ` <button class="btn ghost" data-pstplace="${esc(k)}">+ Titulaire</button>` : ""}</td></tr>`; };
+      <td style="white-space:nowrap">${pe ? `<button class="btn ghost" data-nomer="${esc(b.id)}">${b.vacant ? "Nommer" : "Remplacer"}</button>${!b.vacant && b.jeuneId ? ` <button class="btn ghost" data-nomchg="${esc(b.id)}">Changer de poste</button>` : ""}${!b.vacant ? ` <button class="btn ghost" data-nomret="${esc(b.id)}">Retirer</button>` : ""}` : ""}${pe && p && p.aj && !p.uniq && !b.vacant && b.id === (B.filter(x => cleDuDoc(x) === k).slice(-1)[0] || {}).id && !B.some(x => cleDuDoc(x) === k && x.vacant) ? ` <button class="btn ghost" data-pstplace="${esc(k)}">+ Titulaire</button>` : ""}</td></tr>`; };
   const table = L => `<div class="table-wrap"><table><thead><tr><th>Poste</th><th>Titulaire</th><th>Compte de connexion</th><th></th></tr></thead><tbody>${L.map(ligne).join("") || `<tr><td colspan="4"><span class="sub2">Aucun poste.</span></td></tr>`}</tbody></table></div>`;
   const ordre = b => { const i = STATUTS_POSTE.findIndex(p => p.k === cleDuDoc(b)); return i < 0 ? 999 : i; }, trie = L => L.slice().sort((x, y) => ordre(x) - ordre(y));
   const grp = (t, L0) => { const L = trie(L0); return L.length ? `<div class="panel"><h3>${esc(t)}</h3>${table(L)}</div>` : ""; };
@@ -5522,30 +5531,34 @@ function vNomination(){
   </section>`; }
 const canDonnerCompte = () => S.canWrite && (isPresident() || delivre(monCompte()));
 function openNommer(b, jidPre){
-  const occupes = new Map(postesNom().filter(x => !x.vacant && x.jeuneId).map(x => [x.jeuneId, x]));
-  const err = sheet("fNom", b.vacant ? `Nommer : ${esc(posteAff(b))}` : `Changer : ${esc(posteAff(b))}`,
+  const occupes = postesOccupes(b.id), actuel = b.vacant ? "" : b.jeuneId;
+  const err = sheet("fNom", b.vacant ? `Nommer : ${esc(posteAff(b))}` : `Remplacer : ${esc(posteAff(b))}`,
     `<p class="full" style="margin:0">${esc(b.instance)}${b.commission ? ` · commission ${esc(b.commission)}` : ""}${b.vacant ? "" : ` · titulaire actuel : <b>${esc(b.nom)}</b>`}</p>`
-    + fld("Jeune recensé", jeuneOptions(jidPre || (b.vacant ? "" : b.jeuneId), j => !j.profVol), "full")
+    + fld("Jeune recensé", jeuneOptions(jidPre || actuel, j => !j.profVol && (j.id === actuel || !occupes.has(j.id))) + `<small>${AIDE_NOMMES}</small>`, "full")
     + `<p class="full sub2" id="nomInfo" style="margin:0"></p>` + fld("En fonction depuis", inp("nomDep", b.vacant ? today() : (b.depuis || today()), "date")), "", false);
-  const info = () => { const jid = val("xJeune"), o = occupes.get(jid), c = compteDe(jid), p = SPK[cleDuDoc(b)];
-    $("#nomInfo").innerHTML = !jid ? "" : [o && o.id !== b.id ? `Ce jeune occupe déjà le poste « ${esc(posteAff(o))}${o.commission ? " — " + esc(o.commission) : ""} », qui redeviendra « À désigner ».` : "",
-      c ? (jid === FICHE_CONCEPTEUR || c.role === "president" ? "Son compte garde ses accès actuels." : `Son compte (${esc(c.identifiant)}) recevra le statut « ${esc(p ? p.l : posteAff(b))} ».`) : "Ce jeune n'a pas encore de compte : il ne pourra se connecter qu'après « Donner un compte »."].filter(Boolean).join(" "); };
+  const info = () => { const jid = val("xJeune"), c = compteDe(jid), p = SPK[cleDuDoc(b)];
+    $("#nomInfo").innerHTML = !jid ? "" : [c ? (jid === FICHE_CONCEPTEUR || c.role === "president" ? "Son compte garde ses accès actuels." : `Son compte (${esc(c.identifiant)}) recevra le statut « ${esc(p ? p.l : posteAff(b))} ».`) : "Ce jeune n'a pas encore de compte : il ne pourra se connecter qu'après « Donner un compte »."].filter(Boolean).join(" "); };
   $("#xJeune").onchange = info; info();
   $("#fNom").onsubmit = async ev => { ev.preventDefault(); if (!peutNommer(b)) return err("Seuls le président et le concepteur du site nomment le président, les vice-présidents et le secrétaire général.");
     const jid = val("xJeune"); if (!jid || !S.jeunes.has(jid)) return err("Choisissez un jeune recensé. S'il n'apparaît pas, recensez-le d'abord.");
     const go = async () => { try { const m = await nommer(b, jid, val("nomDep")); closeLayer(); toast("Nomination enregistrée." + (m.length ? " Compte mis à jour." : "")); render(); } catch(x) { err(errText(x)); } };
-    if (cleDuDoc(b) === "president") { const j = S.jeunes.get(jid);
+    confirmePresident(b, S.jeunes.get(jid), go); };
+}
+function confirmePresident(b, j, go){
+    if (cleDuDoc(b) === "president") {
       confirmBox("Changer le président de la jeunesse ?", `<p style="margin:0"><b>${esc(full(j))}</b> devient président de la jeunesse sur la page Bureau${b.vacant ? "" : ` à la place de <b>${esc(b.nom)}</b>`}. La nomination est inscrite dans l'historique.</p><p style="margin:8px 0 0">Les comptes de connexion ne changent pas d'eux-mêmes : le compte du président actuel garde ses droits jusqu'à la passation, faite ensuite dans « Comptes » (donner le statut « Président de la jeunesse » au compte du nouveau président).</p>`, "Nommer président", go); return; }
-    go(); };
+    go();
 }
-function openPosteJeune(jid){
+function openPosteJeune(jid, de){
   const j = S.jeunes.get(jid); if (!j) return; const V = postesNom().filter(b => b.vacant && peutNommer(b));
-  const err = sheet("fNomJ", `Nommer ${full(j)}`, `<label class="f full"><span>Poste à pourvoir</span><select id="nomPoste"><option value="">— Choisir —</option>${[...new Set(V.map(b => b.instance))].map(g => `<optgroup label="${esc(g)}">${V.filter(b => b.instance === g).map(b => `<option value="${esc(b.id)}">${esc(posteAff(b))}${b.commission ? " — " + esc(b.commission) : ""}</option>`).join("")}</optgroup>`).join("")}</select><small>Seuls les postes « À désigner » sont proposés. Pour remplacer un titulaire, utilisez « Changer » sur la ligne du poste.</small></label>` + fld("En fonction depuis", inp("nomDep", today(), "date")), "", false);
+  const err = sheet("fNomJ", de ? `Changer de poste : ${esc(full(j))}` : `Nommer ${esc(full(j))}`, `${de ? `<p class="full" style="margin:0">Poste actuel : <b>${esc(posteAff(de))}${de.commission ? " — " + esc(de.commission) : ""}</b>. Il redeviendra « À désigner ».</p>` : ""}<label class="f full"><span>${de ? "Nouveau poste" : "Poste à pourvoir"}</span><select id="nomPoste"><option value="">— Choisir —</option>${[...new Set(V.map(b => b.instance))].map(g => `<optgroup label="${esc(g)}">${V.filter(b => b.instance === g).map(b => `<option value="${esc(b.id)}">${esc(posteAff(b))}${b.commission ? " — " + esc(b.commission) : ""}</option>`).join("")}</optgroup>`).join("")}</select><small>Seuls les postes « À désigner » sont proposés. Pour remplacer un titulaire, utilisez « Remplacer » sur la ligne du poste.</small></label>` + fld("En fonction depuis", inp("nomDep", today(), "date")), "", false);
   $("#fNomJ").onsubmit = async ev => { ev.preventDefault(); const b = posteParId(val("nomPoste")); if (!b) return err("Choisissez un poste.");
-    try { const m = await nommer(b, jid, val("nomDep")); closeLayer(); toast("Nomination enregistrée." + (m.length ? " Compte mis à jour." : "")); render(); } catch(x) { err(errText(x)); } };
+    const go = async () => { try { const m = await nommer(b, jid, val("nomDep"), de && de.id); closeLayer(); toast((de ? "Changement de poste enregistré." : "Nomination enregistrée.") + (m.length ? " Compte mis à jour." : "")); render(); } catch(x) { err(errText(x)); } };
+    confirmePresident(b, j, go); };
 }
-document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-nomer],[data-nomret],[data-nomjeune],[data-nomcpt],[data-nomadd]"); if (!t || S.view !== "nomination") return;
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-nomer],[data-nomchg],[data-nomret],[data-nomjeune],[data-nomcpt],[data-nomadd]"); if (!t || S.view !== "nomination") return;
   if (t.dataset.nomer) { const b = posteParId(t.dataset.nomer); if (b && peutNommer(b)) openNommer(b); return; }
+  if (t.dataset.nomchg) { const b = S.mod.bureau.get(t.dataset.nomchg); if (b && !b.vacant && peutNommer(b)) openPosteJeune(b.jeuneId, b); return; }
   if (t.dataset.nomret) { const b = S.mod.bureau.get(t.dataset.nomret); if (!b || !peutNommer(b)) return;
     confirmBox("Retirer cette nomination ?", `<p style="margin:0"><b>${esc(b.nom)}</b> quitte le poste « ${esc(posteAff(b))}${b.commission ? " — " + esc(b.commission) : ""} », qui redevient « À désigner ». S'il n'a pas d'autre poste, son compte passe au rôle d'utilisateur (menus communs seulement).</p>`, "Retirer", async () => { await nommer(b, "", ""); toast("Nomination retirée."); render(); }); return; }
   if (t.dataset.nomjeune) { openPosteJeune(t.dataset.nomjeune); return; }
@@ -9401,7 +9414,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261229065000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261230043000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
