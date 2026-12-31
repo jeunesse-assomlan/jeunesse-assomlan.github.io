@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261230213000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261231100000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -1192,6 +1192,7 @@ dl.regles dt{font-weight:700;color:var(--lagune)} dl.regles dd{margin:0}
       <a href="#visites" data-v="visites"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="lbl">Visites du site</span></a>
       <a href="#finances" data-v="finances"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 9.5h.01M18 15.5h.01"/></svg><span class="lbl">Finances</span></a>
       <a href="#bureau" data-v="bureau"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/></svg><span class="lbl">Bureau</span></a>
+      <a href="#organigramme" data-v="organigramme"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="3" width="7" height="5" rx="1"/><rect x="2.5" y="16" width="7" height="5" rx="1"/><rect x="14.5" y="16" width="7" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span class="lbl">Organigramme</span></a>
       <a href="#nomination" data-v="nomination"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2"/><path d="M16 14l2 2 4-4"/></svg><span class="lbl">Nomination</span></a>
       <a href="#modules" data-v="modules"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">Commissions et postes</span><span class="count" id="cRet" hidden>0</span></a>
       <a href="#monmodule" data-v="monmodule" id="navMonMod" hidden><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="lbl">Mon module</span></a>
@@ -1448,7 +1449,7 @@ const SESSION_KEY = "mentorat-assomlan-session", SESSION_MAX_MIN = 30;
 /* Fonctions au sein du bureau : seules celles marquees « delivre » permettent, avec le statut d'administrateur, de delivrer les statuts. */
 const FONCTIONS = ["1er Vice-président", "2ème Vice-président", "3ème Vice-président", "4ème Vice-président", "Secrétaire général", "1er Secrétaire général adjoint", "2ème Secrétaire général adjoint", "3ème Secrétaire général adjoint", "Secrétaire général adjoint", "Trésorier", "Trésorier adjoint", "Porte-parole", "Porte-parole adjoint", "Commissaire aux comptes", "Commissaire adjoint aux comptes", "Responsable de commission", "Adjoint au responsable de commission", "Membre de commission", "Membre de la commission Discipline et Civisme", "Gestionnaire du site", "Membre de la jeunesse"];
 const FONCTIONS_DELIVRANTES = ["1er Vice-président", "2ème Vice-président", "3ème Vice-président", "4ème Vice-président", "Vice-président", "Secrétaire général"];
-const TOUTES_VUES = ["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","institutions","informations","annonces","parle","messagerie","analyse","visites","monmodule","soutien","historique","parametres","administration"];
+const TOUTES_VUES = ["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","organigramme","institutions","informations","annonces","parle","messagerie","analyse","visites","monmodule","soutien","historique","parametres","administration"];
 /* Fonctionnalites secondaires attribuables, une a une, aux utilisateurs. */
 const PERMS = [
   ["recensement", "Consulter le recensement, les fiches et les CV des jeunes", ["recensement", "actifs", "chomage", "cv", "cartes"]],
@@ -1467,7 +1468,7 @@ const PERM = Object.fromEntries(PERMS.map(([k, l, v]) => [k, { l, v }]));
 const PERMS_DEFAUT = ["recensement", "programme"];
 const PERM_DEP = { saisieActivites:"programme", saisieRencontres:"mentorat", saisieSoutien:"soutien" };
 const VIEWS_ROLE = {
-  controle:["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","institutions","informations","annonces","parle","messagerie","analyse","visites","monmodule","soutien","historique"],
+  controle:["tableau","recensement","actifs","chomage","accompagnements","tirage","binomes","programme","activites","finances","bureau","modules","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","organigramme","institutions","informations","annonces","parle","messagerie","analyse","visites","monmodule","soutien","historique"],
   admin:TOUTES_VUES, president:TOUTES_VUES
 };
 
@@ -1485,7 +1486,7 @@ const SAISIE_FONCTION = { "Secrétaire général adjoint":["activite"], "1er Sec
   "Trésorier":["finances"], "Trésorier adjoint":["finances"], "Porte-parole":["activite"], "Porte-parole adjoint":["activite"] };
 const vuesPoste = c => [...VUES_TOUS, ...((c && VUES_FONCTION[c.fonction || ""]) || [])];
 const saisiePoste = k => role() === "poste" && S.canWrite && ((SAISIE_FONCTION[(monCompte() || {}).fonction || ""]) || []).includes(k);
-const VUE_LIB = { institutions:"Portail des institutions", visites:"Visites du site", tableau:"Tableau de bord", programme:"Programme", bureau:"Bureau", informations:"Informations", annonces:"Annonces", evenements:"Événements", phototheque:"Photothèque", magazine:"Magazine", activites:"Activités", modules:"Commissions et postes (suivi des tâches)", bilan:"Bilan", finances:"Finances", communication:"Communication", historique:"Historique", monmodule:"Mon module" };
+const VUE_LIB = { organigramme:"Organigramme", institutions:"Portail des institutions", visites:"Visites du site", tableau:"Tableau de bord", programme:"Programme", bureau:"Bureau", informations:"Informations", annonces:"Annonces", evenements:"Événements", phototheque:"Photothèque", magazine:"Magazine", activites:"Activités", modules:"Commissions et postes (suivi des tâches)", bilan:"Bilan", finances:"Finances", communication:"Communication", historique:"Historique", monmodule:"Mon module" };
 const role = () => { if (!S.session) return null; const r = S.session.role; if (r === "admin") { const c = S.comptes.get(S.session.id); if (!accesTotal(c)) return roleEff(c) === "commission" ? "commission" : "poste"; } return r; };
 const isAdmin = () => role() === "admin" || role() === "president";
 const isPresident = () => role() === "president";
@@ -1505,7 +1506,7 @@ const vuesCommission = c => [...VUES_GENERALES, ...VUES_COMMISSION, ...(COMM_VUE
 const GENERALES_ACT = ["Assemblée générale", "Assemblée générale d'évaluation", "Festival de la Jeunesse"];
 const actDeMaComm = a => !!maComm() && (canonComm(a.responsable || "") === maComm() || a.responsable === porteurComm(maComm()) || piloteActivite(a) === "C:" + maComm());
 const actVisible = a => !maComm() || actDeMaComm(a) || GENERALES_ACT.includes(a.type);
-const allowed = v => { if (!S.session) return false; if (v === "institutions" || v === "informations" || v === "annonces" || v === "parle" || v === "messagerie" || v === "visites") return true; if (v === "analyse") return allowed("recensement"); if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
+const allowed = v => { if (!S.session) return false; if (v === "organigramme" || v === "institutions" || v === "informations" || v === "annonces" || v === "parle" || v === "messagerie" || v === "visites") return true; if (v === "analyse") return allowed("recensement"); if (v === "nomination") return isPresident() || delivre(monCompte()); if (role() === "utilisateur" && VUES_TOUS.includes(v)) return true; if (v === "monmodule") return !!monModule(); if (v === "evenements" || v === "phototheque" || v === "magazine") return true; if (role() === "commission") return vuesCommission(maComm()).includes(v); if (role() === "utilisateur") return v === "tableau" || permsDe(monCompte()).some(p => (PERM[p] ? PERM[p].v : []).includes(v)); if (role() === "poste") return vuesPoste(monCompte()).includes(v); if (role() === "controle") return [...VUES_TOUS, ...VUES_CONTROLE].includes(v); return (VIEWS_ROLE[role()] || []).includes(v); };
 
 /* ---------- niveau « Responsable de commission » (27/12/2026) ----------
    Enregistré comme rôle « commission » + fonction Responsable ou Adjoint : les comptes déjà créés suivent sans reprise, et les règles Firestore ne changent pas.
@@ -3866,7 +3867,7 @@ function vBureau(){
   const body = { composition:burComposition, attributions:burAttributions }[tab]();
   return `<section class="view">
   <div class="view-head"><div><h2>Bureau de la jeunesse</h2><p>Le bureau exécutif décide et coordonne, les postes stratégiques administrent, gèrent les fonds et communiquent, les commissions exécutent le programme ; la commission de contrôle et la commission Discipline et Civisme garantissent la régularité, le respect de la Charte et la cohésion.</p></div>
-    <div class="actions">${CAN() && (bureauManquant() || actionsManquantes()) ? `<button class="btn" id="btnChargerBureau">Charger la composition et le plan d'actions</button>` : ""}${allowed("modules") ? `<button class="btn" data-go="modules">Suivi des tâches ›</button>` : ""}${btnAdd("newMbr", "Ajouter un membre")}</div></div>
+    <div class="actions">${CAN() && (bureauManquant() || actionsManquantes()) ? `<button class="btn" id="btnChargerBureau">Charger la composition et le plan d'actions</button>` : ""}${allowed("modules") ? `<button class="btn" data-go="modules">Suivi des tâches ›</button>` : ""}<button class="btn" data-go="organigramme">Organigramme</button>${btnAdd("newMbr", "Ajouter un membre")}</div></div>
   <div class="kpis">
     <div class="kpi nuit"><span class="lab">Bureau exécutif</span><span class="val num">${pourvus(B)}/${B.length}</span><span class="hint">postes pourvus</span></div>
     <div class="kpi lag"><span class="lab">Postes stratégiques</span><span class="val num">${pourvus(PS) + pourvus(CA)}/${PS.length + CA.length}</span><span class="hint">postes pourvus</span></div>
@@ -6101,7 +6102,7 @@ function panneauDiaspora(J){
     ${L.length ? `<div class="dsp-l">${L.map(([p, n]) => `<button class="chip info" data-rpaysf="${esc(p)}">${esc(p)} · ${n}</button>`).join("")}</div>` : ""}</div>`;
 }
 
-const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","institutions","informations","annonces","parle","messagerie","analyse","visites","monmodule","soutien","historique","parametres","administration"];
+const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","organigramme","institutions","informations","annonces","parle","messagerie","analyse","visites","monmodule","soutien","historique","parametres","administration"];
 function route(){ let h = location.hash.replace("#", ""); if (h === "taches") { h = "modules"; history.replaceState(null, "", "#modules"); } /* ancien menu */ if (h === "modules" && S.view !== "modules" && !S.modCible) { S.filters.mod = undefined; S.filters.tstat = ""; S.filters.ecp = ""; } S.modCible = false; S.view = VIEWS.includes(h) ? h : "tableau"; render(); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", route);
 function go(v){ if (location.hash === "#" + v) route(); else location.hash = v; }
@@ -6222,7 +6223,7 @@ function render(){
   $("#banners").innerHTML = b ? `<div style="display:grid;gap:8px;margin-bottom:16px">${b}</div>` : "";
   if (!(S.loaded.jeunes && S.loaded.binomes)) { $("#app").innerHTML = `<p class="loading">Chargement des registres…</p>`; return; }
   const ae = document.activeElement, fid = ae && ae.id, pos = ae && ae.selectionStart;
-  if (!(S.view === "messagerie" && document.getElementById("msgFrame") && vMessagerie().includes("msgFrame"))) $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, nomination:vNomination, institutions:vInstitutions, informations:vInformations, annonces:vAnnonces, parle:vParle, messagerie:vMessagerie, analyse:vAnalyse, visites:vVisites, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
+  if (!(S.view === "messagerie" && document.getElementById("msgFrame") && vMessagerie().includes("msgFrame"))) $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, nomination:vNomination, organigramme:vOrganigramme, institutions:vInstitutions, informations:vInformations, annonces:vAnnonces, parle:vParle, messagerie:vMessagerie, analyse:vAnalyse, visites:vVisites, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
   monterCarrousel();
   if (fid) { const el = document.getElementById(fid); if (el && el !== ae) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch(e) {} } }
 }
@@ -6795,6 +6796,70 @@ async function recopierPhotos(){
 }
 setInterval(recopierPhotos, 4000);
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-actu-tout]"); if (!b || !ACTU_PUB) return; ACTU_PUB["tout" + b.dataset.actuTout] = true; chargerActuPub(); });
+/* =================== ORGANIGRAMME (31/12/2026) ===================
+   Construit à chaque affichage à partir des nominations (collection bureau) et des fiches : rien n'est saisi ici.
+   Photos : les fiches du recensement ne sont lisibles que par les postes autorisés. Un compte à accès total recopie donc, en petit,
+   la seule photo des jeunes nommés dans config/organigramme (lisible par les comptes connectés, écrit par un accès total : règles Firestore inchangées). */
+const OG = { p:null, lu:0, encours:false, pret:false, sig:"" };
+const ogNommes = () => [...new Set(postesNom().filter(b => !b.vacant && b.jeuneId).map(b => b.jeuneId))];
+const ogLire = async () => { const r = await S.db.doc("config/organigramme").get(); OG.p = (r && r.exists && r.data().p) || {}; OG.lu = Date.now(); };
+const ogPhoto = jid => photoSrc(S.jeunes.get(jid)) || (accesTotal(monCompte()) ? "" : ((OG.p || {})[jid] || {}).d || "");
+function ogCharger(){ /* à l'ouverture de la page, puis au plus une fois par minute */
+  if (S.mode !== "db" || accesTotal(monCompte()) || OG.encours || Date.now() - OG.lu < 60000) return;
+  OG.encours = true; const av = JSON.stringify(OG.p);
+  ogLire().catch(() => { OG.lu = Date.now(); }).finally(() => { OG.encours = false; if (S.view === "organigramme" && JSON.stringify(OG.p) !== av) render(); });
+}
+async function majOrganigramme(){ /* recopie des photos des jeunes nommés ; une photo retirée ou un poste quitté efface la copie */
+  if (S.mode !== "db" || OG.encours || !S.session || !S.canWrite || !accesTotal(monCompte()) || !S.cfgLu || !S.loaded.jeunes || !S.loaded.comptes || !(S.modLoaded && S.modLoaded.bureau)) return;
+  const V = ogNommes().sort().map(id => [id, photoSrc(S.jeunes.get(id))]).filter(x => x[1]).map(([id, u]) => [id, u, u.length + ":" + u.slice(-24)]), sig = JSON.stringify(V.map(x => [x[0], x[2]]));
+  if (sig === OG.sig) return; OG.encours = true;
+  try {
+    await ogLire(); const n = {}; let t = 0;
+    for (const [id, u, s] of V) { const a = OG.p[id]; n[id] = a && a.s === s ? a : { s, d:await reduireData(u, 220, .74).catch(() => "") };
+      t += n[id].d.length; if (t > 850000) { delete n[id]; break; } }
+    const cles = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k].s]));
+    if (cles(n) !== cles(OG.p)) await S.db.doc("config/organigramme").set({ id:"organigramme", p:n, maj:new Date().toISOString() });
+    OG.p = n; OG.sig = sig;
+  } catch(e) {} finally { OG.encours = false; }
+}
+setInterval(majOrganigramme, 5000);
+/* clé du poste ; « Adjoint au responsable » contient aussi le mot responsable : l'adjoint est reconnu en premier */
+const ogCle = b => b.instance === "Commission" && /^Adjoint/i.test(b.poste || "") ? "adj:" + canonComm(b.commission || "") : cleDuDoc(b);
+const ogTitre = b => { const p = SPK[ogCle(b)], t = p && p.ren ? p.ren : b.poste || ""; return b.instance === "Commission" ? t.replace(/ de (la )?commission$/i, "").replace(/ au responsable$/i, "") : t === "Président" ? "Président de la jeunesse" : t; };
+function ogCase(b, cl){
+  const v = b.vacant || !b.jeuneId, j = v ? null : S.jeunes.get(b.jeuneId), nom = v ? "" : full(j) || b.nom || "", src = v ? "" : ogPhoto(b.jeuneId);
+  const ini = nom.split(/\s+/).filter(Boolean).slice(0, 2).map(m => m[0]).join("").toUpperCase();
+  return `<div class="og-c ${cl || ""}${v ? " og-v" : ""}"><span class="og-ph" aria-hidden="true">${src ? `<img src="${esc(src)}" alt="">` : v ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5 20c.8-3.8 3.5-5.6 7-5.6s6.2 1.8 7 5.6"/></svg>` : esc(ini)}</span>
+    <span class="og-t"><b class="og-p">${esc(ogTitre(b))}</b><span class="og-n">${v ? "À pourvoir" : esc(nom)}</span></span></div>`;
+}
+function vOrganigramme(){
+  ogCharger();
+  const B0 = postesNom(), reels = new Set(B0.filter(b => !b.virtuel).map(ogCle));
+  /* une place vacante ne compte que si le poste existe encore, et une seule fois */
+  const B = B0.filter(b => !b.vacant && b.jeuneId || (SPK[ogCle(b)] && !(b.virtuel && reels.has(ogCle(b))))), rang = b => { const i = STATUTS_POSTE.findIndex(p => p.k === ogCle(b)); return i < 0 ? 999 : i; }, trie = L => L.slice().sort((a, b) => rang(a) - rang(b)), vus = new Set();
+  const prend = f => { const L = trie(B.filter(b => !vus.has(b.id) && f(b))); L.forEach(b => vus.add(b.id)); return L; }, par = (...k) => prend(b => k.includes(ogCle(b)));
+  const nomComm = b => canonComm(b.commission || ""), fam = (chef, adj, cl) => `<div class="og-f${chef.length || adj.length ? "" : " og-rien"}">${chef.map(b => ogCase(b, cl)).join("")}${adj.length ? `<div class="og-s og-n${adj.length}">${adj.map(b => `<div class="og-f">${ogCase(b, cl)}</div>`).join("")}</div>` : ""}</div>`;
+  const pres = par("president"), cac = [par("cac"), par("cacadj")], disc = prend(b => /Discipline/.test(b.instance || ""));
+  const strat = [[par("sg"), par("sga1er", "sga2ème", "sga3ème")], [par("tres"), par("tresadj")], [par("pp"), par("ppadj")]];
+  const comms = [...new Set([...COMMISSIONS, ...B.filter(b => b.instance === "Commission").map(nomComm).filter(Boolean)])], vps = ["1er", "2ème", "3ème", "4ème"].map(n => [`${n} Vice-président`, par("vp" + n)]).filter(x => x[1].length);
+  const comm = c => { const L = prend(b => b.instance === "Commission" && nomComm(b) === c); return `<section class="og-k"><h4>${esc(c)}</h4>${L.map(b => ogCase(b, "og-l")).join("")}</section>`; };
+  const col = (tete, L) => `<div class="og-f">${tete}${L.length ? `<div class="og-ks">${L.map(comm).join("")}</div>` : ""}</div>`;
+  const places = new Set(), cols = vps.map(([f, b]) => { const L = comms.filter(c => COMM_SUPERVISION[c] === f); L.forEach(c => places.add(c)); return col(b.map(x => ogCase(x, "og-x")).join(""), L); });
+  const orph = comms.filter(c => !places.has(c)); if (orph.length) cols.push(col(`<div class="og-c og-x og-v"><span class="og-t"><b class="og-p">Sans vice-président</b><span class="og-n">Commissions à rattacher</span></span></div>`, orph));
+  const autres = prend(() => true), T = B.filter(b => vus.has(b.id)), pourvus = T.filter(b => !b.vacant && b.jeuneId).length;
+  return `<section class="view ogv"><div class="view-head"><div><h2>Organigramme du bureau</h2><p><b>${pourvus}</b> ${pourvus > 1 ? "postes pourvus" : "poste pourvu"} sur ${T.length}. Les noms et les photos suivent les nominations et les fiches du recensement.</p></div>${allowed("nomination") ? `<div class="actions"><button class="btn" data-go="nomination">Nominations</button></div>` : ""}</div>
+  <div class="og">
+    <div class="og-ag"><div class="og-c og-a"><span class="og-t"><b class="og-p">Assemblée générale</b><span class="og-n">Ensemble des jeunes d'Assomlan</span></span></div></div>
+    <div class="og-r og-r1">
+      <div class="og-f og-pr">${pres.map(b => ogCase(b, "og-x og-g")).join("")}</div>
+      <div class="og-f og-ca"><h3>Contrôle des comptes</h3>${fam(cac[0], cac[1], "og-o")}</div>
+      <div class="og-f og-di"><h3>Discipline et Civisme</h3><section class="og-k og-kd"><h4>Commission Discipline et Civisme</h4>${disc.map(b => ogCase(b, "og-l")).join("")}</section></div>
+    </div>
+    <div class="og-r og-r2"><h3>Postes stratégiques</h3>${strat.map(([c, a]) => fam(c, a, "og-b")).join("")}</div>
+    <div class="og-r og-r3 og-n${cols.length}"><h3>Vice-présidents et commissions</h3>${cols.join("")}</div>
+    ${autres.length ? `<div class="og-au"><h3>Autres postes</h3>${autres.map(b => ogCase(b, "og-b")).join("")}</div>` : ""}
+  </div></section>`;
+}
 /* Portail des institutions (30/12/2026) : liste et présentation dans institutions.js, commune avec institutions.html */
 function vInstitutions(){ return `<section class="view"><div class="view-head"><div><h2>Portail des institutions</h2><p>Un geste et vous êtes sur le site officiel.</p></div><div class="actions"><a class="btn" href="institutions.html" target="_blank" rel="noopener">Page publique</a></div></div>${Institutions.tout()}</section>`; }
 const panneauInst = () => Institutions.panneau(`<button class="btn" data-go="institutions">Tous les sites</button>`);
@@ -9427,6 +9492,92 @@ body{font-size:16px}
 #v2menu .tiles .ni{width:22px;height:22px;color:var(--lagune)}
 #v2menu .tiles .count{margin-left:auto;font-family:var(--f-mono);font-size:.75rem;background:var(--surface2);border-radius:10px;padding:1px 7px;color:var(--muted)}
 #v2q{width:100%}
+/* Organigramme (31/12/2026) : liste en étages sur téléphone, arbre avec traits quand la place le permet */
+.ogv{container-type:inline-size}
+.og{--tr:color-mix(in srgb,var(--muted) 60%,var(--surface));display:grid;gap:18px}
+.og h3{font-size:1rem;margin:0 0 2px;color:var(--fg)}
+.og-r,.og-f,.og-s,.og-au{display:grid;gap:8px;min-width:0;align-content:start}
+.og-c{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+.og-t{display:grid;gap:1px;min-width:0;line-height:1.25}
+.og-p{font-weight:700;font-size:.95rem}
+.og-n{font-size:.95rem;overflow-wrap:anywhere}
+.og-ph{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--lagune-soft);color:var(--lagune);font:700 1.05rem var(--f-display)}
+.og-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.og-ph svg{width:60%;height:60%}
+.og-x{background:#0F2B45;border-color:#0F2B45;color:#fff}
+.og-b{background:var(--lagune-soft);border-color:color-mix(in srgb,var(--lagune) 45%,transparent)}
+.og-b .og-ph{background:var(--surface)}
+.og-o{background:var(--ocre-soft);border-color:color-mix(in srgb,var(--ocre) 45%,transparent)}
+.og-o .og-ph,.og-kd .og-ph{background:var(--surface);color:var(--ocre)}
+.og-a{justify-content:center;text-align:center;border-color:var(--fg)}
+.og-g .og-ph{width:76px;height:76px;font-size:1.4rem}
+.og-g .og-p,.og-g .og-n{font-size:1.1rem}
+.og-v .og-n{color:var(--muted);font-style:italic}
+.og-x.og-v .og-n{color:#C9D6E2}
+.og-v .og-ph{background:transparent;border:1.5px dashed currentColor;opacity:.7}
+.og-x.og-v .og-ph{color:#C9D6E2}
+.og-s{padding-left:16px;margin-left:16px;border-left:2px solid var(--tr)}
+.og-r2,.og-r3{gap:14px}
+.og-ks{display:grid;gap:8px;padding-left:16px;margin-left:16px;border-left:2px solid var(--tr)}
+.og-k{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;display:grid;gap:8px}
+.og-k h4{margin:0;font-size:.95rem;line-height:1.25}
+.og-kd{background:var(--ocre-soft);border-color:color-mix(in srgb,var(--ocre) 45%,transparent)}
+.og-kd h4{display:none}
+.og-l{padding:0;border:0;background:none;gap:10px}
+.og-l .og-ph{width:40px;height:40px;font-size:.85rem}
+.og-l .og-t{display:flex;flex-direction:column}
+.og-l .og-p{font-weight:400;font-size:.8rem;color:var(--muted);order:2}
+.og-l .og-n{font-size:.92rem;font-weight:600}
+.og-l.og-v .og-n{font-weight:400}
+.og-rien{display:none}
+@container (min-width:880px){
+  .og{gap:0}
+  .og-r>h3,.og-r1 h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .og-kd h4{display:block}
+  .og-ag{display:grid;justify-items:center}
+  .og-ag .og-c{min-width:300px}
+  .og-ag::after{content:"";height:18px;border-left:2px solid var(--tr)}
+  .og-r,.og-s{position:relative;gap:0;padding:0;margin:0;border:0;align-items:stretch}
+  .og-r1{grid-template-columns:1fr 1.25fr 1fr;grid-template-areas:"ca pr di"}
+  .og-pr{grid-area:pr}.og-ca{grid-area:ca}.og-di{grid-area:di}
+  .og-r2{grid-template-columns:2fr 1fr 1fr}
+  .og-r3{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .og-r3.og-n1{grid-template-columns:1fr}.og-r3.og-n2{grid-template-columns:repeat(2,minmax(0,1fr))}.og-r3.og-n3{grid-template-columns:repeat(3,minmax(0,1fr))}.og-r3.og-n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .og-r>.og-f,.og-s>.og-f{position:relative;padding:18px 7px 0;gap:0}
+  .og-r>.og-f::before,.og-r>.og-f::after,.og-s>.og-f::before,.og-s>.og-f::after{content:"";position:absolute;top:0;height:18px;border:0 solid var(--tr)}
+  .og-r>.og-f::before,.og-s>.og-f::before{left:0;width:calc(50% + 1px);border-top-width:2px;border-right-width:2px}
+  .og-r>.og-f::after,.og-s>.og-f::after{left:50%;right:0;border-top-width:2px}
+  .og-r2>.og-f:nth-of-type(1)::before,.og-r3>.og-f:first-of-type::before,.og-s>.og-f:first-child::before,.og-r1>.og-ca::before{border-top-width:0}
+  .og-r2>.og-f:last-child::after,.og-r3>.og-f:last-child::after,.og-s>.og-f:last-child::after,.og-r1>.og-di::after{border-top-width:0}
+  .og-r1>.og-di::after{display:none}
+  .og-r1>.og-pr::before,.og-r1>.og-pr::after{border-top-width:2px}
+  .og-ca>.og-f{gap:0}
+  .og-pr{grid-template-rows:auto 1fr}
+  .og-pr>.og-c:last-of-type{margin-bottom:0}
+  .og-r1::after{content:"";position:absolute;left:calc(50% - 1px);top:60px;bottom:0;border-left:2px solid var(--tr);z-index:0}
+  .og-r1>.og-f{z-index:1}
+  .og-r1{padding-bottom:22px}
+  .og-r2::after{content:"";position:absolute;left:calc(50% - 1px);top:0;bottom:0;border-left:2px solid var(--tr)}
+  .og-r2{padding-bottom:22px}
+  .og-r2>.og-rien{display:block;visibility:hidden}
+  .og-s{margin-top:18px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .og-s::before{content:"";position:absolute;left:calc(50% - 1px);top:-18px;height:18px;border-left:2px solid var(--tr)}
+  .og-s.og-n1>.og-f{padding:0}.og-s.og-n1>.og-f::before,.og-s.og-n1>.og-f::after{display:none}
+  .og-s>.og-f{padding-left:4px;padding-right:4px}
+  .og-s.og-n3{margin-left:-7px;margin-right:0}
+  .og-b,.og-o,.og-x{flex-direction:column;text-align:center;gap:8px;padding:12px 10px}
+  .og-s .og-c{height:100%}
+  .og-g{flex-direction:row;text-align:left;justify-content:center;padding:16px;gap:16px}
+  .og-au{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:26px 7px 0}
+  .og-au h3{grid-column:1/-1}
+  .og-ks{margin:0 0 0 14px;padding:12px 0 0 16px;gap:10px;border-left:0}
+  .og-ks .og-k{position:relative}
+  .og-ks .og-k::before{content:"";position:absolute;left:-18px;top:-12px;width:17px;height:36px;border-left:2px solid var(--tr);border-bottom:2px solid var(--tr)}
+  .og-ks .og-k:not(:last-child)::after{content:"";position:absolute;left:-18px;top:20px;bottom:-2px;border-left:2px solid var(--tr)}
+}
+@media print{.og-c,.og-k{break-inside:avoid}}
+/* barre du bas du téléphone : un nom de page long se coupe sur deux lignes au lieu de sortir de l'écran */
+#v2bar button span:not(.dotc){max-width:100%;hyphens:auto;overflow-wrap:anywhere}
 #v2none{color:var(--muted);margin:0}
 @media (prefers-reduced-motion:no-preference){#v2menu.open .sheet2{animation:v2up .2s ease-out}@keyframes v2up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}}
 </style>
@@ -9505,7 +9656,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261230213000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261231100000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
