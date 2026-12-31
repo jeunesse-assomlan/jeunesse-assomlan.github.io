@@ -6,7 +6,8 @@
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const sure = d => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d || "") ? d : "";
 const temps = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
-const doc = id => firebase.firestore().doc("public/" + id);
+/* un fichier encore à valider n'est pas public : seul le bureau connecté le lit */
+const doc = id => ({ get:async () => { const r = await firebase.firestore().doc("public/" + id).get(), d = !r.exists && window.infoDepot && window.infoDepot(id); return d ? await d.catch(() => null) || r : r; } });
 const IMG = new Map(), VID = new Map(), INFOS = new Map();
 function image(id){
   if (!IMG.has(id)) IMG.set(id, doc("infoimg-" + id).get().then(r => sure(r.exists ? r.data().data : "")).catch(() => "").then(u => { if (!u) IMG.delete(id); return u; }));
