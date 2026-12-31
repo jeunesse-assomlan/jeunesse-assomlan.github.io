@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20270101000000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20270101010000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -2508,7 +2508,7 @@ async function retraitBoutique(){
   const A = M("actions").filter(a => a.id === "ACT-151"), R = M("attribs").filter(a => BK_MODS.some(k => a.titre === titreMod(MODK[k] || {})) && (a.attrib || []).some(x => BK.test(x.t || "")));
   const n = T.length + X.length + A.length + R.length;
   if (n) { await Store.putDoc("corbeille", { id:"boutique-2026-12-31", libelle:"Boutique en ligne et kiosque solaire, retirés le 31/12/2026", le:new Date().toISOString(), par:moi().nom, tachesmod:[...T, ...X], actions:A, attribs:R }, true);
-    for (const t of T) await Store.delDoc("tachesmod", t.id); for (const a of A) await Store.delDoc("actions", a.id);
+    for (const t of T) await Store.delDoc("tachesmod", t.id, true); for (const a of A) await Store.delDoc("actions", a.id, true);
     for (const t of X) { const d = { ...t }; delete d.txtMod; await Store.putDoc("tachesmod", d, true); }
     for (const r of R) await Store.putDoc("attribs", { ...r, attrib:r.attrib.map(x => ({ ...x, t:sansBK(x.t) })).filter(x => x.t) }, true); }
   let c = 0; for (const b of M("bureau")) { const k = compteDe(b.jeuneId); if (b.vacant || !k || !/^adj:/.test(cleDuDoc(b)) || k.role !== "commission" || k.fonction !== "Responsable de commission") continue; if (await syncCompteNom(b.jeuneId, M("bureau"))) c++; }
@@ -3240,7 +3240,7 @@ function openActivite(id, pre){
   const nid = a.id || uid("ACT"), pj = pjMonter({ ...a, id:nid }, peut);
   $("#vType").onchange = () => { $("#vAutWrap").hidden = !["Signalement aux autorités", "Demande d'analyse de l'eau"].includes(val("vType")); };
   $("#vType").addEventListener("change", () => { const p = $("#vPil"); if (p && !p.dataset.touche && TYPE_PILOTE[val("vType")]) p.value = TYPE_PILOTE[val("vType")]; }); $("#vPil").addEventListener("change", e => { e.target.dataset.touche = "1"; });
-  if ($("#vDel")) $("#vDel").onclick = () => confirmBox("Supprimer cette activité ?", `<p style="margin:0">${esc(a.type)} du ${fmtDate(a.date)} : ${esc(a.titre || "")}</p>`, "Supprimer", async () => { await Store.delDoc("activites", id); if (S.mode === "db" && !vhActif()) effacerClips(clipsDe(a)); journal("Activité", `Activité supprimée : ${a.type} du ${fmtDate(a.date)} (${a.titre || ""}).`); });
+  if ($("#vDel")) $("#vDel").onclick = () => confirmBox("Supprimer cette activité ?", `<p style="margin:0">${esc(a.type)} du ${fmtDate(a.date)} : ${esc(a.titre || "")}</p>`, "Supprimer", async () => { const va = vhVa("activites", id); await Store.delDoc("activites", id); if (S.mode === "db" && !va) effacerClips(clipsDe(a)); journal("Activité", `Activité supprimée : ${a.type} du ${fmtDate(a.date)} (${a.titre || ""}).`); });
   if (court && peut) { if (!id && pre && pre.pilote) $("#vPil").dataset.touche = "1"; ecFormCourt(avenir || (!!id && dayOf(a.date) > today()), !id && !!pre && !!pre.simple); }
   if (vd && peut) { $("#fActT").textContent = "Enregistrer comme événement"; const z = $("#pjZone"), g = document.querySelector("#fAct .grid-f"); if (z) g.prepend(z);
     g.insertAdjacentHTML("afterbegin", `<p class="full val-note">Joignez au moins une photo ou une vidéo de l'événement (l'affiche ne suffit pas), puis touchez « Enregistrer ».</p>`); }
@@ -4601,7 +4601,7 @@ function panneauARattacher(){
 async function nettoyageVeille(){
   const A = M("actions").filter(a => a.porteur === "Comité de veille"), B = M("bureau").filter(b => b.instance === "Comité de veille"), G = M("actions").filter(a => a.groupe === "Organes de contrôle et de veille");
   if (!A.length && !B.length && !G.length) return;
-  for (const a of A) await Store.delDoc("actions", a.id);
+  for (const a of A) await Store.delDoc("actions", a.id, true);
   for (const b of B) await Store.delDoc("bureau", b.id);
   for (const a of G.filter(a => a.porteur !== "Comité de veille")) await Store.putDoc("actions", { ...a, groupe:"Organes de contrôle" }, true);
   if (S.mode === "local") await Local.save();
@@ -5047,8 +5047,8 @@ async function pjEnvoyer(J, d, dire){
         catch(x) { await effacerClips([c]); throw x; } }
       J.neufs = J.neufs.filter(x => x !== f); if (actif()) J.dessiner(); }
     if (J.retirees.size || J.clipsRetires.size) dire("Suppression…");
-    for (const id of [...J.retirees]) { if (info) { await maj({ images:(act().images || []).filter(p => p.id !== id) }); if (!vhActif()) await docPub("infoimg-" + id).delete().catch(() => {}); J.retirees.delete(id); continue; } await Store.delDoc("photos", id); if (!vhActif()) await S.db.doc("photosHD/" + id).delete().catch(() => {}); PH.docs.delete(id); J.retirees.delete(id); }
-    if (J.clipsRetires.size) { const L = clipsDe(act()), R = L.filter(c => J.clipsRetires.has(c.id)); await maj({ clips:L.filter(c => !J.clipsRetires.has(c.id)) }); J.clipsRetires.clear(); if (!vhActif()) await effacerClips(R); }
+    for (const id of [...J.retirees]) { if (info) { await maj({ images:(act().images || []).filter(p => p.id !== id) }); if (!vhInfo()) await docPub("infoimg-" + id).delete().catch(() => {}); J.retirees.delete(id); continue; } const va = vhVa("photos", id); await Store.delDoc("photos", id); if (!va) await S.db.doc("photosHD/" + id).delete().catch(() => {}); PH.docs.delete(id); J.retirees.delete(id); }
+    if (J.clipsRetires.size) { const L = clipsDe(act()), R = L.filter(c => J.clipsRetires.has(c.id)); await maj({ clips:L.filter(c => !J.clipsRetires.has(c.id)) }); J.clipsRetires.clear(); if (!vhVa(col, d.id, d)) await effacerClips(R); }
   } finally { J.envoi = false; removeEventListener("beforeunload", garde); }
 }
 /* Lecture d'une vidéo jointe, par-dessus la page : la fenêtre ouverte garde sa saisie. */
@@ -5140,7 +5140,7 @@ function lienVideo(u){
   return { embed:"", src:"lien" };
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-vid],[data-evdel]"); if (!b) return;
-  if (b.dataset.evdel) { const a = S.mod.activites.get(b.dataset.evdel); if (!a || !CAN()) return; confirmBox("Supprimer cet événement ?", `<p style="margin:0">${esc(a.titre || a.type)} du ${fmtDate(a.date)}</p><p class="sub2" style="margin:8px 0 0">Il disparaît aussi des activités. Ses photos restent dans la photothèque ; les vidéos jointes sont effacées.</p>`, "Supprimer", async () => { await Store.delDoc("activites", a.id); if (S.mode === "db" && !vhActif()) effacerClips(clipsDe(a)); journal("Activité", `Événement supprimé : ${a.titre || a.type} du ${fmtDate(a.date)}.`); }); return; }
+  if (b.dataset.evdel) { const a = S.mod.activites.get(b.dataset.evdel); if (!a || !CAN()) return; confirmBox("Supprimer cet événement ?", `<p style="margin:0">${esc(a.titre || a.type)} du ${fmtDate(a.date)}</p><p class="sub2" style="margin:8px 0 0">Il disparaît aussi des activités. Ses photos restent dans la photothèque ; les vidéos jointes sont effacées.</p>`, "Supprimer", async () => { const va = vhVa("activites", a.id); await Store.delDoc("activites", a.id); if (S.mode === "db" && !va) effacerClips(clipsDe(a)); journal("Activité", `Événement supprimé : ${a.titre || a.type} du ${fmtDate(a.date)}.`); }); return; }
   const u = b.dataset.vid, v = lienVideo(u);
   $("#layer").innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-label="Vidéo"><div class="sheet wide" style="max-width:900px"><header><h3>Vidéo de l'événement</h3></header><div class="form-body">${v.embed ? `<div class="vid-box"><iframe src="${esc(v.embed)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Vidéo"></iframe></div>` : ""}<p style="margin:10px 0 0"><a href="${esc(u)}" target="_blank" rel="noopener">Ouvrir la vidéo sur ${esc(v.src)} ›</a></p></div><footer><button class="btn" data-close>Fermer</button></footer></div></div>`;
   $("#layer [data-close]").onclick = closeLayer; });
@@ -6788,7 +6788,17 @@ const vhEstResp = c => !!c && c.fonction === "Responsable de commission";
 /* Commission dont ce compte est responsable. Un compte à accès total (le concepteur du site) garde son statut quand il est nommé responsable : c'est alors sa nomination au bureau qui compte. */
 const vhRespDe = c => !c || c.actif === false ? "" : vhEstResp(c) ? commDe(c) : accesTotal(c) && c.jeuneId ? canonComm(([...S.mod.bureau.values()].find(b => b.jeuneId === c.jeuneId && !b.vacant && b.instance === "Commission" && b.poste === "Responsable de commission") || {}).commission || "") : "";
 const vhActif = () => S.mode === "db" && role() === "commission" && COMMISSIONS.includes(maComm());
-const vhMiennes = () => vhActif() ? M(vhCol(maComm())).filter(p => p.auteurId === S.session.id && p.etat === "attente") : [];
+/* Responsable qui a aussi un accès total (Valdez, 31/12/2026) : ce qui touche sa commission passe par le vice-président ; le reste de son accès est direct. */
+const vhCommMoi = () => { if (vhActif()) return maComm(); const me = S.mode === "db" && S.session && role() === "admin" ? monCompte() : null, c = me && accesTotal(me) ? vhRespDe(me) : ""; return COMMISSIONS.includes(c) ? c : ""; };
+const VH_COMM = "Communication et Relations extérieures";
+const vhInfo = () => vhActif() || vhCommMoi() === VH_COMM; /* informations : proposées par la commission Communication seulement */
+function vhVa(col, id, d){
+  if (/^val-/.test(col)) return false; if (vhActif()) return true; const c = vhCommMoi(); if (!c || !vhPermis(c).has(col) || col === "binomes") return false;
+  const k = "C:" + c, act = i => { const a = i && ((VH.base.activites || new Map()).get(i) || S.mod.activites.get(i)); return !!a && piloteActivite(a) === k; };
+  const t = { tachesmod:x => x.mod === k, actions:x => piloteAction(x) === k, activites:x => piloteActivite(x) === k, photos:x => act(x.act), annonces:x => c === VH_COMM || act(x.act), informations:() => c === VH_COMM, attribs:() => id === attrSlug("Commission " + c), commcfg:() => !["chaine", "equipes"].includes(id) }[col];
+  const vu = col === "photos" ? PH.docs : S.mod[col]; return !t || [d, VH.base[col] && VH.base[col].get(id), vu && vu.get(id)].some(x => x && t(x));
+}
+const vhMiennes = () => vhCommMoi() ? M(vhCol(vhCommMoi())).filter(p => p.auteurId === S.session.id && p.etat === "attente") : [];
 const VH_VOL = ["maj", "majLe", "majPar", "modifie", "saisiPar", "par", "parFonction"]; /* signature et date : ne comptent pas comme un changement */
 
 /* ---- comparer et fusionner : seuls les champs changés par l'auteur sont écrits, sur la version du moment ---- */
@@ -6812,10 +6822,10 @@ function vhCalque(k){ const b = VH.base[k], O = vhMiennes().flatMap(p => p.ops).
 function vhMontrer(k){ const m = vhCalque(k); if (k === "binomes") S.binomes = m; else if (k === "photos") PH.docs = m; else S.mod[k] = m; return m; }
 const vhRecalc = () => Object.keys(VH.base).forEach(k => { if (!/^val-/.test(k)) vhMontrer(k); });
 function vhPoser(k, m){ VH.base[k] = m; if (/^val-/.test(k)) { S.mod[k] = m; vhRecalc(); return m; } return vhMontrer(k); }
-function vhVeille(){ const s = S.session ? S.session.id + "|" + vhActif() + "|" + maComm() : ""; if (s !== VH.sig) { VH.sig = s; VH.ouv.clear(); vhRecalc(); } }
+function vhVeille(){ const s = S.session ? S.session.id + "|" + vhActif() + "|" + vhCommMoi() : ""; if (s !== VH.sig) { VH.sig = s; VH.ouv.clear(); vhRecalc(); } }
 /* Les pages publiques ne reprennent que les registres réels, et jamais depuis le compte d'un adjoint ou d'un membre. */
 function vhPublie(f, args){
-  if (!vhActif()) return f(...args); if (!vhEstResp(monCompte())) return Promise.resolve();
+  if (!vhCommMoi()) return f(...args); if (vhActif() && !vhEstResp(monCompte())) return Promise.resolve();
   const av = { ...S.mod }, ph = PH.docs; Object.keys(VH.base).forEach(k => { if (k === "photos") PH.docs = VH.base[k]; else if (k !== "binomes") S.mod[k] = VH.base[k]; });
   try { return f(...args); } finally { Object.assign(S.mod, av); PH.docs = ph; }
 }
@@ -6840,7 +6850,7 @@ function vhChef(comm){
 /* Échelon qui doit répondre : responsable, vice-président, puis président si les places sont vides. */
 function vhVers(p){ const c = vhChef(p.comm), n = x => x && x !== "?" ? ` (${x})` : "";
   return p.niveau === "equipe" && c.r ? { ech:"resp", a:`au responsable de la commission${n(c.r)}`, par:`le responsable de la commission${n(c.r)}` } : c.poste && c.v ? { ech:"vp", a:`au ${fctAff(c.poste)}${n(c.v)}`, par:`le ${fctAff(c.poste)}${n(c.v)}` } : { ech:"president", a:"au président de la jeunesse", par:"le président de la jeunesse" }; }
-const vhMoi = () => vhVers({ comm:maComm(), niveau:vhEstResp(monCompte()) ? "resp" : "equipe" });
+const vhMoi = () => vhVers({ comm:vhCommMoi(), niveau:vhRespDe(monCompte()) ? "resp" : "equipe" });
 function vhPeut(p){ const me = monCompte(); if (!me || !S.canWrite || p.etat !== "attente" || p.auteurId === me.id) return false; if (isPresident()) return true;
   const e = vhVers(p).ech; return e === "resp" ? vhRespDe(me) === p.comm : e === "vp" && accesTotal(me) && me.fonction === vhVP(p.comm); }
 /* Ce qu'une proposition peut toucher : ce que le responsable de cette commission a le droit d'écrire, rien d'autre. */
@@ -6861,10 +6871,10 @@ function vhOp(op, col, id, base, d){
 }
 async function vhSoumettre(op, col, id, doc){
   if (col !== "photos" && col !== "binomes" && !(S.modLoaded && S.modLoaded[col])) throw { message:"Les registres se chargent encore. Réessayez dans quelques secondes." };
-  const d = doc && JSON.parse(JSON.stringify(doc)), comm = maComm(), vc = vhCol(comm), me = monCompte(), base = (VH.base[col] && VH.base[col].get(id)) || null, vu = d || (col === "photos" ? PH.docs : S.mod[col] || new Map()).get(id) || {}, now = new Date().toISOString();
+  const d = doc && JSON.parse(JSON.stringify(doc)), comm = vhCommMoi(), vc = vhCol(comm), me = monCompte(), base = (VH.base[col] && VH.base[col].get(id)) || null, vu = d || (col === "photos" ? PH.docs : S.mod[col] || new Map()).get(id) || {}, now = new Date().toISOString();
   const act = col === "activites" ? id : col === "photos" || col === "annonces" ? vu.act : "", cle = act ? "act:" + act : col + ":" + id, L = vhMiennes(), est = o => o.col === col && o.id === id;
   const deja = L.find(p => p.ops.some(est)) || L.find(p => p.cle === cle), o = vhOp(op, col, id, base, d);
-  const p = { ...(deja || { id:uid("VAL"), cle, comm, auteurId:me.id, auteur:moi().nom, auteurFct:compteFct(me) || "", niveau:vhEstResp(me) ? "resp" : "equipe", etat:"attente", cree:now }) };
+  const p = { ...(deja || { id:uid("VAL"), cle, comm, auteurId:me.id, auteur:moi().nom, auteurFct:vhActif() ? compteFct(me) || "" : "Responsable de commission", niveau:vhRespDe(me) ? "resp" : "equipe", etat:"attente", cree:now }) };
   const ops = deja ? deja.ops : [], i = ops.findIndex(est); p.ops = i < 0 ? [...ops, o] : ops.map((x, j) => j === i ? o : x); p.ops = p.ops.filter(Boolean); p.maj = now;
   if (!p.ops.length) { if (deja) await vhDel0(vc, p.id); S.mod[vc].delete(p.id); VH.mot = "Proposition retirée."; }
   else { p.titre = vhTitre(p); if (JSON.stringify(p).length > 900000) throw { message:"Il y a trop de fichiers pour une seule demande. Enregistrez-en moins à la fois." };
@@ -6873,16 +6883,17 @@ async function vhSoumettre(op, col, id, doc){
   vhRecalc(); VH.t = Date.now();
 }
 const vhPut0 = Store.putDoc, vhDel0 = Store.delDoc, vhPatch0 = Store.patchBinome;
-Store.putDoc = (col, d, nr) => vhActif() && !/^val-/.test(col) ? vhSoumettre("put", col, d.id, d) : vhPut0(col, d, nr);
-Store.delDoc = (col, id) => vhActif() && !/^val-/.test(col) ? vhSoumettre("del", col, id) : vhDel0(col, id);
+/* nr / auto : reprise automatique ou chargement en bloc par un compte à accès total, jamais une saisie de la commission. */
+Store.putDoc = (col, d, nr) => (vhActif() || !nr) && vhVa(col, d.id, d) ? vhSoumettre("put", col, d.id, d) : vhPut0(col, d, nr);
+Store.delDoc = (col, id, auto) => (vhActif() || !auto) && vhVa(col, id) ? vhSoumettre("del", col, id) : vhDel0(col, id);
 Store.patchBinome = (id, p) => vhActif() ? vhSoumettre("put", "binomes", id, { ...S.binomes.get(id), ...p }) : vhPatch0(id, p);
 /* Juste après un envoi, l'historique et le message à l'écran disent ce qui s'est vraiment passé. */
-const vhVient = () => vhActif() && Date.now() - VH.t < 3000;
+const vhVient = () => !!VH.t && !!vhCommMoi() && Date.now() - VH.t < 3000;
 
 /* ---- fichiers des informations : gardés hors des pages publiques tant que l'information n'est pas validée ---- */
 const VH_DEP = /^info(img|clip)-/, vhDepot = id => S.db.doc("photosHD/" + id);
 function docPub(id){ const p = docPub0(id); if (!VH_DEP.test(id) || S.mode !== "db" || !S.session) return p; const d = vhDepot(id);
-  return { set:x => vhActif() ? d.set(x) : p.set(x), delete:() => vhActif() ? d.delete() : p.delete(), get:async () => { const r = await p.get(); return r.exists ? r : d.get().catch(() => r); } }; }
+  return { set:x => vhInfo() ? d.set(x) : p.set(x), delete:() => vhInfo() ? d.delete() : p.delete(), get:async () => { const r = await p.get(); return r.exists ? r : d.get().catch(() => r); } }; }
 window.infoDepot = id => S.mode === "db" && S.session ? vhDepot(id).get() : null;
 const vhClips = c => Array.from({ length:c.pub ? c.n : 0 }, (_, i) => "infoclip-" + c.id + "-" + String(i).padStart(3, "0"));
 async function vhRendrePublic(cur, n){
@@ -6978,8 +6989,7 @@ const VH_VIDE = `<h3 class="vh-h">À valider</h3><p class="vh-hint">Aucune opér
 function vhPanComm(m){
   if (S.mode !== "db" || !m || m.type !== "Commission" || !S.session) return ""; const A = vhTri(M(vhCol(m.l))), att = A.filter(p => p.etat === "attente"), id = S.session.id;
   const vide = vhRespDe(monCompte()) === m.l && !att.some(vhPeut) ? VH_VIDE : "";
-  if (!vhActif()) return !accesTotal(monCompte()) || !(att.length || vide) ? "" : `<div class="panel val-pan vh-pan">${vide}${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("En attente", att.filter(p => !vhPeut(p)))}</div>`;
-  if (maComm() !== m.l) return "";
+  if (vhCommMoi() !== m.l) return vhActif() || !accesTotal(monCompte()) || !(att.length || vide) ? "" : `<div class="panel val-pan vh-pan">${vide}${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("En attente", att.filter(p => !vhPeut(p)))}</div>`;
   const rep = A.filter(p => p.auteurId === id && p.rep && !p.vu), aut = att.filter(p => p.auteurId !== id && !vhPeut(p));
   return `<div class="panel val-pan vh-pan" id="vhPan">${vide}${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("Réponses reçues", rep)}${vhBloc("Vos envois en attente", att.filter(p => p.auteurId === id))}${vhPlus("Autres envois de la commission", aut)}
     <p class="vh-hint" style="margin-top:${att.length || rep.length ? 12 : 0}px">Ce que vous enregistrez est envoyé ${esc(vhMoi().a)} et prend effet après sa validation.</p></div>`;
@@ -6987,8 +6997,9 @@ function vhPanComm(m){
 /* Tableau de bord des vice-présidents et du président. */
 function vhPanneau(){
   if (S.mode !== "db" || !S.session || !accesTotal(monCompte())) return ""; const pres = isPresident(), me = monCompte(), att = vhTous().filter(p => p.etat === "attente"), vp = !pres && COMMISSIONS.some(c => vhVP(c) === me.fonction);
-  const direct = att.filter(p => vhPeut(p) && (!pres || vhVers(p).ech === "president")), reste = att.filter(p => !direct.includes(p) && (pres || (vp && vhVP(p.comm) === me.fonction))); const maC = vhRespDe(me); if (!pres && !vp && !maC && !direct.length) return "";
+  const direct = att.filter(p => vhPeut(p) && (!pres || vhVers(p).ech === "president")), reste = att.filter(p => !direct.includes(p) && (pres || (vp && vhVP(p.comm) === me.fonction))); const maC = vhRespDe(me), miens = maC ? vhTous().filter(p => p.auteurId === me.id) : [], rep = miens.filter(p => p.rep && !p.vu), env = miens.filter(p => p.etat === "attente"); if (!pres && !vp && !maC && !direct.length) return "";
   return `<div class="panel val-pan vh-pan" id="vhPan">${direct.length ? vhBloc("Opérations à valider", direct, { comm:true }) : `<h3 class="vh-h">Opérations à valider</h3><p class="vh-hint">Aucune opération n'attend votre réponse.${maC ? ` Vous validez celles des adjoints et des membres de la commission ${esc(maC)} : elles s'affichent ici.` : ""}</p>`}
+    ${vhBloc("Réponses reçues", rep, { comm:true })}${vhBloc("Vos envois en attente", env, { comm:true })}${maC ? `<p class="vh-hint" style="margin-top:12px">Ce que vous enregistrez pour cette commission est envoyé ${esc(vhMoi().a)} et prend effet après sa validation.</p>` : ""}
     ${vhPlus(pres ? "En attente chez les responsables et les vice-présidents" : "En attente chez les responsables de vos commissions", reste, { comm:true })}</div>${pres ? vhCompteRendu() : ""}`;
 }
 /* Les vice-présidents rendent compte au président : leurs réponses et leurs propres opérations, sans rien à saisir. */
@@ -7182,7 +7193,7 @@ document.addEventListener("click", e => { const t = e.target.closest && e.target
   const a = S.mod.informations.get(t.dataset.infret); if (!a) return;
   confirmBox("Supprimer cette information ?", `<p style="margin:0">« ${esc(a.titre)} » ne sera plus affichée nulle part. Ses images et ses vidéos sont effacées.</p>`, "Supprimer", async () => {
     await Store.delDoc("informations", a.id); S.mod.informations.delete(a.id); await infPublier();
-    if (S.mode === "db" && !vhActif()) { for (const p of a.images || []) await docPub("infoimg-" + p.id).delete().catch(() => {}); await effacerClips(clipsDe(a)); }
+    if (S.mode === "db" && !vhInfo()) { for (const p of a.images || []) await docPub("infoimg-" + p.id).delete().catch(() => {}); await effacerClips(clipsDe(a)); }
     journal("Annonces", `Information supprimée : ${a.titre}.`); render(); toast("Information supprimée."); });
 });
 
@@ -7360,7 +7371,7 @@ setInterval(() => { const f = fsx(); if (!f || !S.session || !accesTotal(monComp
 async function retraitSages(){
   const B = M("bureau").filter(b => b.instance === "Conseil des sages"), E = M("engagements").filter(e => /Conseil des sages/i.test(e.libelle || "")), A = M("actions").filter(a => /Conseil des sages/i.test(a.action || a.libelle || ""));
   if (B.length || E.length || A.length) { await Store.putDoc("corbeille", { id:"sages-2026-12-27", libelle:"Conseil des sages retiré le 27/12/2026 (« il n'existe pas »)", le:new Date().toISOString(), par:moi().nom, bureau:B, engagements:E, actions:A }, true);
-    for (const b of B) await Store.delDoc("bureau", b.id); for (const e of E) await Store.delDoc("engagements", e.id); for (const a of A) await Store.delDoc("actions", a.id); }
+    for (const b of B) await Store.delDoc("bureau", b.id); for (const e of E) await Store.delDoc("engagements", e.id); for (const a of A) await Store.delDoc("actions", a.id, true); }
   await Store.putConfig({ ...S.config, sagesZero:true }); S.config = { ...S.config, sagesZero:true }; if (S.mode === "local") await Local.save();
   if (B.length || E.length || A.length) journal("Bureau", `Conseil des sages retiré du site (${B.length + E.length + A.length} fiche(s), copie gardée dans la corbeille).`); render(); }
 setInterval(() => { if (S.session && accesTotal(monCompte()) && CAN() && S.canWrite && S.config && !S.config.sagesZero && !S.sagZ && (S.mode !== "db" || (S.modLoaded && S.modLoaded.bureau && S.modLoaded.engagements && S.modLoaded.actions && S.modLoaded.corbeille))) { S.sagZ = true; retraitSages().catch(() => { S.sagZ = false; }); } }, 3000);
@@ -7378,7 +7389,7 @@ async function renumeroter(){
   for (const b of [...S.binomes.values()]) if (touche(b)) await Store.putBinome(rj(b));
   for (const c of [...S.comptes.values()]) if (touche(c)) await Store.putCompte(rj(c));
   for (const [col, M2] of Object.entries(S.mod)) { if (["corbeille"].includes(col)) continue;
-    for (const d of [...M2.values()]) if (touche(d)) { const nd = rj(d); if (nd.id !== d.id) { await Store.delDoc(col, d.id); M2.delete(d.id); } await Store.putDoc(col, nd, true); M2.set(nd.id, nd); } }
+    for (const d of [...M2.values()]) if (touche(d)) { const nd = rj(d); if (nd.id !== d.id) { await Store.delDoc(col, d.id, true); M2.delete(d.id); } await Store.putDoc(col, nd, true); M2.set(nd.id, nd); } }
   if (S.mode === "db" && S.db) for (const [a, b] of Object.entries(map)) {
     for (const col of ["cvfichier", "cvsauve"]) { try { const s = await S.db.doc(col + "/" + a).get(); if (s.exists) { await S.db.doc(col + "/" + b).set({ ...s.data(), id:b }); await S.db.doc(col + "/" + a).delete(); } } catch(e) {} }
     try { const q = await firebase.firestore().collection("espace").where("jeuneId", "==", a).get(); for (const d of q.docs) await d.ref.update({ jeuneId:b }); } catch(e) {} }
@@ -8818,7 +8829,7 @@ function supprimerTests(){
     for (const b of BT) { await Store.delBinome(b.id); S.binomes.delete(b.id); }
     for (const a of M("accompagnements").filter(a => ids.has(a.jeuneId))) await Store.delDoc("accompagnements", a.id);
     const TS = ["eleves", "volontaires", "seances", "evaluations"].map(k => [k, M(k).filter(x => x.fictif)]);
-    for (const [k, L] of TS) for (const x of L) { if (S.mode === "db") await Store.delDoc(k, x.id); else S.mod[k].delete(x.id); }
+    for (const [k, L] of TS) for (const x of L) { if (S.mode === "db") await Store.delDoc(k, x.id, true); else S.mod[k].delete(x.id); }
     for (const j of T) { await Store.delJeune(j.id); S.jeunes.delete(j.id); if (j.photoAsset && S.assets) { try { await S.assets.delete(j.photoAsset); } catch(e) {} } }
     if (S.shown && ids.has(S.shown.id)) S.shown = null;
     journal("Retrait", `Suppression des données de test : ${fictifs(T.length)}, ${plural(BT.length, "binôme")}.`);
@@ -10458,7 +10469,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20270101000000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20270101010000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
