@@ -91,6 +91,7 @@ a.bt{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;bor
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script src="visites.js"></script>
+<script src="actu-vues.js"></script>
 <script src="informations.js"></script>
 <script>
 {
@@ -106,7 +107,7 @@ const sur = u => /^https?:\/\//i.test(u || "") ? u : "";
 const dessine = () => { const V = L.filter(a => !f || a.categorie === f), C = [...new Set(L.map(a => a.categorie).filter(Boolean))];
   $("filt").innerHTML = C.length > 1 ? `<button aria-pressed="${!f}" data-c="">Toutes</button>` + C.map(c => `<button aria-pressed="${f === c}" data-c="${esc(c)}">${esc(c)}</button>`).join("") : "";
   document.querySelectorAll("#filt button").forEach(b => b.onclick = () => { f = b.dataset.c; dessine(); });
-  $("liste").innerHTML = V.length ? `<div class="eng">${V.map(a => `<article id="${esc(a.id)}" class="${a.categorie === "Urgent" ? "re" : a.epingle ? "co" : "ok"}"><div class="t"><span class="pill ${a.categorie === "Urgent" ? "re" : a.categorie === "Emploi et stage" ? "av" : "co"}">${esc(a.categorie || "Information")}</span>${a.epingle ? ' <span class="pill av">Épinglée</span>' : ""}<h3>${esc(a.titre)}</h3><div class="m">${fmt(a.le)} · ${esc(a.par)}${a.fin ? " · jusqu'au " + fmt(a.fin) : ""}</div><p style="white-space:pre-line;margin:8px 0 12px">${esc(a.texte)}</p>${window.InfoMedia ? InfoMedia.galerie(a) : ""}${sur(a.lien) ? `<p style="margin:8px 0 0;overflow-wrap:anywhere"><a href="${esc(a.lien)}" target="_blank" rel="noopener">${esc(a.lien)}</a></p>` : ""}<p style="margin:12px 0 0"><a class="bt wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("ℹ️ " + a.titre + "\n\n" + a.texte + "\n\n" + lien + "#" + a.id)}">Partager sur WhatsApp</a></p></div></article>`).join("")}</div>`
+  $("liste").innerHTML = V.length ? `<div class="eng">${V.map(a => `<article data-vu="inf:${esc(a.id)}" id="${esc(a.id)}" class="${a.categorie === "Urgent" ? "re" : a.epingle ? "co" : "ok"}"><div class="t"><span class="pill ${a.categorie === "Urgent" ? "re" : a.categorie === "Emploi et stage" ? "av" : "co"}">${esc(a.categorie || "Information")}</span>${a.epingle ? ' <span class="pill av">Épinglée</span>' : ""}<h3>${esc(a.titre)}</h3><div class="m">${fmt(a.le)} · ${esc(a.par)}${a.fin ? " · jusqu'au " + fmt(a.fin) : ""}</div><p style="white-space:pre-line;margin:8px 0 12px">${esc(a.texte)}</p>${window.InfoMedia ? InfoMedia.galerie(a) : ""}${sur(a.lien) ? `<p style="margin:8px 0 0;overflow-wrap:anywhere"><a href="${esc(a.lien)}" target="_blank" rel="noopener">${esc(a.lien)}</a></p>` : ""}<p style="margin:12px 0 0"><a class="bt wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("ℹ️ " + a.titre + "\n\n" + a.texte + "\n\n" + lien + "#" + a.id)}">Partager sur WhatsApp</a></p></div></article>`).join("")}</div>`
     : `<section class="card"><p>Aucune information pour le moment. Revenez bientôt.</p></section>`; };
 (async () => { if (!ok) { $("liste").innerHTML = `<section class="card"><p>Le service est momentanément indisponible.</p></section>`; return; }
   const P = await lire("informations"), auj = new Date().toISOString().slice(0, 10);
