@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261231150000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261231180000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -261,6 +261,7 @@ body:has(#layer > *) #toTop{display:none}
 .car-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
 .car-th{all:unset;cursor:pointer;aspect-ratio:4/3;border-radius:8px;overflow:hidden;opacity:.85;transition:opacity .2s,transform .2s}.car-th:hover{opacity:1;transform:translateY(-2px)}
 .car-th:focus-visible{outline:2px solid var(--lagune)}.car-th img{width:100%;height:100%;object-fit:cover;display:block}
+.val-pan{border-left:5px solid var(--ocre);margin-bottom:16px}.val-pan>p{margin:4px 0 0}.val-l{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line);margin-top:12px}.val-l>div:first-child{flex:1 1 240px;min-width:0}.val-l b,.val-l span{display:block}.val-l span{font-size:.9rem;color:var(--muted)}.val-l p{white-space:pre-line;margin:6px 0 0;font-size:.9rem}.val-r.fin{color:var(--bad);font-weight:700}.val-b{display:flex;flex-wrap:wrap;gap:8px}.val-arch{margin-top:18px}.val-arch summary{cursor:pointer;font-weight:700;min-height:32px}.val-note{margin:0;font-weight:600}
 .ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .ev-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
 .ev-img{all:unset;cursor:pointer;display:block;aspect-ratio:4/3;background:var(--lagune-soft);position:relative}
@@ -3151,9 +3152,9 @@ function openBudget(y){
 }
 
 function openActivite(id, pre){
-  const a = id ? S.mod.activites.get(id) : { ...{ date:today(), type:maComm() ? "Réunion d'une commission" : "Réunion du bureau", mode:"Présentiel et en ligne", zeroAlcool:true, responsable:maComm() ? porteurComm(maComm()) : "" }, ...(pre || {}) }, court = !!maComm() || !!(pre && pre.simple), avenir = !!(pre && pre.avenir); if (!id) { delete a.simple; delete a.avenir; }
+  const a = id ? S.mod.activites.get(id) : { ...{ date:today(), type:maComm() ? "Réunion d'une commission" : "Réunion du bureau", mode:"Présentiel et en ligne", zeroAlcool:true, responsable:maComm() ? porteurComm(maComm()) : "" }, ...(pre || {}) }, court = !!maComm() || !!(pre && pre.simple), avenir = !!(pre && pre.avenir), vd = (pre && pre.valider) || null; if (!id) { delete a.simple; delete a.avenir; delete a.valider; }
   const avis = d => { if (dayOf(d.date) > today()) toast("Enregistré. Cet événement est à venir : il paraît dans Annonces."); };
-  const peut = canAct("activite") && (!maComm() || !id || actDeMaComm(a));
+  const autre = !!vd && !!id && !!maComm() && !actDeMaComm(a), peut = canAct("activite") && (!maComm() || !id || actDeMaComm(a) || (autre && annPeut()));
   const ro = !peut ? "disabled" : "";
   sheet.peut = peut; const err = sheet("fAct", id ? (peut ? "Modifier l'activité" : "Détail de l'activité") : "Enregistrer une activité",
     fld("Date", inp("vDate", a.date, "date", ro)) + fld("Heure (facultatif)", inp("vHeure", a.heure, "time", ro)) + fld("Type", sel("vType", ATYPES.map(([g, l]) => [g, l]), a.type).replace("<select", `<select ${ro}`))
@@ -3169,16 +3170,23 @@ function openActivite(id, pre){
   $("#vType").addEventListener("change", () => { const p = $("#vPil"); if (p && !p.dataset.touche && TYPE_PILOTE[val("vType")]) p.value = TYPE_PILOTE[val("vType")]; }); $("#vPil").addEventListener("change", e => { e.target.dataset.touche = "1"; });
   if ($("#vDel")) $("#vDel").onclick = () => confirmBox("Supprimer cette activité ?", `<p style="margin:0">${esc(a.type)} du ${fmtDate(a.date)} : ${esc(a.titre || "")}</p>`, "Supprimer", async () => { await Store.delDoc("activites", id); if (S.mode === "db") effacerClips(clipsDe(a)); journal("Activité", `Activité supprimée : ${a.type} du ${fmtDate(a.date)} (${a.titre || ""}).`); });
   if (court && peut) { if (!id && pre && pre.pilote) $("#vPil").dataset.touche = "1"; ecFormCourt(avenir || (!!id && dayOf(a.date) > today()), !id && !!pre && !!pre.simple); }
+  if (vd && peut) { $("#fActT").textContent = "Enregistrer comme événement"; const z = $("#pjZone"), g = document.querySelector("#fAct .grid-f"); if (z) g.prepend(z);
+    g.insertAdjacentHTML("afterbegin", `<p class="full val-note">Joignez au moins une photo ou une vidéo de l'événement (l'affiche ne suffit pas), puis touchez « Enregistrer ».</p>`); }
+  /* Validation : l'annonce et l'activité sont liées dès le début, le choix n'est écrit qu'une fois les fichiers arrivés. */
+  const valider = async () => { if (!vd) return; await valEcrire(vd.ann, nid, "oui"); journal("Annonces", `Annonce validée comme événement : ${val("vTit") || a.titre}.`); };
   $("#fAct").onsubmit = async ev => { ev.preventDefault(); if (!peut) return;
     if (!val("vDate")) return err("Indiquez la date."); if (!val("vTit")) return err("Donnez un intitulé à l'activité.");
     const n = k => val(k) === "" ? null : +val(k);
-    const d = { ...a, ...(S.mod.activites.has(nid) ? { clips:clipsDe(S.mod.activites.get(nid)) } : {}), id:nid, date:val("vDate"), heure:val("vHeure"), type:val("vType"), titre:val("vTit"), lieu:val("vLieu"), mode:val("vMode"), responsable:maComm() ? porteurComm(maComm()) : val("vResp"), pilote:maComm() ? (ecModule() || { k:"" }).k : val("vPil"), hommes:n("vH"), femmes:n("vF"), quantite:n("vQte"), unite:val("vUni"),
+    const d = { ...a, ...(S.mod.activites.has(nid) ? { clips:clipsDe(S.mod.activites.get(nid)) } : {}), id:nid, date:val("vDate"), heure:val("vHeure"), type:val("vType"), titre:val("vTit"), lieu:val("vLieu"), mode:val("vMode"), responsable:autre ? a.responsable || "" : maComm() ? porteurComm(maComm()) : val("vResp"), pilote:autre ? a.pilote || "" : maComm() ? (ecModule() || { k:"" }).k : val("vPil"), hommes:n("vH"), femmes:n("vF"), quantite:n("vQte"), unite:val("vUni"),
       autorite:val("vAut"), videos:val("vVid").split(/\s+/).map(x => x.trim()).filter(x => /^https:\/\//.test(x)).slice(0, 10), compteRendu:val("vCR"), decisions:val("vDec"), zeroAlcool:a.zeroAlcool, modifie:new Date().toISOString(), saisiPar:a.saisiPar || moi().nom };
     const texte = `${id ? "Activité mise à jour" : "Activité enregistrée"} : ${d.type} du ${fmtDate(d.date)} — ${d.titre}.`;
     if (pj.envoi) return; if (pj.attente) return err("Un fichier est encore en préparation. Patientez quelques secondes.");
-    if (!pjChange(pj)) { try { await saveDoc("activites", d, "Activité", texte); avis(d); } catch(x) { err(errText(x)); } return; }
+    if (vd) { if (today() > vd.fin) return err("Le délai d'une semaine est passé : l'annonce est archivée."); if (d.date > today()) return err("Pour reporter l'événement, fermez cette fenêtre et touchez « Reporter ».");
+      if (!valMedias(nid, d.date, pj) && !d.videos.length) return err("Joignez au moins une photo ou une vidéo de l'événement.");
+      const n = vd.ann && S.mod.annonces.get(vd.ann); if (n && n.act !== nid && annPeut()) { try { const x = { ...n, act:nid }; await Store.putDoc("annonces", x); S.mod.annonces.set(x.id, x); } catch(x) { return err(errText(x)); } } }
+    if (!pjChange(pj)) { try { if (vd) { await Store.putDoc("activites", d); S.mod.activites.set(d.id, d); await valider(); } await (vd ? (journal("Activité", texte), closeLayer(), toast("Événement enregistré."), render()) : saveDoc("activites", d, "Activité", texte)); avis(d); } catch(x) { err(errText(x)); } return; }
     const b = $("#fActSave"), nf = pj.neufs.length; let acquis = false; b.disabled = true; $("#fActErr").hidden = true;
-    try { await Store.putDoc("activites", d); acquis = true; await pjEnvoyer(pj, d, t => { b.textContent = t; });
+    try { await Store.putDoc("activites", d); acquis = true; await pjEnvoyer(pj, d, t => { b.textContent = t; }); if (vd && !S.mod.activites.has(nid)) S.mod.activites.set(nid, d); await valider();
       journal("Activité", texte + (nf ? ` ${plural(nf, "fichier")} joint${nf > 1 ? "s" : ""}.` : "")); if (b.isConnected) closeLayer(); toast("Enregistré."); avis(d); render(); }
     catch(x) { if (x && x.annule) return toast("Envoi arrêté. L'activité est enregistrée sans les fichiers restants."); b.disabled = false; b.textContent = "Enregistrer"; err((acquis ? "L'activité est enregistrée, mais un fichier n'est pas parti : " : "") + errText(x)); } };
 }
@@ -4774,7 +4782,7 @@ const DIAPO_BASE = DIAPO.slice();
 function diapoPhotos(){ /* page de connexion (publique) : photos publiees d'abord, puis les images d'origine */
   const dt = typeof ACTU_PUB !== "undefined" ? dateImg() : null;
   const fixes = PHOTOS_FIXES.filter(p => p.accueil && !PH.masquees.has(p.id) && !PH.horsAccueil.has(p.id)).map(p => ({ act:p.act, t:p.t, s:PH.legendes[p.id] != null ? PH.legendes[p.id] || p.jour || p.s : p.s, src:p.src, mini:p.mini, pos:"50% 40%", nom:true }));
-  const L = dt ? [...diapoEvts(), ...fixes.map(x => ({ ...x, d:dt(x.act) }))].sort((a, b) => b.d.localeCompare(a.d)) : fixes; /* de l'image la plus récente à la plus ancienne (Valdez, 28/12/2026) */
+  const L = dt ? [...diapoEvts(), ...fixes.filter((n => x => !n.has(x.act))(evtCaches())).map(x => ({ ...x, d:dt(x.act) }))].sort((a, b) => b.d.localeCompare(a.d)) : fixes; /* de l'image la plus récente à la plus ancienne (Valdez, 28/12/2026) */
   const cle = () => DIAPO.map(d => d.src + d.s).join("|"), avant = cle(); DIAPO.length = 0; DIAPO.push(...L, ...DIAPO_BASE); if (diapoIdx >= DIAPO.length) diapoIdx = 0;
   return avant !== cle();
 }
@@ -5075,9 +5083,9 @@ function vEvenements(){
   const t = today(), P = partageActu(M("annonces"), M("activites").map(evtPublic), t), L = P.evenements.map(i => ({ i, a:S.mod.activites.get(i.x.id) })).filter(o => o.i.ann || (o.a && actVisible(o.a))), n = P.annonces.length;
   const bloc = (titre, B) => B.length ? `<h3 style="margin:18px 0 10px">${titre} <span class="sub2" style="font-weight:400">· ${plural(B.length, "événement")}</span></h3><div class="ev-grid">${B.map(o => o.i.ann ? carteAnn(o.i, t) : carteEvt(o.a, t)).join("")}</div>` : "";
   return `<section class="view">
-  <div class="view-head"><div><h2>Événements</h2><p>Les événements du jour et le rappel des événements passés, du plus récent au plus ancien, avec leurs affiches, leurs photos et leurs vidéos. Un événement à venir paraît dans Annonces et passe ici le jour venu.</p></div>
+  <div class="view-head"><div><h2>Événements</h2><p>Les événements du jour et le rappel des événements passés, du plus récent au plus ancien, avec leurs affiches, leurs photos et leurs vidéos. Un événement à venir paraît dans Annonces ; il passe ici quand il a été validé avec des photos ou des vidéos.</p></div>
     <div class="actions"><button class="btn" data-go="annonces">Annonces à venir (${n})</button>${canAct("activite") ? `<button class="btn primary" id="newAct">${ICON.plus} Ajouter un événement</button>` : ""}</div></div>
-  ${bloc("En cours aujourd'hui", L.filter(o => o.i.d === t))}${bloc("Événements passés", L.filter(o => o.i.d < t))}
+  ${panneauValider()}${bloc("En cours aujourd'hui", L.filter(o => o.i.d === t))}${bloc("Événements passés", L.filter(o => o.i.d < t))}
   ${L.length ? "" : `<div class="panel"><div class="empty-state"><h3>Aucun événement enregistré</h3></div></div>`}
   </section>`;
 }
@@ -5271,7 +5279,7 @@ const mandatMag = () => { const t = today(), deb = debutMandat(), inst = S.confi
   const A = actions(), R = A.filter(a => a.realiseLe); if (A.length) P.push(`Le programme du mandat compte ${plural(A.length, "action")} ; ${R.length ? `${plural(R.length, "action")} ${R.length > 1 ? "sont réalisées" : "est réalisée"} à ce jour` : "aucune n'est encore marquée comme réalisée"}.`);
   return P; };
 function donneesMag(m){
-  const d1 = m === MAG_DEBUT ? MAG_N1_DEBUT : m + "-01", d2 = finMois(m), t = today(), A = M("activites").filter(a => a && a.date && !a.supprime && !a.retire);
+  const d1 = m === MAG_DEBUT ? MAG_N1_DEBUT : m + "-01", d2 = finMois(m), t = today(), nonRet = actNonRetenues(), A = M("activites").filter(a => a && a.date && !a.supprime && !a.retire && !nonRet.has(a.id));
   const faites = A.filter(a => dayOf(a.date) >= d1 && dayOf(a.date) <= d2 && dayOf(a.date) <= t).sort((x, y) => dayOf(x.date).localeCompare(dayOf(y.date)));
   const finAVenir = finMois(moisPlus(m, 2)), debut = d2 < t ? moisPlus(m, 1) + "-01" : t;
   const avenir = A.filter(a => { const d = dayOf(a.date); return d >= debut && d <= finAVenir && !faites.includes(a) && !(d2 >= t && d <= t); }).sort((x, y) => (dayOf(x.date) + (x.heure || "")).localeCompare(dayOf(y.date) + (y.heure || "")));
@@ -6386,11 +6394,11 @@ function ecTache(m, x){
 }
 function vEspace(m, apercu){
   { const l = rgOuvert(m); if (l) return vRgLivre(m, l); }
-  const sv = suiviStats(m), jid = (monCompte() || {}).jeuneId, gere = canTM(m), A = ecActs(m), t = today();
+  const sv = suiviStats(m), jid = (monCompte() || {}).jeuneId, gere = canTM(m), A = ecActs(m), t = today(), nonRet = actNonRetenues();
   const miennes = sv.L.filter(x => x.etat !== "fait" && jid && (x.a || x.t).assigneA === jid).sort((x, y) => (x.ech || "9999").localeCompare(y.ech || "9999"));
   const suite = [...miennes, ...sv.suite.filter(x => !miennes.includes(x))], T = (!gere && miennes.length ? miennes : suite).slice(0, 3);
   const avenir = A.filter(a => dayOf(a.date) >= t).sort((a, b) => dayOf(a.date).localeCompare(dayOf(b.date))).slice(0, 3);
-  const aRaconter = canAct("activite") ? A.filter(a => dayOf(a.date) < t && dayOf(a.date) >= addDays(t, -60) && !String(a.compteRendu || "").trim()).sort((a, b) => dayOf(b.date).localeCompare(dayOf(a.date))).slice(0, 2) : [];
+  const aRaconter = canAct("activite") ? A.filter(a => !nonRet.has(a.id) && dayOf(a.date) < t && dayOf(a.date) >= addDays(t, -60) && !String(a.compteRendu || "").trim()).sort((a, b) => dayOf(b.date).localeCompare(dayOf(a.date))).slice(0, 2) : [];
   const D = modDirigeants(m), noms = new Set(D.map(b => b.jeuneId).filter(Boolean)), EQ = equipeDe(m).filter(e => !noms.has(e.id)), att = attribMod(m), G = ecGestes(m), pc = Math.round(sv.taux * 100);
   const wa = b => { const n = telWa(b.tel); return n ? `<a class="btn" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="Écrire à ${esc(b.nom)} sur WhatsApp">WhatsApp</a>` : ""; };
   const geste = ([ic, l, s, , propre], i) => `<button type="button" class="ec-g${propre ? " propre" : ""}" data-ecg="${i}" data-ecm="${esc(m.k)}"><i>${ecIc(ic)}</i><span><b>${esc(l)}</b><small>${esc(s)}</small></span></button>`;
@@ -6399,7 +6407,7 @@ function vEspace(m, apercu){
   ${apercu ? `<p class="ec-ap"><button class="btn" data-ecfin="1">← Retour au suivi détaillé</button><span>Voici l'écran que voit le responsable. Les boutons fonctionnent vraiment.</span></p>` : ""}
   <header class="ec-h"><span>${m.type === "Commission" ? "Commission" : "Commission de contrôle"}</span><h2>${esc(ecNom(m))}</h2>
     <p>${sv.retard ? `<b class="ec-r">${plural(sv.retard, "tâche")} en retard</b>` : "Aucun retard"} · ${sv.fait} sur ${plural(sv.total, "tâche")} terminée${sv.total > 1 ? "s" : ""}</p><div class="ec-p" role="img" aria-label="${pc} % des tâches terminées"><i style="width:${pc}%"></i></div></header>
-  ${G.length ? `<h3 class="ec-s">Que voulez-vous faire ?</h3><div class="ec-gs">${G.map(geste).join("")}</div>` : ""}
+  ${apercu ? "" : panneauValider()}${G.length ? `<h3 class="ec-s">Que voulez-vous faire ?</h3><div class="ec-gs">${G.map(geste).join("")}</div>` : ""}
   ${rgPanel(m, true)}
   <div class="ec-c"><div>
   <h3 class="ec-s">${!gere && miennes.length ? "Vos tâches" : "À faire maintenant"}</h3>
@@ -6706,7 +6714,7 @@ const vusNoter = (k, L) => setTimeout(() => { try { localStorage.setItem(k, JSON
 const annNouv = () => { const v = vusLire("annVues"); return annActives().filter(a => !v.has(a.id)).length; };
 async function annPublier(){
   if (!fsx()) return;
-  const liste = M("annonces").filter(a => !a.retiree).sort((a, b) => String(b.le).localeCompare(String(a.le))).slice(0, 60).map(a => ({ id:a.id, act:a.act || "", titre:a.titre, categorie:a.categorie || "", texte:a.texte || "", date:dayOf(a.date), heure:a.heure || "", lieu:a.lieu || "", le:a.le, lien:a.lien || "", epingle:!!a.epingle, par:a.parFonction || "Bureau de la jeunesse" }));
+  const liste = M("annonces").filter(a => !a.retiree).sort((a, b) => String(b.le).localeCompare(String(a.le))).slice(0, 60).map(a => ({ id:a.id, act:a.act || "", titre:a.titre, categorie:a.categorie || "", texte:a.texte || "", date:dayOf(a.date), heure:a.heure || "", lieu:a.lieu || "", le:a.le, lien:a.lien || "", epingle:!!a.epingle, par:a.parFonction || "Bureau de la jeunesse", ...(a.dec ? { dec:{ v:a.dec.v, le:a.dec.le } } : {}) }));
   try { await firebase.firestore().doc("public/annonces").set({ liste, maj:new Date().toISOString() }); } catch(e) { toast("Annonce enregistrée ; la page publique sera mise à jour par un responsable."); }
 }
 /* Annonce rédigée (avec texte), montrée comme un événement ; ses boutons ne servent qu'à ceux qui publient. */
@@ -6717,13 +6725,13 @@ function carteAnn(i, t){
         <h4>${esc(a.titre)}</h4>${d ? `<p class="sub2" style="margin:0">${esc(d.toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }))}${i.x.heure ? ` · ${esc(i.x.heure.replace(":", "h"))}` : ""}${i.x.lieu ? ` · ${esc(i.x.lieu)}` : ""}</p>` : ""}
         <p style="white-space:pre-line;margin:6px 0 0">${esc(a.texte)}</p>${a.lien ? `<p style="margin:6px 0 0;overflow-wrap:anywhere"><a href="${esc(a.lien)}" target="_blank" rel="noopener">${esc(a.lien)}</a></p>` : ""}
         <p class="sub2" style="margin:6px 0 0">${esc(a.categorie || "Annonce")} · publiée le ${esc(fmtDate(dayOf(a.le)))} · ${esc(a.parFonction || "Bureau")}</p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${annPeut() ? `<button class="btn ghost" data-annmod="${esc(a.id)}" ${bt}>Modifier</button>` : ""}${!i.lie && canAct("activite") ? `<button class="btn ghost" data-annact="${esc(a.id)}" ${bt}>${j !== null && j <= 0 ? "Ajouter photos et compte rendu" : "Ajouter l'affiche"}</button>` : ""}${act && canAct("activite") ? `<button class="btn ghost" data-act="${esc(act.id)}" ${bt}>Affiche et photos</button>` : ""}${annPeut() ? `<button class="btn ghost" data-annret="${esc(a.id)}" ${bt}>Retirer</button>` : ""}</div></div></article>`;
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${annPeut() ? `<button class="btn ghost" data-annmod="${esc(a.id)}" ${bt}>Modifier</button>` : ""}${!i.lie && i.etat !== "attente" && canAct("activite") ? `<button class="btn ghost" data-annact="${esc(a.id)}" ${bt}>${j !== null && j <= 0 ? "Ajouter photos et compte rendu" : "Ajouter l'affiche"}</button>` : ""}${act && canAct("activite") ? `<button class="btn ghost" data-act="${esc(act.id)}" ${bt}>Affiche et photos</button>` : ""}${annPeut() ? `<button class="btn ghost" data-annret="${esc(a.id)}" ${bt}>Retirer</button>` : ""}</div></div></article>`;
 }
 function vAnnonces(){
   ecouterPhotos(); const t = today(), L = partageActu(M("annonces"), M("activites").map(evtPublic), t).annonces; vusNoter("annVues", annActives());
-  return `<section class="view"><div class="view-head"><div><h2>Annonces</h2><p>Les événements à venir de la jeunesse, du dernier annoncé au plus ancien. Le jour venu, chacun passe tout seul dans Événements. Tous les jeunes du village lisent aussi ces annonces sur la page publique.</p></div>
+  return `<section class="view"><div class="view-head"><div><h2>Annonces</h2><p>Les événements à venir de la jeunesse, du dernier annoncé au plus ancien. À sa date, une annonce ne devient un événement que si elle est validée avec des photos ou des vidéos, dans la semaine. Tous les jeunes du village lisent aussi ces annonces sur la page publique.</p></div>
     <div class="actions"><a class="btn" href="annonces.html" target="_blank" rel="noopener">Page publique</a>${canAct("activite") ? `<button class="btn" data-actavenir="1">Événement avec affiche ou photos</button>` : ""}${annPeut() ? `<button class="btn primary" data-annnew="1">${ICON.plus} Nouvelle annonce</button>` : ""}</div></div>
-    ${L.length ? `<div class="ev-grid">${L.map(i => i.ann ? carteAnn(i, t) : carteEvt(S.mod.activites.get(i.x.id), t)).join("")}</div>` : `<div class="panel"><div class="empty-state"><h3>Aucun événement à venir</h3>${annPeut() ? "<span>Annoncez le prochain avec « Nouvelle annonce ».</span>" : ""}</div></div>`}</section>`;
+    ${panneauValider()}${L.length ? `<div class="ev-grid">${L.map(i => i.ann ? carteAnn(i, t) : carteEvt(S.mod.activites.get(i.x.id), t)).join("")}</div>` : `<div class="panel"><div class="empty-state"><h3>Aucun événement à venir</h3>${annPeut() ? "<span>Annoncez le prochain avec « Nouvelle annonce ».</span>" : ""}</div></div>`}${archivesAnn()}</section>`;
 }
 function openAnnonce(id, pre){
   const a = id ? S.mod.annonces.get(id) : null, d = a || pre || {}, demain = jourMoins(today(), -1);
@@ -6733,7 +6741,7 @@ function openAnnonce(id, pre){
     + fld("Lieu", inp("anLieu", d.lieu, "text", 'maxlength="100"')) + fld("Catégorie", sel("anCat", ANN_CAT, d.categorie || "Réunion"))
     + fld("Texte de l'annonce", txa("anTxt", d.texte, 6), "full") + fld("Lien (facultatif)", inp("anLien", d.lien, "url", 'placeholder="https://"'), "full")
     + `<label class="f full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="anEp" ${d.epingle ? "checked" : ""} style="min-height:auto"> <span>Épingler en tête de liste</span></label>
-    <p class="sub2 full" style="margin:0">L'annonce est publique : elle paraît sur la page d'accueil, puis dans Événements le jour venu. N'y mettez ni numéro de téléphone personnel ni donnée sur un jeune. Pour une nouvelle sans date d'événement (emploi, consigne…), utilisez Informations.</p>`);
+    <p class="sub2 full" style="margin:0">L'annonce est publique : elle paraît sur la page d'accueil. À sa date, vous aurez une semaine pour l'enregistrer comme événement, avec des photos ou des vidéos. N'y mettez ni numéro de téléphone personnel ni donnée sur un jeune. Pour une nouvelle sans date d'événement (emploi, consigne…), utilisez Informations.</p>`);
   $("#fAnn").onsubmit = async e => { e.preventDefault();
     const t = val("anTit"), x = val("anTxt"), l = val("anLien"), dt = val("anDate");
     if (!t || !x) return err("Indiquez l'événement et le texte de l'annonce.");
@@ -6757,6 +6765,51 @@ document.addEventListener("click", async e => { const t = e.target.closest && e.
   if (t.dataset.annret) { const a = S.mod.annonces.get(t.dataset.annret); if (!a) return;
     confirmBox("Retirer cette annonce ?", `<p style="margin:0">« ${esc(a.titre)} » ne sera plus affichée, ni dans le site ni sur la page publique.${a.act && S.mod.activites.has(a.act) ? " L'événement lié reste enregistré." : ""}</p>`, "Retirer", async () => {
       const r = { ...a, retiree:true, modifie:new Date().toISOString() }; await Store.putDoc("annonces", r); S.mod.annonces.set(r.id, r); journal("Annonces", `Annonce retirée : ${a.titre}.`); await annPublier(); render(); toast("Annonce retirée."); }); }
+});
+
+/* =================== UNE ANNONCE DEVIENT UN ÉVÉNEMENT SI ON LA VALIDE (Valdez, 31/12/2026) ===================
+   À la date annoncée, le site propose de l'enregistrer ou non comme événement, pendant 7 jours. Enregistrer exige une photo ou une vidéo.
+   « Non » ou aucune réponse dans le délai : l'annonce va dans les archives, rien n'est effacé. Le choix est écrit dans dec = { v:"oui"|"non", le, par }. */
+const partageSite = () => partageActu(M("annonces"), M("activites").map(evtPublic), today());
+const actNonRetenues = () => { const P = partageSite(); return new Set([...P.attente, ...P.archives].map(i => i.x.id)); };
+const valActe = i => S.mod.activites.get((i.lie || i.x).id) || null;
+/* Qui répond : ceux qui publient les annonces ; pour une activité, aussi ceux qui peuvent la modifier (une commission : les siennes). */
+const valPeut = i => { const a = valActe(i); return annPeut() || (!!a && canAct("activite") && (!maComm() || actDeMaComm(a))); };
+const valTrouve = cle => { const P = partageSite(); return [...P.attente, ...P.archives].find(i => valCle(i) === cle); };
+const valCle = i => (i.ann ? i.ann.id : "") + "|" + ((valActe(i) || {}).id || "");
+const valFin = i => addDays(i.d, ANN_DELAI), valLib = i => i.x.titre || "Annonce";
+const valAFaire = () => partageSite().attente.filter(valPeut);
+function panneauValider(){
+  const L = S.session ? valAFaire().sort((a, b) => a.d.localeCompare(b.d)) : []; if (!L.length) return "";
+  ecouterPhotos();
+  return `<div class="panel val-pan" id="valPan"><h3>${L.length > 1 ? "Ces annonces se sont-elles réalisées ?" : "Cette annonce s'est-elle réalisée ?"}</h3><p class="sub2">Pour l'enregistrer comme événement, joignez au moins une photo ou une vidéo. Sans réponse dans la semaine, l'annonce est archivée.</p>
+    ${L.map(i => { const r = joursAvant(valFin(i), today()), k = esc(valCle(i)), a = valActe(i);
+      return `<article class="val-l"><div><b>${esc(valLib(i))}</b><span>${i.d === today() ? "Prévu aujourd'hui" : "Prévu le " + esc(fmtDate(i.d))}${i.x.lieu ? " · " + esc(i.x.lieu) : ""}</span><span class="val-r${r <= 1 ? " fin" : ""}">${r === 0 ? "Dernier jour pour répondre" : r === 1 ? "Encore 1 jour après aujourd'hui pour répondre" : `Réponse possible jusqu'au ${esc(fmtDate(valFin(i)))}`}</span></div>
+        <div class="val-b">${canAct("activite") ? `<button type="button" class="btn primary" data-valoui="${k}">Oui, l'enregistrer</button>` : ""}<button type="button" class="btn" data-valnon="${k}">Non</button>${i.ann && annPeut() ? `<button type="button" class="btn ghost" data-annmod="${esc(i.ann.id)}">Reporter</button>` : a && canAct("activite") ? `<button type="button" class="btn ghost" data-act="${esc(a.id)}">Reporter</button>` : ""}</div></article>`; }).join("")}</div>`;
+}
+/* Archives : visibles de ceux qui peuvent répondre. Un « non » se change tant que la semaine n'est pas finie. */
+function archivesAnn(){
+  const L = partageSite().archives.filter(valPeut).sort((a, b) => b.d.localeCompare(a.d)); if (!L.length) return "";
+  return `<details class="panel val-arch"><summary>Annonces archivées (${L.length})</summary>${L.map(i => `<div class="val-l"><div><b>${esc(valLib(i))}</b><span>Prévu le ${esc(fmtDate(i.d))}${i.x.lieu ? " · " + esc(i.x.lieu) : ""}</span><span>${i.dec ? `Non enregistrée comme événement, le ${esc(fmtDate(dayOf(i.dec.le)))}` : "Sans réponse dans la semaine"}</span>${i.x.texte ? `<p>${esc(i.x.texte)}</p>` : ""}</div>${valFin(i) >= today() && canAct("activite") ? `<div class="val-b"><button type="button" class="btn" data-valoui="${esc(valCle(i))}">Finalement, l'enregistrer</button></div>` : ""}</div>`).join("")}</details>`;
+}
+/* Écrit le choix sur l'activité et sur l'annonce, selon les droits du compte. */
+async function valEcrire(annId, actId, v){
+  const dec = { v, le:new Date().toISOString(), par:moi().nom }, n = annId && S.mod.annonces.get(annId), a = actId && S.mod.activites.get(actId);
+  if (a && canAct("activite")) { const d = { ...a, dec }; await Store.putDoc("activites", d); S.mod.activites.set(d.id, d); }
+  if (n && annPeut()) { const d = { ...n, act:actId || n.act || "", dec }; await Store.putDoc("annonces", d); S.mod.annonces.set(d.id, d); await annPublier(); }
+}
+/* Photos et vidéos de l'événement lui-même : l'affiche et les images jointes avant la date ne comptent pas. */
+function valMedias(id, date, J){
+  const a = S.mod.activites.get(id), apres = x => dayOf(x.le) >= date;
+  return J.neufs.length + photosDe(id).filter(p => !p.fixe && !p.affiche && apres(p) && !J.retirees.has(p.id)).length + clipsDe(a).filter(c => apres(c) && !J.clipsRetires.has(c.id)).length;
+}
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-valoui],[data-valnon]"); if (!t || !S.session) return;
+  const i = valTrouve(t.dataset.valoui || t.dataset.valnon); if (!i || !valPeut(i)) { toast("Cette annonce a déjà reçu une réponse."); render(); return; }
+  const annId = i.ann ? i.ann.id : "", a = valActe(i);
+  if (t.dataset.valnon) return confirmBox("Ne pas l'enregistrer ?", `<p style="margin:0">« ${esc(valLib(i))} » ne paraîtra pas dans Événements. L'annonce reste dans les archives, et vous pouvez changer d'avis jusqu'au ${esc(fmtDate(valFin(i)))}.</p>`, "Ne pas l'enregistrer", async () => {
+    await valEcrire(annId, a ? a.id : "", "non"); journal("Annonces", `Annonce non enregistrée comme événement, archivée : ${valLib(i)}.`); toast("Annonce archivée."); render(); });
+  if (valFin(i) < today()) return toast("Le délai d'une semaine est passé : l'annonce est archivée.");
+  openActivite(a ? a.id : null, { ...(a ? {} : { date:i.d, heure:i.x.heure || "", titre:valLib(i), lieu:i.x.lieu || "", type:"Autre activité" }), valider:{ ann:annId, fin:valFin(i) } });
 });
 
 /* =================== INFORMATIONS (Valdez, 29/12/2026) ===================
@@ -6855,7 +6908,7 @@ function parleEcouter(){
 function majBadgesParle(){
   const n = PL.recus.filter(m => !m.luDest).length + PL.miens.filter(m => !m.luAuteur).length, b = document.getElementById("cParle");
   if (b) { b.textContent = n; b.hidden = !n; }
-  [["cAnn", annNouv], ["cInf", infNouv]].forEach(([id, f]) => { const a = document.getElementById(id), k = S.session ? f() : 0; if (a) { a.textContent = k; a.hidden = !k; } });
+  [["cAnn", () => annNouv() + valAFaire().length], ["cInf", infNouv]].forEach(([id, f]) => { const a = document.getElementById(id), k = S.session ? f() : 0; if (a) { a.textContent = k; a.hidden = !k; } });
 }
 const plDate = d => d ? new Date(d).toLocaleString("fr-FR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "";
 function plFil(m, cote){
@@ -6978,25 +7031,34 @@ function creeEvt(id){
   const m = /^ACT-([0-9A-Z]{8})[0-9A-Z]{1,4}$/.exec(id || ""), n = m ? parseInt(m[1], 36) : 0;
   return n > Date.UTC(2026, 0, 1) && n < Date.now() + 864e5 ? new Date(n).toISOString() : "";
 }
-/* Partage entre Annonces (à venir) et Événements (du jour et passés), demandé par Valdez le 29/12/2026.
+/* Partage entre Annonces (à venir, et celles du jour) et Événements (validés), demandé par Valdez les 29 et 31/12/2026.
    Annonces : de la dernière publiée à la plus ancienne (épinglées en tête). Événements : de la date la plus récente à la plus ancienne.
    Une annonce liée à une activité (act), ou de même titre et même date, ne fait qu'une seule carte avec elle. */
 const evtCree = id => creeEvt(id) || (/^ACT-REPRISE/.test(id || "") ? "2026-12-25T00:00:00.000Z" : "");
 const estNouv = (cree, t) => !!cree && cree.slice(0, 10) >= jourMoins(t, ACTU_NOUV);
 const cleEvt = x => String(x.titre || "").toLowerCase().replace(/\s+/g, " ").trim() + "|" + dayOf(x.date);
+const ANN_DELAI = 7, ANN_REGLE = "2026-12-31"; /* délai pour répondre ; la règle vaut pour les dates à partir de celle-ci */
+/* Le choix fait pour une annonce ; il ne vaut plus si elle est ensuite reportée à une date postérieure au choix. */
+const decValide = (d, ...L) => L.filter(x => x && x.v && dayOf(x.le) >= d).sort((a, b) => String(b.le).localeCompare(String(a.le)))[0] || null;
+function etatAnn(d, dite, dec, t){
+  if (!d || d > t) return "avenir"; if (!dite || d < ANN_REGLE) return "evenement";
+  return dec ? (dec.v === "oui" ? "evenement" : "archive") : d >= jourMoins(t, ANN_DELAI) ? "attente" : "archive";
+}
+/* Même règle dans annonces.html. Un événement saisi le jour même ou après n'a pas été annoncé : il n'a rien à valider. */
 function partageActu(ann, evt, t){
   const E = (evt || []).filter(e => e.date), parId = new Map(E.map(e => [e.id, e])), parCle = new Map(E.map(e => [cleEvt(e), e])), pris = new Set();
   const A = (ann || []).filter(a => !a.retiree).map(a => { const e = parId.get(a.act) || parCle.get(cleEvt(a)); if (e) pris.add(e.id);
     const x = { id:e ? e.id : a.id, titre:a.titre, date:e ? e.date : dayOf(a.date), heure:(e && e.heure) || a.heure || "", lieu:(e && e.lieu) || a.lieu || "", rub:a.categorie || "", f:e ? e.f : "", texte:a.texte || "", lien:a.lien || "", par:a.parFonction || a.par || "" };
-    return { ann:a, lie:e || null, d:x.date, cree:String(a.le || ""), ep:!!a.epingle, x }; });
-  const deE = e => ({ d:e.date, cree:evtCree(e.id), x:e });
-  const annonces = [...A.filter(i => !i.d || i.d > t), ...E.filter(e => e.date > t && !pris.has(e.id)).map(deE)].sort((a, b) => (!!b.ep - !!a.ep) || b.cree.localeCompare(a.cree) || a.d.localeCompare(b.d));
-  const evenements = [...E.filter(e => e.date <= t).map(deE), ...A.filter(i => i.d && i.d <= t && !i.lie)].sort((a, b) => b.d.localeCompare(a.d) || String(b.x.heure || "").localeCompare(String(a.x.heure || "")) || b.cree.localeCompare(a.cree));
-  [...annonces, ...evenements].forEach(i => { i.nouv = estNouv(i.ann ? i.cree : creeEvt(i.x.id), t) && (!i.d || i.d >= jourMoins(t, ACTU_NOUV)); });
-  return { annonces, evenements };
+    const dec = decValide(x.date, a.dec, e && e.dec); return { ann:a, lie:e || null, d:x.date, cree:String(a.le || ""), ep:!!a.epingle, x, dec, etat:etatAnn(x.date, true, dec, t) }; });
+  const deE = (e, i) => { const cree = evtCree(e.id), dec = i ? i.dec : decValide(e.date, e.dec); return { d:e.date, cree, x:e, dec, etat:i ? i.etat : etatAnn(e.date, !!cree && cree.slice(0, 10) < e.date, dec, t) }; };
+  const T = [...A, ...E.filter(e => !pris.has(e.id)).map(e => deE(e))], de = k => T.filter(i => i.etat === k), attente = de("attente");
+  const annonces = [...de("avenir"), ...attente.filter(i => i.d === t)].sort((a, b) => (!!b.ep - !!a.ep) || b.cree.localeCompare(a.cree) || a.d.localeCompare(b.d));
+  const evenements = de("evenement").map(i => i.lie ? deE(i.lie, i) : i).sort((a, b) => b.d.localeCompare(a.d) || String(b.x.heure || "").localeCompare(String(a.x.heure || "")) || b.cree.localeCompare(a.cree));
+  [...annonces, ...evenements].forEach(i => { i.nouv = estNouv(i.dec ? String(i.dec.le) : i.ann ? i.cree : creeEvt(i.x.id), t) && (!i.d || i.d >= jourMoins(t, ACTU_NOUV)); });
+  return { annonces, evenements, attente, archives:de("archive") };
 }
 const infTri = L => [...(L || [])].filter(i => !i.fin || i.fin >= today()).sort((a, b) => (!!b.epingle - !!a.epingle) || String(b.le).localeCompare(String(a.le)));
-const evtPublic = a => ({ id:a.id, titre:String(a.titre || a.type || "").slice(0, 140), type:String(a.type || "").slice(0, 60), date:dayOf(a.date), heure:String(a.heure || "").slice(0, 5), lieu:String(a.lieu || "").slice(0, 100), rub:rubrique(piloteActivite(a)), f:ACTU_IMG(a.id) });
+const evtPublic = a => ({ id:a.id, titre:String(a.titre || a.type || "").slice(0, 140), type:String(a.type || "").slice(0, 60), date:dayOf(a.date), heure:String(a.heure || "").slice(0, 5), lieu:String(a.lieu || "").slice(0, 100), rub:rubrique(piloteActivite(a)), f:ACTU_IMG(a.id), ...(a.dec ? { dec:{ v:a.dec.v, le:a.dec.le } } : {}) });
 function carteActu(i, t){
   const fmtJ = d => new Date(d + "T00:00:00").toLocaleDateString("fr-FR", { weekday:"short", day:"numeric", month:"long", year:"numeric" });
   const e = i.x, av = !i.d || i.d > t, j = i.d ? joursAvant(i.d, t) : 0, txt = String(e.texte || "");
@@ -7047,11 +7109,12 @@ function imgEvt(e, av){
 /* Images jointes aux événements (public/evphotos : liste et vignettes ; public/evimg-<photo> : image, chargée quand elle va paraître). */
 const EVI = new Map(), titreCourt = t => t.length > 60 ? t.slice(0, 60).replace(/\s+\S*$/, "") + "…" : t, imgSure = d => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d || "");
 function evi(id){ if (!EVI.has(id)) EVI.set(id, firebase.firestore().doc("public/evimg-" + id).get().then(r => { const d = r.exists ? r.data().data : ""; return imgSure(d) ? d : ""; }).catch(() => { EVI.delete(id); return ""; })); return EVI.get(id); }
+const evtCaches = () => { const P = partageActu(ACTU_PUB.ann, ACTU_PUB.evt, today()); return new Set([...P.attente.filter(i => i.d < today()), ...P.archives].map(i => i.x.id)); };
 function diapoEvts(){
-  const ev = new Map(ACTU_PUB.evt.map(e => [e.id, e])), ph = ACTU_PUB.ph.filter(p => ev.has(p.act)), avec = new Set(ph.map(p => p.act));
+  const non = evtCaches(), ev = new Map(ACTU_PUB.evt.filter(e => !non.has(e.id)).map(e => [e.id, e])), ph = ACTU_PUB.ph.filter(p => ev.has(p.act)), avec = new Set(ph.map(p => p.act));
   const quand = e => new Date(e.date + "T00:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }) + (e.lieu ? " · " + e.lieu : "");
   return [...ph.map(p => { const e = ev.get(p.act); return { act:e.id, d:p.le, t:titreCourt(e.titre), alt:e.titre, s:quand(e), src:p.v, mini:p.v, evi:p.id, pos:"50% 50%", nom:true }; }),
-    ...ACTU_PUB.evt.map(x => ({ x, d:x.date, cree:evtCree(x.id) })).filter(i => i.d >= jourMoins(today(), ACTU_NOUV) && estNouv(i.cree, today()) && !i.x.f && !avec.has(i.x.id)).sort((a, b) => b.cree.localeCompare(a.cree)).slice(0, 3).map(i => { const av = i.d > today(), u = imgEvt(i.x, av); return { act:i.x.id, d:i.cree, t:av ? "Événement à venir" : "Nouvel événement", alt:i.x.titre, s:quand(i.x), src:u, mini:u, pos:"50% 50%", nom:true }; })];
+    ...[...ev.values()].map(x => ({ x, d:x.date, cree:evtCree(x.id) })).filter(i => i.d >= jourMoins(today(), ACTU_NOUV) && estNouv(i.cree, today()) && !i.x.f && !avec.has(i.x.id)).sort((a, b) => b.cree.localeCompare(a.cree)).slice(0, 3).map(i => { const av = i.d > today(), u = imgEvt(i.x, av); return { act:i.x.id, d:i.cree, t:av ? "Événement à venir" : "Nouvel événement", alt:i.x.titre, s:quand(i.x), src:u, mini:u, pos:"50% 50%", nom:true }; })];
 }
 function dateImg(){ /* date d'une photo publiée avec le site : celle de l'événement ; affiche d'un événement à venir : sa mise en ligne (25/12/2026) */
   if (!ACTU_PUB || !ACTU_PUB.evt.length) return null; const m = new Map(ACTU_PUB.evt.map(e => [e.id, e.date])), t = today();
@@ -7161,7 +7224,8 @@ function vOrganigramme(){
 function vInstitutions(){ return `<section class="view"><div class="view-head"><div><h2>Portail des institutions</h2><p>Un geste et vous êtes sur le site officiel.</p></div><div class="actions"><a class="btn" href="institutions.html" target="_blank" rel="noopener">Page publique</a></div></div>${Institutions.tout()}</section>`; }
 const panneauInst = () => Institutions.panneau(`<button class="btn" data-go="institutions">Tous les sites</button>`);
 function panneauActu(){
-  const t = today(), P = partageActu(M("annonces"), M("activites").filter(a => a.date && (dayOf(a.date) > t || actVisible(a))).map(evtPublic), t), I = infActives().map(infPublic);
+  const t = today(), P = partageSite(), I = infActives().map(infPublic);
+  P.evenements = P.evenements.filter(i => i.ann || actVisible(S.mod.activites.get(i.x.id) || {}));
   const g = (vue, titre, L, carte, vide) => `<h4 class="actu-g"><span>${titre}</span><button class="btn ghost" data-go="${vue}" style="min-height:30px;padding:4px 10px">Tout voir (${L.length})</button></h4>${L.length ? `<div class="actu-list">${L.slice(0, 3).map(carte).join("")}</div>` : `<p class="muted-p">${vide}</p>`}`;
   return `<div class="panel actu-pan"><h3>Actualités</h3>${g("informations", "Informations", I, i => carteInfo(i, true), "Aucune information publiée.")}${g("annonces", "Annonces : événements à venir", P.annonces, i => carteActu(i, t), "Aucun événement à venir.")}${g("evenements", "Événements du jour et passés", P.evenements, i => carteActu(i, t), "Aucun événement enregistré.")}</div>`;
 }
@@ -7360,7 +7424,7 @@ function vTableau(){
   ${panneauScolaires()}
   <div class="grid2">
     <div style="display:grid;gap:16px;align-content:start">
-      ${panneauActu()}
+      ${panneauValider()}${panneauActu()}
       ${panneauInst()}
       <div class="panel"><h3>Derniers binômes</h3>${recent.length ? `<div class="recent">${recent.map(b => { const f = S.jeunes.get(b.id), mt = S.jeunes.get(b.mentorId);
         return `<button class="recent-row" data-show="${esc(b.id)}" aria-label="Afficher le binôme ${b.num}"><span class="n">N° ${b.num}</span>
@@ -9954,7 +10018,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261231150000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261231180000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
