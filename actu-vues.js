@@ -16,7 +16,7 @@
       if (!el.isConnected) return arreter(el);
       if (document.hidden) return void minuteries.set(el, setTimeout(fini, DUREE));
       arreter(el); obs.unobserve(el); noter(el.dataset.vu); }, DUREE)); }), { threshold:[0, .1, .2, .3, .4, .5, .75, 1] });
-  const suivre = () => document.querySelectorAll("[data-vu]").forEach(el => { if (!suivies.has(el)) { suivies.add(el); obs.observe(el); } });
+  const suivre = () => document.querySelectorAll("article[data-vu]").forEach(el => { if (!suivies.has(el)) { suivies.add(el); obs.observe(el); } });
   let t = 0; new MutationObserver(() => { if (!t) t = setTimeout(() => { t = 0; suivre(); }, 200); }).observe(document.documentElement, { childList:true, subtree:true }); suivre();
   addEventListener("storage", e => { if (e.key === CLE) prevenir(); });
   addEventListener("pageshow", prevenir);
