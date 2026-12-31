@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261231180000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261231200000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -261,6 +261,11 @@ body:has(#layer > *) #toTop{display:none}
 .car-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
 .car-th{all:unset;cursor:pointer;aspect-ratio:4/3;border-radius:8px;overflow:hidden;opacity:.85;transition:opacity .2s,transform .2s}.car-th:hover{opacity:1;transform:translateY(-2px)}
 .car-th:focus-visible{outline:2px solid var(--lagune)}.car-th img{width:100%;height:100%;object-fit:cover;display:block}
+.vh-h+.val-l{border-top:0}
+.vh-h{margin:14px 0 0;font-size:1rem}.vh-pan>.vh-h:first-child{margin-top:0}.vh-hint{margin:0 0 4px;font-size:.92rem;color:var(--muted)}.vh-d{flex:1 1 100%;min-width:0}.vh-d>summary,.vh-plus>summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}.vh-d>summary::before,.vh-plus>summary::before{content:"";width:7px;height:7px;margin-right:9px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);flex:none}.vh-d[open]>summary::before,.vh-plus[open]>summary::before{transform:rotate(45deg)}.vh-pan>.vh-h{border-bottom:0;padding-bottom:4px}.vh-plus{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.vh-l{margin:0;display:grid;gap:8px}.vh-l>div{display:grid;gap:2px}.vh-l dt{font-size:.82rem;color:var(--muted)}.vh-l dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}.val-l .vh-l del{color:var(--muted)}.val-l .vh-o{margin:10px 0 4px;font-weight:700}.vh-ph{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.vh-ph button{padding:0;border:0;background:none;cursor:pointer}.vh-ph img{width:104px;height:78px;object-fit:cover;border-radius:8px;display:block}.val-l span.vh-non{color:var(--bad)}.val-l span.vh-oui{color:var(--ok)}
+.vh-cr td{vertical-align:top}.vh-cr small{display:block;color:var(--muted)}
+@media(max-width:560px){.vh-pan .val-b{width:100%}.vh-pan .val-b .btn{flex:1 1 auto}.vh-cr thead{display:none}.vh-cr table,.vh-cr tbody,.vh-cr tr,.vh-cr td{display:block;min-width:0;border:0}.vh-cr tr{border-top:1px solid var(--line);padding:8px 0}.vh-cr td{padding:2px 0}.vh-cr td[data-l]::before{content:attr(data-l) " : ";color:var(--muted)}}
 .val-pan{border-left:5px solid var(--ocre);margin-bottom:16px}.val-pan>p{margin:4px 0 0}.val-l{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line);margin-top:12px}.val-l>div:first-child{flex:1 1 240px;min-width:0}.val-l b,.val-l span{display:block}.val-l span{font-size:.9rem;color:var(--muted)}.val-l p{white-space:pre-line;margin:6px 0 0;font-size:.9rem}.val-r.fin{color:var(--bad);font-weight:700}.val-b{display:flex;flex-wrap:wrap;gap:8px}.val-arch{margin-top:18px}.val-arch summary{cursor:pointer;font-weight:700;min-height:32px}.val-note{margin:0;font-weight:600}
 .ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .ev-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
@@ -1437,7 +1442,7 @@ const statutAct = j => !inRange(j) ? "Hors tranche d'âge" : charge(j.id) === ch
 const statutCho = j => binOfFilleul(j.id) ? "Accompagné" : !inRange(j) ? "Hors tranche d'âge" : "En attente";
 const roleOf = j => { const b = binOfFilleul(j.id); if (b) return `Filleul · binôme n° ${b.num}`; const n = charge(j.id); return n ? `Mentor de ${plural(n, "filleul")}` : ""; };
 const linked = j => !!binOfFilleul(j.id) || charge(j.id) > 0;
-function toast(t){ document.querySelectorAll(".toast").forEach(x => x.remove()); const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3000); }
+function toast(t){ if (vhVient()) t = VH.mot; document.querySelectorAll(".toast").forEach(x => x.remove()); const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3000); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -1594,6 +1599,8 @@ function droitsBase(c){
       if (r !== "utilisateur" && r !== "controle" && ok("communication")) add(DB_ECR_COMM);
       if (r === "controle") lire.add("pjfin"); /* pièces justificatives : trésorier (écriture), commissaires (lecture), accès total */
       if (typeof annPeutC === "function" && annPeutC(c)) add(["informations", "annonces", "public"]);
+      /* validation hiérarchique : seul le responsable écrit dans les registres ; adjoint et membres n'écrivent que leurs propositions et les fichiers joints */
+      if (r === "commission" && COMMISSIONS.includes(commDe(c))) { if (!vhEstResp(c)) ecr.forEach(x => { if (x !== "photosHD") { lire.add(x); ecr.delete(x); } }); add([vhCol(commDe(c))]); }
     } finally { S.session = sv; S.canWrite = cw; if (had) S.comptes.set(c.id, old); else S.comptes.delete(c.id); }
     ecr.forEach(x => { if (x !== "annuaire") lire.add(x); });
   }
@@ -2005,7 +2012,7 @@ function cmVDiaspora(){
 document.addEventListener("submit", async e => { if (!e.target || e.target.id !== "cmDiaF") return; e.preventDefault(); if (!CMW()) return;
   const projets = val("cmDiaP").split("\n").map(l => l.trim()).filter(Boolean).slice(0, 20).map(l => { const [t, ...b] = l.split(/\s+[—-]\s+/); return { titre:t.slice(0, 120), besoin:b.join(" — ").slice(0, 300) }; });
   await Store.putDoc("commcfg", { ...cmCfg("diaspora"), projets, majLe:new Date().toISOString() }); journal("Communication", `Projets de la page diaspora mis à jour (${projets.length}).`); toast("Projets publiés."); cmPublierPublic(true); });
-document.addEventListener("change", async e => { const t = e.target; if (!t || !t.dataset || !t.dataset.cmdia || !CMW()) return; const d = S.mod.diaspora.get(t.dataset.cmdia); if (!d) return; if (S.mode === "db") await S.db.doc("diaspora/" + d.id).set({ ...d, statut:t.value }); else await Store.putDoc("diaspora", { ...d, statut:t.value }); journal("Communication", `Diaspora — ${d.nom} : ${t.value}.`); });
+document.addEventListener("change", async e => { const t = e.target; if (!t || !t.dataset || !t.dataset.cmdia || !CMW()) return; const d = S.mod.diaspora.get(t.dataset.cmdia); if (!d) return; await Store.putDoc("diaspora", { ...d, statut:t.value }); journal("Communication", `Diaspora — ${d.nom} : ${t.value}.`); });
 
 /* ---------- 5. Idées et sondages ---------- */
 function cmVIdees(){
@@ -2016,7 +2023,7 @@ function cmVIdees(){
   <div class="panel"><h3 style="margin:0 0 10px">Sondages</h3>${CMW() ? `<button class="btn primary" data-cmsond="">Nouveau sondage</button>` : ""}${SD.length ? SD.slice().reverse().map(sd => { const r = res(sd), tot = r.reduce((a, b) => a + b, 0); return `<div class="cm-sond"><b>${esc(sd.question)}</b> <span class="chip ${sd.ouvert && (!sd.fin || sd.fin >= today()) ? "ok" : "full"}">${sd.ouvert && (!sd.fin || sd.fin >= today()) ? "Ouvert" + (sd.fin ? " jusqu'au " + fmtDate(sd.fin) : "") : "Clos"}</span>${sd.options.map((o, i) => `<div class="cm-bar"><span>${esc(o)}</span><span class="cm-bar-f"><i style="width:${tot ? Math.round(r[i] * 100 / tot) : 0}%"></i></span><b>${r[i]}</b></div>`).join("")}<div class="sub2">${plural(tot, "vote")}</div>${CMW() ? `<div class="cm-btns"><button class="btn ghost" data-cmclos="${esc(sd.id)}">${sd.ouvert ? "Clore" : "Rouvrir"}</button></div>` : ""}</div>`; }).join("") : `<div class="empty-state" style="margin-top:10px">Aucun sondage.</div>`}</div></div>`;
 }
 document.addEventListener("click", async e => { const t = e.target.closest && e.target.closest("[data-cmrep],[data-cmecart],[data-cmsond],[data-cmclos]"); if (!t || !CMW()) return;
-  const majIdee = async d => { if (S.mode === "db") await S.db.doc("idees/" + d.id).set(d); else await Store.putDoc("idees", d); render(); cmPublierPublic(true); };
+  const majIdee = async d => { await Store.putDoc("idees", d); render(); cmPublierPublic(true); };
   if (t.dataset.cmrep) { const d = S.mod.idees.get(t.dataset.cmrep); if (!d) return; const err = sheet("fCmR", "Répondre à l'idée", `<p class="full" style="margin:0">${esc(d.texte)}</p>` + fld("Réponse de la commission (publiée, sans le nom du jeune)", txa("crTxt", d.reponse, 4), "full"));
     $("#fCmR").onsubmit = async ev => { ev.preventDefault(); const r = val("crTxt"); if (!r) return err("Écrivez la réponse."); await majIdee({ ...d, reponse:r, reponduLe:today(), reponduPar:moi().nom }); journal("Communication", "Réponse publiée à une idée des jeunes."); closeLayer(); }; return; }
   if (t.dataset.cmecart) { const d = S.mod.idees.get(t.dataset.cmecart); if (d) await majIdee({ ...d, ecartee:true }); return; }
@@ -2042,7 +2049,8 @@ document.addEventListener("change", async e => { const t = e.target; if (!t || !
 
 /* ---------- publication des pages publiques (aucune donnée personnelle) ---------- */
 const CM_DERNIER = {};
-async function cmPublierPublic(force){
+function cmPublierPublic(...a){ return vhPublie(cmPublierPublic_, a); }
+async function cmPublierPublic_(force){
   if (S.mode !== "db" || !S.db || !S.session || !S.canWrite) return;
   const ech = d => (d.statut === "Réalisé" || d.etat === "Réalisé");
   const docs = {
@@ -2310,9 +2318,10 @@ function basculerSuspension(id){
 }
 
 /* ---------------- historique des operations ---------------- */
-const JTYPES = { "Connexion":"full", "Comptes":"warn", "Recensement":"ok", "Modification":"info", "Retrait":"bad", "Tirage":"ocre", "Annulation":"bad", "Suivi":"info", "Paramètres":"full", "Export":"full", "Sauvegarde":"full", "Restauration":"warn", "Effacement":"bad" , "Programme":"ocre", "Finances":"warn", "Activité":"ok", "Accompagnement":"info", "Bureau":"full", "Mentorat":"info", "Soutien scolaire":"ok" };
+const JTYPES = { "Connexion":"full", "Comptes":"warn", "Recensement":"ok", "Modification":"info", "Retrait":"bad", "Tirage":"ocre", "Annulation":"bad", "Suivi":"info", "Paramètres":"full", "Export":"full", "Sauvegarde":"full", "Restauration":"warn", "Effacement":"bad" , "Programme":"ocre", "Finances":"warn", "Activité":"ok", "Accompagnement":"info", "Bureau":"full", "Mentorat":"info", "Soutien scolaire":"ok", "Validation":"ocre" };
 const JMAX_LOCAL = 5000;
 async function journal(type, texte, cible, anonyme){
+  if (vhVient() && type !== "Validation" && /^Envoyé/.test(VH.mot)) texte = `En attente de validation — ${texte}`;
   const e = { t:new Date().toISOString(), type, texte, cible:cible || "", par:anonyme || !S.session ? "" : S.session.id, parNom:anonyme || !S.session ? "" : S.session.nom, parRole:anonyme || !S.session ? "" : S.session.role };
   try {
     if (S.mode === "db") await S.db.collection("journal").add(e);
@@ -3169,7 +3178,7 @@ function openActivite(id, pre){
   const nid = a.id || uid("ACT"), pj = pjMonter({ ...a, id:nid }, peut);
   $("#vType").onchange = () => { $("#vAutWrap").hidden = !["Signalement aux autorités", "Demande d'analyse de l'eau"].includes(val("vType")); };
   $("#vType").addEventListener("change", () => { const p = $("#vPil"); if (p && !p.dataset.touche && TYPE_PILOTE[val("vType")]) p.value = TYPE_PILOTE[val("vType")]; }); $("#vPil").addEventListener("change", e => { e.target.dataset.touche = "1"; });
-  if ($("#vDel")) $("#vDel").onclick = () => confirmBox("Supprimer cette activité ?", `<p style="margin:0">${esc(a.type)} du ${fmtDate(a.date)} : ${esc(a.titre || "")}</p>`, "Supprimer", async () => { await Store.delDoc("activites", id); if (S.mode === "db") effacerClips(clipsDe(a)); journal("Activité", `Activité supprimée : ${a.type} du ${fmtDate(a.date)} (${a.titre || ""}).`); });
+  if ($("#vDel")) $("#vDel").onclick = () => confirmBox("Supprimer cette activité ?", `<p style="margin:0">${esc(a.type)} du ${fmtDate(a.date)} : ${esc(a.titre || "")}</p>`, "Supprimer", async () => { await Store.delDoc("activites", id); if (S.mode === "db" && !vhActif()) effacerClips(clipsDe(a)); journal("Activité", `Activité supprimée : ${a.type} du ${fmtDate(a.date)} (${a.titre || ""}).`); });
   if (court && peut) { if (!id && pre && pre.pilote) $("#vPil").dataset.touche = "1"; ecFormCourt(avenir || (!!id && dayOf(a.date) > today()), !id && !!pre && !!pre.simple); }
   if (vd && peut) { $("#fActT").textContent = "Enregistrer comme événement"; const z = $("#pjZone"), g = document.querySelector("#fAct .grid-f"); if (z) g.prepend(z);
     g.insertAdjacentHTML("afterbegin", `<p class="full val-note">Joignez au moins une photo ou une vidéo de l'événement (l'affiche ne suffit pas), puis touchez « Enregistrer ».</p>`); }
@@ -3433,9 +3442,9 @@ async function boot(){
     try { S.assets = await cl.use("assets"); } catch(e) {}
     const onErr = e => { if (e && e.code === "revoked") { S.canWrite = false; render(); } };
     db.collection("jeunes").onSnapshot(s => { S.jeunes = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); S.loaded.jeunes = true; syncSession(); render(); }, onErr);
-    db.collection("binomes").onSnapshot(s => { S.binomes = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); S.loaded.binomes = true; render(); }, onErr);
+    db.collection("binomes").onSnapshot(s => { vhPoser("binomes", new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }]))); S.loaded.binomes = true; render(); }, onErr);
     subscribeJournal();
-    Object.keys(S.mod).forEach(k => db.collection(k).onSnapshot(s => { S.mod[k] = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); (S.modLoaded = S.modLoaded || {})[k] = true; render(); }, onErr));
+    Object.keys(S.mod).forEach(k => db.collection(k).onSnapshot(s => { vhPoser(k, new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }]))); (S.modLoaded = S.modLoaded || {})[k] = true; render(); }, onErr));
     db.collection("comptes").onSnapshot(s => { S.comptes = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); S.loaded.comptes = true; restoreSession(); syncSession(); render(); planDroits(); }, onErr);
     db.doc("config/programme").onSnapshot(s => { if (s.exists) S.config = { ...S.config, ...s.data() }; S.cfgLu = true; planDroits(); render(); }, onErr);
   } else { S.mode = "local"; await Local.load(); S.loaded = { jeunes:true, binomes:true, comptes:true }; restoreSession();
@@ -4049,7 +4058,7 @@ const menusLib = L => L.map(v => VUE_LIB[v] || v).join(", ");
 const accesPoste = p => p.role === "president" ? "Toutes les fonctionnalités, passation de la présidence" : p.role === "admin" && FONCTIONS_TOTALES.includes(p.f) ? "Toutes les fonctionnalités"
   : p.role === "admin" ? `Menus communs + ${VUES_FONCTION[p.f] ? menusLib(VUES_FONCTION[p.f]) : "aucun menu propre"}${SAISIE_FONCTION[p.f] ? ` (saisie : ${SAISIE_FONCTION[p.f].includes("finances") ? "finances" : "activités et comptes rendus"})` : ""}`
   : p.role === "controle" ? `Menus communs + ${menusLib(VUES_CONTROLE)} (consultation, sans saisie)`
-  : p.role === "commission" ? (FCT_RESP.includes(p.f) || p.comm === "Discipline et Civisme" ? `Gère la commission ${p.comm} (tâches, activités, comptes rendus), sans accès aux autres` : `Consulte la commission ${p.comm} et met à jour les tâches qui lui sont confiées`) : p.perms ? "Tableau de bord, programme, bureau (consultation)" : "Accès cochés un à un";
+  : p.role === "commission" ? (FCT_RESP.includes(p.f) || p.comm === "Discipline et Civisme" ? `Gère la commission ${p.comm} (tâches, activités, comptes rendus), sans accès aux autres${p.comm === "Discipline et Civisme" ? "" : p.f === "Responsable de commission" ? ", sous la validation du vice-président" : ", sous la validation du responsable"}` : `Consulte la commission ${p.comm} et met à jour les tâches qui lui sont confiées, sous la validation du responsable`) : p.perms ? "Tableau de bord, programme, bureau (consultation)" : "Accès cochés un à un";
 const moduleDePoste = p => { if (p.role === "president") return "Président de la jeunesse"; if (p.comm) return p.comm === "Discipline et Civisme" ? "Commission Discipline et Civisme" : "Commission " + p.comm;
   const m = MODULES.find(m => (m.type === "Bureau exécutif" && m.poste === p.f) || (m.s && (m.s.postes || []).includes(p.f))); return m ? m.l : ""; };
 /* poste du jeune s'il est deja nomme dans le bureau */
@@ -4479,6 +4488,7 @@ function vModule(m){
     <div class="kpi nuit"><span class="lab">Tâches terminées</span><span class="val num">${sv.fait}/${sv.total}</span><span class="hint">${D.filter(b => !b.vacant).length}/${D.length} postes pourvus dans l'équipe</span></div>
     ${(() => { const P = sv.prochaine; return `<div class="kpi ocre"><span class="lab">Prochaine échéance</span><span class="val num" style="font-size:1.3rem">${P ? fmtDate(P.ech) : "—"}</span><span class="hint">${P ? esc(P.txt.slice(0, 60)) + (P.txt.length > 60 ? "…" : "") : "aucune tâche datée à venir"}</span></div>`; })()}
     <div class="kpi"><span class="lab">En retard</span><span class="val num" style="color:${sv.retard ? "var(--bad)" : "var(--ok)"}">${sv.retard}</span><span class="hint">tâches dont l'échéance est passée</span></div></div>`}
+  ${vhPanComm(m)}
   ${rgPanel(m)}
   ${suiviPanel(m, att)}
   ${attribPanel(m)}
@@ -4801,7 +4811,7 @@ async function majListePublique(cle, id, ajouter){
 function ecouterPhotos(){
   assurerMasquees();
   if (PH.ecoute || !S.db || S.mode !== "db") return;
-  PH.ecoute = true; S.db.collection("photos").onSnapshot(s => { PH.docs = new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }])); PH.charge = true; if (["tableau", "phototheque", "evenements"].includes(S.view)) render(); }, () => { PH.charge = true; PH.err = true; });
+  PH.ecoute = true; S.db.collection("photos").onSnapshot(s => { vhPoser("photos", new Map(s.docs.map(d => [d.id, { ...d.data(), id:d.id }]))); PH.charge = true; if (["tableau", "phototheque", "evenements"].includes(S.view)) render(); }, () => { PH.charge = true; PH.err = true; });
 }
 const fxLeg = p => PH.legendes[p.id] != null ? { ...p, legende:PH.legendes[p.id] } : p;
 const photoPar = id => { const f = PHOTOS_FIXES.find(p => p.id === id && !PH.masquees.has(p.id)); return f ? fxLeg(f) : PH.docs.get(id); };
@@ -4851,7 +4861,7 @@ const pjMo = n => (n / PJ_MO).toFixed(1).replace(".", ",") + " Mo";
 const pjTemps = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 const pjBlocId = (id, i) => "photosHD/" + id + "-" + String(i).padStart(3, "0");
 /* Informations (29/12/2026) : images et vidéos publiques, dans public/infoimg-… et public/infoclip-… */
-const PJ_INFO_IMG = 10, PJ_INFO_VID = 3, docPub = id => firebase.firestore().doc("public/" + id);
+const PJ_INFO_IMG = 10, PJ_INFO_VID = 3, docPub0 = id => firebase.firestore().doc("public/" + id);
 const clipDoc = (c, i) => c.pub ? docPub("infoclip-" + c.id + "-" + String(i).padStart(3, "0")) : S.db.doc(pjBlocId(c.id, i));
 const pjTotal = () => [...M("activites"), ...M("informations")].reduce((s, a) => s + clipsDe(a).reduce((x, c) => x + (+c.taille || 0), 0), 0);
 const clipTuile = (a, c, i) => `<button type="button" class="ph-mini pj-vid" data-clip="${esc(a.id)}|${esc(c.id)}" aria-label="Lire la vidéo ${i + 1}${c.duree ? ", " + pjTemps(c.duree) : ""}">${c.mini ? `<img src="${esc(c.mini)}" alt="">` : ""}<span class="pj-play" aria-hidden="true">▶</span>${c.duree ? `<span class="ph-tag">${pjTemps(c.duree)}</span>` : ""}</button>`;
@@ -4963,7 +4973,7 @@ async function pjEnvoyer(J, d, dire){
       if (!f.video && info) { dire(`Image ${rang}…`); const im = { id:uid("IMG"), mini:await reduireData(f.mini, 240, .62) }; await docPub("infoimg-" + im.id).set({ data:await reduireImage(f.file, 1280, .78) }); await maj({ images:[...(act().images || []), im] }); }
       else if (!f.video) { dire(`Photo ${rang}…`); const hd = await reduireImage(f.file, 1400, .8), id = uid("PH");
         await S.db.doc("photosHD/" + id).set({ id, data:hd });
-        const p = { id, act:d.id, mini:f.mini, legende:leg, horsAcc:!($("#pjAcc") && $("#pjAcc").checked), affiche:false, ordre:Date.now(), le:new Date().toISOString(), par:moi().nom }; await S.db.doc("photos/" + id).set(p); PH.docs.set(id, p); }
+        const p = { id, act:d.id, mini:f.mini, legende:leg, horsAcc:!($("#pjAcc") && $("#pjAcc").checked), affiche:false, ordre:Date.now(), le:new Date().toISOString(), par:moi().nom }; await Store.putDoc("photos", p); PH.docs.set(id, p); }
       else { let b = f.leger || f.file;
         if (f.alleger && !f.leger) { b = f.leger = await allegerVideo(f.file, f.duree, n => dire(`Allègement vidéo ${rang} : ${n} %`), actif); if (b.size > PJ_MAX) { f.leger = null; throw { message:`« ${f.file.name} » reste trop lourde. Collez plutôt un lien.` }; } }
         if (pjTotal() + b.size > PJ_TOTAL) throw { message:"L'espace gratuit réservé aux vidéos est plein. Supprimez d'anciennes vidéos ou collez un lien." };
@@ -4974,13 +4984,13 @@ async function pjEnvoyer(J, d, dire){
         catch(x) { await effacerClips([c]); throw x; } }
       J.neufs = J.neufs.filter(x => x !== f); if (actif()) J.dessiner(); }
     if (J.retirees.size || J.clipsRetires.size) dire("Suppression…");
-    for (const id of [...J.retirees]) { if (info) { await maj({ images:(act().images || []).filter(p => p.id !== id) }); await docPub("infoimg-" + id).delete().catch(() => {}); J.retirees.delete(id); continue; } await S.db.doc("photos/" + id).delete(); await S.db.doc("photosHD/" + id).delete().catch(() => {}); PH.docs.delete(id); J.retirees.delete(id); }
-    if (J.clipsRetires.size) { const L = clipsDe(act()), R = L.filter(c => J.clipsRetires.has(c.id)); await maj({ clips:L.filter(c => !J.clipsRetires.has(c.id)) }); J.clipsRetires.clear(); await effacerClips(R); }
+    for (const id of [...J.retirees]) { if (info) { await maj({ images:(act().images || []).filter(p => p.id !== id) }); if (!vhActif()) await docPub("infoimg-" + id).delete().catch(() => {}); J.retirees.delete(id); continue; } await Store.delDoc("photos", id); if (!vhActif()) await S.db.doc("photosHD/" + id).delete().catch(() => {}); PH.docs.delete(id); J.retirees.delete(id); }
+    if (J.clipsRetires.size) { const L = clipsDe(act()), R = L.filter(c => J.clipsRetires.has(c.id)); await maj({ clips:L.filter(c => !J.clipsRetires.has(c.id)) }); J.clipsRetires.clear(); if (!vhActif()) await effacerClips(R); }
   } finally { J.envoi = false; removeEventListener("beforeunload", garde); }
 }
 /* Lecture d'une vidéo jointe, par-dessus la page : la fenêtre ouverte garde sa saisie. */
 async function voirClip(actId, clipId){
-  const a = S.mod.activites.get(actId) || S.mod.informations.get(actId), c = clipsDe(a).find(x => x.id === clipId); if (!c) return toast("Cette vidéo n'existe plus.");
+  let a = S.mod.activites.get(actId) || S.mod.informations.get(actId), c = clipsDe(a).find(x => x.id === clipId); if (!c) { a = vhProp(actId); c = clipsDe(a).find(x => x.id === clipId); } if (!c) return toast("Cette vidéo n'existe plus.");
   const avant = document.activeElement, v = document.createElement("div"); v.className = "phv"; v.id = "clipView"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Vidéo");
   v.innerHTML = `<div class="phv-top"><span>${esc(a.titre || a.type)} · ${fmtDate(a.date || dayOf(a.le))}</span><button type="button" class="btn ghost" data-ferme="1" aria-label="Fermer">✕</button></div><p class="pj-charge" role="status">Chargement de la vidéo…</p>`;
   const fermer = () => { v.remove(); document.removeEventListener("keydown", clav, true); if (avant && avant.isConnected) avant.focus(); }, clav = e => { if (e.key === "Escape") { e.stopPropagation(); fermer(); } };
@@ -5067,7 +5077,7 @@ function lienVideo(u){
   return { embed:"", src:"lien" };
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-vid],[data-evdel]"); if (!b) return;
-  if (b.dataset.evdel) { const a = S.mod.activites.get(b.dataset.evdel); if (!a || !CAN()) return; confirmBox("Supprimer cet événement ?", `<p style="margin:0">${esc(a.titre || a.type)} du ${fmtDate(a.date)}</p><p class="sub2" style="margin:8px 0 0">Il disparaît aussi des activités. Ses photos restent dans la photothèque ; les vidéos jointes sont effacées.</p>`, "Supprimer", async () => { await Store.delDoc("activites", a.id); if (S.mode === "db") effacerClips(clipsDe(a)); journal("Activité", `Événement supprimé : ${a.titre || a.type} du ${fmtDate(a.date)}.`); }); return; }
+  if (b.dataset.evdel) { const a = S.mod.activites.get(b.dataset.evdel); if (!a || !CAN()) return; confirmBox("Supprimer cet événement ?", `<p style="margin:0">${esc(a.titre || a.type)} du ${fmtDate(a.date)}</p><p class="sub2" style="margin:8px 0 0">Il disparaît aussi des activités. Ses photos restent dans la photothèque ; les vidéos jointes sont effacées.</p>`, "Supprimer", async () => { await Store.delDoc("activites", a.id); if (S.mode === "db" && !vhActif()) effacerClips(clipsDe(a)); journal("Activité", `Événement supprimé : ${a.titre || a.type} du ${fmtDate(a.date)}.`); }); return; }
   const u = b.dataset.vid, v = lienVideo(u);
   $("#layer").innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-label="Vidéo"><div class="sheet wide" style="max-width:900px"><header><h3>Vidéo de l'événement</h3></header><div class="form-body">${v.embed ? `<div class="vid-box"><iframe src="${esc(v.embed)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Vidéo"></iframe></div>` : ""}<p style="margin:10px 0 0"><a href="${esc(u)}" target="_blank" rel="noopener">Ouvrir la vidéo sur ${esc(v.src)} ›</a></p></div><footer><button class="btn" data-close>Fermer</button></footer></div></div>`;
   $("#layer [data-close]").onclick = closeLayer; });
@@ -6278,6 +6288,7 @@ async function migrerCommissions(){
   render();
 }
 function render(){
+  vhVeille();
   appliquerPostes();
   const v = S.config.village || "Assomlan";
   if (S.session && isAdmin() && CAN() && !S.migComm && S.loaded.jeunes && S.loaded.binomes && (S.mode !== "db" || (S.modLoaded && S.modLoaded.bureau && S.modLoaded.actions && S.modLoaded.objectifs))) { S.migComm = true; migrerCommissions().catch(() => { S.migComm = false; }); }
@@ -6317,7 +6328,7 @@ function render(){
   if (S.mode === "local") b += window.claude ? `<div class="banner local"><b>Mode local.</b> Les données restent dans ce navigateur et ne sont pas partagées. Ouvrez l'application depuis claude.ai, connecté, pour des registres communs.</div>`
     : `<div class="banner local"><b>Données enregistrées dans ce navigateur.</b> Elles restent sur cet appareil. Téléchargez une sauvegarde après chaque séance (onglet Paramètres).</div>`;
   if (role() === "controle") b += `<div class="banner ro"><b>Commissaires aux comptes.</b> Vous consultez l'ensemble des états de la plateforme, y compris les finances et l'historique des opérations. Dans Finances, vous contrôlez chaque opération avec sa pièce justificative ; la saisie revient au trésorier.</div>`;
-  else if (role() === "commission") b += S.view === "tableau" || S.view === "modules" ? "" : `<div class="banner ro"><b>${niveauDe(monCompte()) === "resp" ? esc(compteFct(monCompte())) + " · " : ""}Commission ${esc(maComm())}.</b> ${gereComm() ? "Vous gérez votre commission : ses tâches, ses attributions, ses activités et ses comptes rendus" : "Vous consultez votre commission et mettez à jour les tâches qui vous sont confiées"}${(COMM_VUES[maComm()] || []).length ? " ; ses outils propres sont dans le menu" : ""}. Vous voyez aussi les informations générales : tableau de bord, programme et bureau. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
+  else if (role() === "commission") b += S.view === "tableau" || S.view === "modules" ? "" : `<div class="banner ro"><b>${niveauDe(monCompte()) === "resp" ? esc(compteFct(monCompte())) + " · " : ""}Commission ${esc(maComm())}.</b> ${gereComm() ? "Vous gérez votre commission : ses tâches, ses attributions, ses activités et ses comptes rendus" : "Vous consultez votre commission et mettez à jour les tâches qui vous sont confiées"}${(COMM_VUES[maComm()] || []).length ? " ; ses outils propres sont dans le menu" : ""}.${vhActif() ? ` Ce que vous enregistrez est envoyé ${esc(vhMoi().a)} et prend effet après sa validation.` : ""} Vous voyez aussi les informations générales : tableau de bord, programme et bureau. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (role() === "poste") b += `<div class="banner ro"><b>${esc(compteFct(monCompte() || {}) || "Compte du bureau")}.</b> Vous accédez aux menus communs à tous les membres et à ceux de votre fonction : ${esc(menusLib((VUES_FONCTION[(monCompte() || {}).fonction || ""]) || []) || "aucun menu propre")}. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (!isAdmin()) b += `<div class="banner ro"><b>Compte utilisateur.</b> Vous accédez aux fonctionnalités qui vous ont été attribuées : ${permsDe(monCompte()).map(p => PERM[p] ? PERM[p].l.toLowerCase() : p).join(", ") || "tableau de bord"}. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (S.mode === "db" && !S.canWrite) b += `<div class="banner ro"><b>Consultation seule.</b> Votre niveau de partage sur claude.ai ne permet pas de modifier les registres : demandez au propriétaire de vous donner le niveau Contributeur ou Éditeur.</div>`;
@@ -6408,7 +6419,7 @@ function vEspace(m, apercu){
   ${apercu ? `<p class="ec-ap"><button class="btn" data-ecfin="1">← Retour au suivi détaillé</button><span>Voici l'écran que voit le responsable. Les boutons fonctionnent vraiment.</span></p>` : ""}
   <header class="ec-h"><span>${m.type === "Commission" ? "Commission" : "Commission de contrôle"}</span><h2>${esc(ecNom(m))}</h2>
     <p>${sv.retard ? `<b class="ec-r">${plural(sv.retard, "tâche")} en retard</b>` : "Aucun retard"} · ${sv.fait} sur ${plural(sv.total, "tâche")} terminée${sv.total > 1 ? "s" : ""}</p><div class="ec-p" role="img" aria-label="${pc} % des tâches terminées"><i style="width:${pc}%"></i></div></header>
-  ${apercu ? "" : panneauValider()}${G.length ? `<h3 class="ec-s">Que voulez-vous faire ?</h3><div class="ec-gs">${G.map(geste).join("")}</div>` : ""}
+  ${vhPanComm(m)}${apercu ? "" : panneauValider()}${G.length ? `<h3 class="ec-s">Que voulez-vous faire ?</h3><div class="ec-gs">${G.map(geste).join("")}</div>` : ""}
   ${rgPanel(m, true)}
   <div class="ec-c"><div>
   <h3 class="ec-s">${!gere && miennes.length ? "Vos tâches" : "À faire maintenant"}</h3>
@@ -6700,6 +6711,243 @@ function panneauScolaires(){
 }
 document.addEventListener("click", e => { const t = e.target.closest("[data-scolap]"); if (!t) return; S.filters.scolAp = t.dataset.scolap; render(); });
 
+/* =================== VALIDATION HIÉRARCHIQUE DES COMMISSIONS (Valdez, 31/12/2026) ===================
+   Adjoints et membres → responsable de la commission → vice-président qui la supervise → compte rendu au président.
+   Ce qu'un compte de commission enregistre n'est pas écrit dans les registres : c'est une proposition, rangée dans une collection par commission (val-…).
+   Celui qui valide l'écrit dans les registres. Un adjoint ou un membre n'a donc plus le droit d'écrire dans la base (droitsBase).
+   L'auteur voit ses propositions comme si elles étaient faites (calque posé sur les registres lus) ; tous les autres voient les registres réels.
+   Place vide : la validation passe à l'échelon au-dessus. Le président peut toujours trancher. Discipline et Civisme, élue par l'assemblée générale, n'est pas concernée. */
+const VH = { base:{}, t:0, mot:"", sig:"", ouv:new Set() };
+const vhCol = c => "val-" + tmSlug("C:" + c);
+COMMISSIONS.forEach(c => { S.mod[vhCol(c)] = new Map(); });
+const vhEstResp = c => !!c && c.fonction === "Responsable de commission";
+const vhActif = () => S.mode === "db" && role() === "commission" && COMMISSIONS.includes(maComm());
+const vhMiennes = () => vhActif() ? M(vhCol(maComm())).filter(p => p.auteurId === S.session.id && p.etat === "attente") : [];
+const VH_VOL = ["maj", "majLe", "majPar", "modifie", "saisiPar", "par", "parFonction"]; /* signature et date : ne comptent pas comme un changement */
+
+/* ---- comparer et fusionner : seuls les champs changés par l'auteur sont écrits, sur la version du moment ---- */
+const vhPlat = v => v && typeof v === "object" ? (Array.isArray(v) ? "[" + v.map(vhPlat).join() + "]" : "{" + Object.keys(v).filter(k => v[k] !== undefined && v[k] !== null && v[k] !== "").sort().map(k => k + ":" + vhPlat(v[k])).join() + "}") : JSON.stringify(v === undefined || v === "" ? null : v) /* vide = absent */;
+const vhEgal = (a, b) => vhPlat(a) === vhPlat(b);
+function vhListe(cur, av, ch){
+  if (![cur, av, ch].every(Array.isArray) || vhEgal(cur, av)) return ch;
+  if ([...cur, ...av, ...ch].every(x => x && typeof x === "object" && x.id)) {
+    const C = new Map(cur.map(x => [x.id, x])), A = new Map(av.map(x => [x.id, x])), N = new Set(ch.map(x => x.id));
+    return [...ch.filter(x => !(A.has(x.id) && vhEgal(A.get(x.id), x) && !C.has(x.id))).map(x => A.has(x.id) && vhEgal(A.get(x.id), x) ? C.get(x.id) : x), ...cur.filter(x => !A.has(x.id) && !N.has(x.id))]; }
+  return ch.length >= av.length && vhEgal(ch.slice(0, av.length), av) ? [...cur, ...ch.slice(av.length)] : ch;
+}
+function vhFusion(cur, o){
+  if (o.op === "del") return null; if (!cur) return o.neuf ? { ...o.ch } : null;
+  const n = { ...cur }; Object.keys(o.ch).forEach(k => { n[k] = vhListe(cur[k], (o.av || {})[k], o.ch[k]); }); (o.ret || []).forEach(k => { delete n[k]; }); return n;
+}
+
+/* ---- calque : l'auteur seul voit ses propositions en attente ---- */
+function vhCalque(k){ const b = VH.base[k], O = vhMiennes().flatMap(p => p.ops).filter(o => o.col === k); if (!O.length) return b;
+  const n = new Map(b); O.forEach(o => { const d = vhFusion(b.get(o.id) || null, o); if (d) n.set(o.id, d); else n.delete(o.id); }); return n; }
+function vhMontrer(k){ const m = vhCalque(k); if (k === "binomes") S.binomes = m; else if (k === "photos") PH.docs = m; else S.mod[k] = m; return m; }
+const vhRecalc = () => Object.keys(VH.base).forEach(k => { if (!/^val-/.test(k)) vhMontrer(k); });
+function vhPoser(k, m){ VH.base[k] = m; if (/^val-/.test(k)) { S.mod[k] = m; vhRecalc(); return m; } return vhMontrer(k); }
+function vhVeille(){ const s = S.session ? S.session.id + "|" + vhActif() + "|" + maComm() : ""; if (s !== VH.sig) { VH.sig = s; VH.ouv.clear(); vhRecalc(); } }
+/* Les pages publiques ne reprennent que les registres réels, et jamais depuis le compte d'un adjoint ou d'un membre. */
+function vhPublie(f, args){
+  if (!vhActif()) return f(...args); if (!vhEstResp(monCompte())) return Promise.resolve();
+  const av = { ...S.mod }, ph = PH.docs; Object.keys(VH.base).forEach(k => { if (k === "photos") PH.docs = VH.base[k]; else if (k !== "binomes") S.mod[k] = VH.base[k]; });
+  try { return f(...args); } finally { Object.assign(S.mod, av); PH.docs = ph; }
+}
+
+/* ---- qui valide ---- */
+const vhVP = c => supervision(c) ? COMM_SUPERVISION[c] : "";
+function vhChaineCalc(){
+  const C = [...S.comptes.values()].filter(c => c && c.actif !== false);
+  return Object.fromEntries(COMMISSIONS.map(k => { const poste = vhVP(k), r = C.find(c => vhEstResp(c) && commDe(c) === k), v = poste && C.find(c => accesTotal(c) && c.fonction === poste); return [k, { r:r ? r.nom : "", poste, v:v ? v.nom : "" }]; }));
+}
+/* Un compte de commission ne lit pas les comptes : les noms de sa chaîne sont recopiés dans commcfg/chaine par un compte à accès total. */
+let vhSig = "";
+setInterval(async () => {
+  if (S.mode !== "db" || !S.session || !S.canWrite || !accesTotal(monCompte()) || !S.loaded.comptes || !(S.modLoaded && S.modLoaded.commcfg && S.modLoaded.bureau)) return;
+  const l = vhChaineCalc(), s = JSON.stringify(l), e = S.mod.commcfg.get("chaine"); if (s === vhSig) return; vhSig = s; if (e && JSON.stringify(e.l) === s) return;
+  try { await Store.putDoc("commcfg", { id:"chaine", l, maj:new Date().toISOString() }); } catch(x) { vhSig = ""; }
+}, 4000);
+function vhChef(comm){
+  if (accesTotal(monCompte())) return vhChaineCalc()[comm]; const e = S.mod.commcfg.get("chaine"), c = (e && e.l && e.l[comm]) || { r:"?", poste:vhVP(comm), v:"?" };
+  return vhEstResp(monCompte()) && maComm() === comm ? { ...c, r:moi().nom } : c;
+}
+/* Échelon qui doit répondre : responsable, vice-président, puis président si les places sont vides. */
+function vhVers(p){ const c = vhChef(p.comm), n = x => x && x !== "?" ? ` (${x})` : "";
+  return p.niveau === "equipe" && c.r ? { ech:"resp", a:`au responsable de la commission${n(c.r)}`, par:`le responsable de la commission${n(c.r)}` } : c.poste && c.v ? { ech:"vp", a:`au ${fctAff(c.poste)}${n(c.v)}`, par:`le ${fctAff(c.poste)}${n(c.v)}` } : { ech:"president", a:"au président de la jeunesse", par:"le président de la jeunesse" }; }
+const vhMoi = () => vhVers({ comm:maComm(), niveau:vhEstResp(monCompte()) ? "resp" : "equipe" });
+function vhPeut(p){ const me = monCompte(); if (!me || !S.canWrite || p.etat !== "attente" || p.auteurId === me.id) return false; if (isPresident()) return true;
+  const e = vhVers(p).ech; return e === "resp" ? vhEstResp(me) && commDe(me) === p.comm : e === "vp" && accesTotal(me) && me.fonction === vhVP(p.comm); }
+/* Ce qu'une proposition peut toucher : ce que le responsable de cette commission a le droit d'écrire, rien d'autre. */
+const vhPermis = comm => new Set(droitsBase({ id:"vh-controle", role:"commission", fonction:"Responsable de commission", commission:comm, actif:true, jeuneId:"" }).ecrire.filter(x => !/^val-|^public$|^photosHD$/.test(x)));
+
+/* ---- proposer ---- */
+const vhLib = (col, d) => String(col === "attribs" ? d.titre : col === "eleves" ? [d.nom, d.prenoms].filter(Boolean).join(" ") : col === "volontaires" ? nomVol(d) : col === "seances" || col === "evaluations" ? [d.matiere, d.classe, d.date && fmtDate(d.date)].filter(Boolean).join(", ")
+  : col === "binomes" ? "n° " + d.num : col === "idees" ? d.texte : /^reg-/.test(col) && d.genre === "ligne" ? (d.v || {}).titre || Object.values(d.v || {}).find(x => x && !/^\d{4}-\d\d-\d\d$/.test(x)) || "" : d.txtMod || d.titre || d.txt || d.action || d.nom || d.type || "").slice(0, 140);
+function vhOp(op, col, id, base, d){
+  if (op === "del") return base ? { op, col, id, lib:vhLib(col, base) } : null;
+  let ctx; if (/^reg-/.test(col) && d.genre === "ligne") { const m = MODULES.find(x => rgEst(x) && rgCol(x) === col), r = m && rgRegs(m).find(x => x.id === d.reg); if (r) ctx = { reg:r.titre, lab:Object.fromEntries(r.cols.map(c => [c.id, c.l])) }; }
+  if (col === "actions" || (col === "tachesmod" && d.src !== "ajout")) ctx = { tache:true };
+  const o = { op, col, id, lib:vhLib(col, d), ...(ctx ? { ctx } : {}) };
+  if (!base) return { ...o, neuf:true, ch:d };
+  const K = [...new Set([...Object.keys(base), ...Object.keys(d)])].filter(k => !vhEgal(base[k], d[k])); if (!K.some(k => !VH_VOL.includes(k))) return null;
+  const mis = K.filter(k => d[k] !== undefined), prend = (x, L) => Object.fromEntries(L.filter(k => x[k] !== undefined).map(k => [k, x[k]]));
+  return { ...o, ch:prend(d, mis), av:prend(base, K), ret:K.filter(k => d[k] === undefined) };
+}
+async function vhSoumettre(op, col, id, doc){
+  if (col !== "photos" && col !== "binomes" && !(S.modLoaded && S.modLoaded[col])) throw { message:"Les registres se chargent encore. Réessayez dans quelques secondes." };
+  const d = doc && JSON.parse(JSON.stringify(doc)), comm = maComm(), vc = vhCol(comm), me = monCompte(), base = (VH.base[col] && VH.base[col].get(id)) || null, vu = d || (col === "photos" ? PH.docs : S.mod[col] || new Map()).get(id) || {}, now = new Date().toISOString();
+  const act = col === "activites" ? id : col === "photos" || col === "annonces" ? vu.act : "", cle = act ? "act:" + act : col + ":" + id, L = vhMiennes(), est = o => o.col === col && o.id === id;
+  const deja = L.find(p => p.ops.some(est)) || L.find(p => p.cle === cle), o = vhOp(op, col, id, base, d);
+  const p = { ...(deja || { id:uid("VAL"), cle, comm, auteurId:me.id, auteur:moi().nom, auteurFct:compteFct(me) || "", niveau:vhEstResp(me) ? "resp" : "equipe", etat:"attente", cree:now }) };
+  const ops = deja ? deja.ops : [], i = ops.findIndex(est); p.ops = i < 0 ? [...ops, o] : ops.map((x, j) => j === i ? o : x); p.ops = p.ops.filter(Boolean); p.maj = now;
+  if (!p.ops.length) { if (deja) await vhDel0(vc, p.id); S.mod[vc].delete(p.id); VH.mot = "Proposition retirée."; }
+  else { p.titre = vhTitre(p); if (JSON.stringify(p).length > 900000) throw { message:"Il y a trop de fichiers pour une seule demande. Enregistrez-en moins à la fois." };
+    await vhPut0(vc, p); S.mod[vc].set(p.id, p); VH.mot = `Envoyé ${vhMoi().a} pour validation.`; }
+  if (op === "del" && col === "photos" && !base) S.db.doc("photosHD/" + id).delete().catch(() => {});
+  vhRecalc(); VH.t = Date.now();
+}
+const vhPut0 = Store.putDoc, vhDel0 = Store.delDoc, vhPatch0 = Store.patchBinome;
+Store.putDoc = (col, d, nr) => vhActif() && !/^val-/.test(col) ? vhSoumettre("put", col, d.id, d) : vhPut0(col, d, nr);
+Store.delDoc = (col, id) => vhActif() && !/^val-/.test(col) ? vhSoumettre("del", col, id) : vhDel0(col, id);
+Store.patchBinome = (id, p) => vhActif() ? vhSoumettre("put", "binomes", id, { ...S.binomes.get(id), ...p }) : vhPatch0(id, p);
+/* Juste après un envoi, l'historique et le message à l'écran disent ce qui s'est vraiment passé. */
+const vhVient = () => vhActif() && Date.now() - VH.t < 3000;
+
+/* ---- fichiers des informations : gardés hors des pages publiques tant que l'information n'est pas validée ---- */
+const VH_DEP = /^info(img|clip)-/, vhDepot = id => S.db.doc("photosHD/" + id);
+function docPub(id){ const p = docPub0(id); if (!VH_DEP.test(id) || S.mode !== "db" || !S.session) return p; const d = vhDepot(id);
+  return { set:x => vhActif() ? d.set(x) : p.set(x), delete:() => vhActif() ? d.delete() : p.delete(), get:async () => { const r = await p.get(); return r.exists ? r : d.get().catch(() => r); } }; }
+window.infoDepot = id => S.mode === "db" && S.session ? vhDepot(id).get() : null;
+const vhClips = c => Array.from({ length:c.pub ? c.n : 0 }, (_, i) => "infoclip-" + c.id + "-" + String(i).padStart(3, "0"));
+async function vhRendrePublic(cur, n){
+  const A = new Set([...clipsDe(cur), ...((cur || {}).images || [])].map(x => x.id)), L = [...(n.images || []).filter(x => !A.has(x.id)).map(x => "infoimg-" + x.id), ...clipsDe(n).filter(c => !A.has(c.id)).flatMap(vhClips)];
+  for (const id of L) { const r = await vhDepot(id).get(); if (r && r.exists) await docPub0(id).set({ data:r.data().data }); }
+  for (const id of L) await vhDepot(id).delete().catch(() => {});
+}
+async function vhEffacerPublic(cur, n){
+  const N = new Set([...clipsDe(n), ...((n || {}).images || [])].map(x => x.id));
+  for (const id of [...((cur || {}).images || []).filter(x => !N.has(x.id)).map(x => "infoimg-" + x.id), ...clipsDe(cur).filter(c => !N.has(c.id)).flatMap(vhClips)]) await docPub0(id).delete().catch(() => {});
+}
+
+/* ---- répondre ---- */
+const vhLeger = v => typeof v === "string" ? (v.startsWith("data:") ? "" : v) : Array.isArray(v) ? v.map(vhLeger) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, vhLeger(x)])) : v;
+async function vhDecider(comm, id, maj, oui, motif){
+  const vc = vhCol(comm), lire = async (c, i) => { const s = await S.db.doc(c + "/" + i).get(); return s && s.exists ? { ...s.data(), id:i } : null; }, p = await lire(vc, id);
+  if (!p || p.etat !== "attente") throw { message:"Cette opération a déjà reçu une réponse ou a été retirée." };
+  if (p.maj !== maj) throw { message:"L'auteur vient de modifier cette opération. Relisez-la avant de répondre." };
+  if (!vhPeut(p)) throw { message:"Cette validation ne relève pas de votre compte." };
+  if (oui) {
+    const permis = vhPermis(comm), plan = [];
+    for (const o of p.ops) { if (!permis.has(o.col)) throw { message:"Cette opération sort du domaine de la commission : elle ne peut pas être validée." };
+      const cur = await lire(o.col, o.id), n = vhFusion(cur, o); if (o.op === "put" && !n) throw { message:`« ${o.lib} » n'existe plus : refusez l'opération.` }; plan.push([o, cur, n]); }
+    for (const [o, cur, n] of plan) {
+      if (o.col === "informations" && n) await vhRendrePublic(cur, n);
+      if (n) await S.db.doc(o.col + "/" + o.id).set(n); else await S.db.doc(o.col + "/" + o.id).delete();
+      const b = VH.base[o.col]; if (b) n ? b.set(o.id, n) : b.delete(o.id);
+      /* fichiers retirés : effacés seulement maintenant */
+      if (o.col === "informations") await vhEffacerPublic(cur, n); else { const reste = new Set(clipsDe(n).map(c => c.id)); await effacerClips(clipsDe(cur).filter(c => !reste.has(c.id))); }
+      if (o.col === "photos" && !n) await S.db.doc("photosHD/" + o.id).delete().catch(() => {}); }
+    vhRecalc();
+  }
+  const me = monCompte(), d = { ...p, ops:vhLeger(p.ops), etat:oui ? "accordee" : "refusee", rep:{ id:me.id, nom:moi().nom, fct:compteFct(me) || "", le:new Date().toISOString(), ...(motif ? { motif } : {}) } };
+  await vhPut0(vc, oui ? d : { ...d, ops:p.ops }); journal("Validation", `Commission ${comm} : ${oui ? "validé" : "refusé"} — ${p.titre} (proposé par ${p.auteur}${p.auteurFct ? ", " + p.auteurFct : ""})${motif ? ". Motif : " + motif : ""}.`);
+  if (oui) { const C = new Set(p.ops.map(o => o.col)); if (C.has("annonces")) await annPublier(); if (C.has("informations")) await infPublier().catch(() => {}); if (["commcfg", "idees", "diaspora"].some(x => C.has(x))) await cmPublierPublic(true); }
+}
+/* Proposition abandonnée : ses fichiers, jamais rattachés à rien, sont effacés. */
+async function vhNettoyer(p){ for (const o of p.ops) { if (o.op !== "put") continue; const av = o.av || {}, C = new Set(clipsDe(av).map(c => c.id)), I = new Set((av.images || []).map(x => x.id));
+  if (o.col === "photos" && o.neuf) await S.db.doc("photosHD/" + o.id).delete().catch(() => {}); await effacerClips(clipsDe(o.ch).filter(c => !C.has(c.id)));
+  if (o.col === "informations") for (const x of o.ch.images || []) if (!I.has(x.id)) await docPub("infoimg-" + x.id).delete().catch(() => {}); } }
+
+/* ---- dire ce qui est proposé ---- */
+const VH_NOM = { activites:"l'activité", annonces:"l'annonce", informations:"l'information", tachesmod:"la tâche", actions:"la tâche", attribs:"les attributions", eleves:"l'élève", volontaires:"le volontaire", seances:"la séance", evaluations:"l'évaluation", partenaires:"le partenaire", diaspora:"le suivi diaspora de", idees:"la réponse à l'idée", binomes:"le suivi du binôme" };
+function vhQuoi(o){
+  const c = o.ch || {}, L = o.lib ? ` « ${o.lib} »` : "", v = o.op === "del" || c.retiree || c.retire ? "Supprimer" : (o.ret || []).includes("retiree") ? "Rétablir" : o.neuf && o.col !== "attribs" && !(o.ctx && o.ctx.tache) ? "Ajouter" : "Modifier";
+  if (o.col === "photos") return o.op === "del" ? "Retirer une photo" : o.neuf ? "Ajouter une photo" : "Modifier une photo";
+  if (o.col === "commpub") return `Noter comme publié${L}`; if (o.col === "commcfg") return "Modifier " + ({ diaspora:"les projets de la page diaspora", sondages:"les sondages", promis:"les photos de « Promis, tenu »" }[o.id] || "les réglages de la commission");
+  if (/^reg-/.test(o.col)) return o.ctx && o.ctx.reg ? `${v} l'inscription${L} au registre « ${o.ctx.reg} »` : `${v} le registre${L}`;
+  if (v === "Modifier" && c.statut && (o.col === "actions" || o.col === "tachesmod") && !["txt", "action", "echeance", "echFixe", "assigneA"].some(k => k in c && !(o.neuf && k === "txt" && !c.txtMod))) return `Tâche${L} : ${c.statut.toLowerCase()}`;
+  if (o.col === "binomes") return `Modifier le suivi du binôme ${o.lib}`;
+  return `${v} ${VH_NOM[o.col] || "l'élément"}${L}`;
+}
+function vhTitre(p){ const R = p.ops.filter(o => o.col !== "photos"), n = p.ops.length - R.length, o = R.find(x => x.col === "activites") || R[0]; return o ? vhQuoi(o) + (n ? `, avec ${plural(n, "photo")}` : "") : n === 1 ? vhQuoi(p.ops[0]) : `Modifier ${n} photos`; }
+const VH_LAB = { titre:"Intitulé", type:"Type", date:"Date", heure:"Heure", lieu:"Lieu", mode:"Format", responsable:"Responsable", hommes:"Jeunes hommes", femmes:"Jeunes filles", quantite:"Résultat chiffré", unite:"Unité", autorite:"Autorité saisie", videos:"Liens vidéo", compteRendu:"Compte rendu", decisions:"Décisions", txt:"Tâche", action:"Tâche", statut:"État", dernier:"Dernière fois réalisée le", note:"Note", echeance:"Échéance", echFixe:"Échéance", periodicite:"Périodicité", assigneNom:"Confiée à", realiseLe:"Réalisée le", commentaire:"Commentaire", attrib:"Attributions", objet:"Objet", cols:"Champs du registre", categorie:"Catégorie", texte:"Texte", lien:"Lien", epingle:"Épinglée", fin:"Fin", nom:"Nom", prenoms:"Prénoms", classe:"Classe", tel:"Téléphone", email:"E-mail", interlocuteur:"Interlocuteur", relance:"Relance", promesses:"Promesses", dons:"Dons", notes:"Notes", matiere:"Matière", duree:"Durée", theme:"Thème", presents:"Présents", volontaireId:"Volontaire", reponse:"Réponse", ecartee:"Écartée", liste:"Sondages", projets:"Projets", photos:"Photos à l'appui", rencontres:"Rencontres", obs:"Observations", clips:"Vidéos jointes", images:"Images", validee:"Tâche validée", legende:"Légende", dec:"Enregistrée comme événement", retiree:"Supprimée", retire:"Retiré" };
+const VH_CACHE = new Set([...VH_VOL, "id", "cree", "le", "act", "mod", "src", "attrId", "txtMod", "assigneA", "genre", "reg", "couleur", "modele", "pilote", "zeroAlcool", "reponduLe", "reponduPar", "jeuneId", "mini", "ordre", "sel", "hash"]);
+function vhTexte(k, v){
+  if (v === undefined || v === null || v === "") return ""; if (v === true) return "Oui"; if (v === false) return "Non"; if (k === "dec") return v.v === "oui" ? "Oui" : "Non, archivée";
+  if (typeof v === "string") { const e = S.mod.eleves.get(v), w = S.mod.volontaires.get(v); return e ? `${e.nom} ${e.prenoms || ""}`.trim() : w ? nomVol(w) : /^\d{4}-\d\d-\d\d$/.test(v) ? fmtDate(v) : v; } if (typeof v !== "object") return String(v);
+  if (Array.isArray(v)) return v.map(x => vhTexte("", x)).join("\n");
+  if (v.question) return `${v.question} (${(v.options || []).join(" / ")})${v.ouvert ? "" : ", clos"}`; if (v.t && Object.keys(v).length < 5) return v.t + (v.prop ? " (à valider)" : ""); if (v.l && v.ty) return v.l + (v.ret ? " (retiré)" : "");
+  return Object.entries(v).filter(([q, x]) => q !== "id" && vhTexte("", x)).map(([q, x]) => (S.mod.eleves.has(q) ? vhTexte("", q) + " : " : "") + vhTexte("", x)).join(" · ");
+}
+function vhDetail(p){
+  const lig = (l, a, n, neuf) => `<div><dt>${esc(l)}</dt><dd>${!neuf && a ? `<del>${esc(a)}</del>\n` : ""}${n ? esc(n) : neuf ? "" : "(vide)"}</dd></div>`, ph = p.ops.filter(o => o.col === "photos"), autres = p.ops.filter(o => o.col !== "photos");
+  if (ph.some(o => !(o.ch || {}).mini)) ecouterPhotos(); /* anciennes photos : lues dans l'album */
+  const rang = o => { if (o.op === "del") return ""; const av = o.av || {}, R = [];
+    [...Object.keys(o.ch), ...(o.ret || [])].forEach(k => { if (VH_CACHE.has(k) && !(k === "mod")) return; const a = av[k], n = o.ch[k], l = VH_LAB[k] || (o.ctx && o.ctx.lab && o.ctx.lab[k]) || maj1(k);
+      if (k === "clips") { const A = new Set(clipsDe(av).map(c => c.id)), N = clipsDe(o.ch).filter(c => !A.has(c.id)), r = clipsDe(av).filter(c => !clipsDe(o.ch).some(x => x.id === c.id)).length; if (N.length) R.push(`<div><dt>Vidéos ajoutées</dt><dd class="vh-ph">${N.map((c, i) => p.etat === "accordee" ? `Vidéo ${i + 1}` : clipTuile({ id:o.id }, c, i)).join("")}</dd></div>`); if (r) R.push(lig("Vidéos retirées", "", String(r), true)); return; }
+      if (k === "images") { const A = new Set((av.images || []).map(x => x.id)), N = (n || []).filter(x => !A.has(x.id)), r = (av.images || []).filter(x => !(n || []).some(y => y.id === x.id)).length; if (N.some(x => x.mini)) R.push(`<div><dt>Images ajoutées</dt><dd class="vh-ph">${N.filter(x => x.mini).map(x => `<img src="${esc(x.mini)}" alt="Image proposée">`).join("")}</dd></div>`); if (r) R.push(lig("Images retirées", "", String(r), true)); return; }
+      if (k === "v" && n && typeof n === "object" && o.ctx && o.ctx.lab) { Object.keys({ ...(a || {}), ...n }).forEach(q => { const x = vhTexte(q, (a || {})[q]), y = vhTexte(q, n[q]); if (x !== y) R.push(lig(o.ctx.lab[q] || q, x, y, o.neuf || !a)); }); return; }
+      if (Array.isArray(n) && Array.isArray(a)) { const X = a.map(x => vhTexte("", x)), Y = n.map(x => vhTexte("", x)), mo = X.filter(x => !Y.includes(x)), pl = Y.filter(y => !X.includes(y)); R.push(mo.length || pl.length ? lig(l, mo.join("\n"), pl.join("\n") || "(retiré)") : lig(l, "", "Ordre ou réglage modifié", true)); return; }
+      const x = vhTexte(k, a), y = vhTexte(k, n); if (x !== y) R.push(lig(l, x, y, o.neuf)); });
+    return R.length ? `<dl class="vh-l">${R.join("")}</dl>` : ""; };
+  return autres.map(o => `${autres.length > 1 ? `<p class="vh-o">${esc(vhQuoi(o))}</p>` : ""}${rang(o)}`).join("")
+    + (ph.length ? `<p class="vh-o">${plural(ph.length, "photo")}</p><div class="vh-ph">${ph.map(o => { const m = (o.ch || {}).mini || ((VH.base.photos && VH.base.photos.get(o.id)) || {}).mini; return m ? `<span><button type="button" data-vha="ph" data-vhi="${esc(o.id)}" aria-label="Agrandir la photo"><img src="${esc(m)}" alt="${esc((o.ch || {}).legende || "Photo proposée")}"></button>${o.op === "del" ? "à retirer" : ""}</span>` : `<span>${o.op === "del" ? "Photo à retirer" : "Photo"}</span>`; }).join("")}</div>` : "");
+}
+/* Activité ou information encore proposée : pour lire sa vidéo avant de répondre. */
+const vhProp = id => { for (const c of COMMISSIONS) for (const p of M(vhCol(c))) if (p.etat !== "accordee") for (const o of p.ops) if (o.id === id && o.op === "put") return { titre:o.lib, ...o.ch, id }; return null; };
+
+/* ---- écrans ---- */
+const vhTri = L => L.sort((a, b) => a.cree.localeCompare(b.cree));
+const vhTous = () => vhTri(COMMISSIONS.flatMap(c => M(vhCol(c))));
+function vhCarte(p, o = {}){
+  const peut = !o.lect && vhPeut(p), mien = p.auteurId === S.session.id, b = (a, l, cl = "") => `<button type="button" class="btn ${cl}" data-vha="${a}" data-vhc="${esc(p.comm)}" data-vhi="${esc(p.id)}" data-vhm="${esc(p.maj)}">${l}</button>`, r = p.rep, det = vhDetail(p);
+  const B = peut ? b("oui", "Valider", "primary") + b("non", "Refuser") : mien && p.etat === "attente" ? b("retirer", "Retirer") : mien && p.etat === "refusee" ? b("renvoyer", "Renvoyer") + b("vu", "Abandonner") : mien && r ? b("vu", "Vu") : "";
+  return `<article class="val-l" data-vhp="${esc(p.id)}"><div><b>${esc(p.titre)}</b><span>${mien ? "" : esc(p.auteur) + (p.auteurFct ? ", " + esc(p.auteurFct) : "") + " · "}${o.comm ? esc(p.comm) + " · " : ""}${esc(fmtDT(p.maj))}</span>${r ? `<span class="${p.etat === "refusee" ? "vh-non" : "vh-oui"}">${p.etat === "refusee" ? "Refusé" : "Validé"} par ${esc(r.nom)}${r.fct ? ", " + esc(r.fct) : ""}, ${esc(fmtDT(r.le))}${r.motif ? ` : ${esc(r.motif)}` : ""}</span>` : !peut ? `<span>Attend la réponse de : ${esc(vhVers(p).par)}</span>` : ""}</div>
+    ${B ? `<div class="val-b">${B}</div>` : ""}${det ? `<details class="vh-d" data-vho="${esc(p.id)}"${VH.ouv.has(p.id) ? " open" : ""}><summary>Voir le détail</summary>${det}</details>` : ""}</article>`;
+}
+const vhBloc = (t, L, o) => L.length ? `<h3 class="vh-h">${t} (${L.length})</h3>${L.map(p => vhCarte(p, o)).join("")}` : "";
+const vhPlus = (t, L, o) => L.length ? `<details class="vh-plus" data-vho="${esc(t)}"${VH.ouv.has(t) ? " open" : ""}><summary>${t} (${L.length})</summary>${L.map(p => vhCarte(p, o)).join("")}</details>` : "";
+/* Dans la commission : à valider, envoyé, réponses reçues. */
+function vhPanComm(m){
+  if (S.mode !== "db" || !m || m.type !== "Commission" || !S.session) return ""; const A = vhTri(M(vhCol(m.l))), att = A.filter(p => p.etat === "attente"), id = S.session.id;
+  if (!vhActif()) return !accesTotal(monCompte()) || !att.length ? "" : `<div class="panel val-pan vh-pan">${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("En attente", att.filter(p => !vhPeut(p)))}</div>`;
+  if (maComm() !== m.l) return "";
+  const rep = A.filter(p => p.auteurId === id && p.rep && !p.vu), aut = att.filter(p => p.auteurId !== id && !vhPeut(p));
+  return `<div class="panel val-pan vh-pan" id="vhPan">${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("Réponses reçues", rep)}${vhBloc("Vos envois en attente", att.filter(p => p.auteurId === id))}${vhPlus("Autres envois de la commission", aut)}
+    <p class="vh-hint" style="margin-top:${att.length || rep.length ? 12 : 0}px">Ce que vous enregistrez est envoyé ${esc(vhMoi().a)} et prend effet après sa validation.</p></div>`;
+}
+/* Tableau de bord des vice-présidents et du président. */
+function vhPanneau(){
+  if (S.mode !== "db" || !S.session || !accesTotal(monCompte())) return ""; const pres = isPresident(), me = monCompte(), att = vhTous().filter(p => p.etat === "attente"), vp = !pres && COMMISSIONS.some(c => vhVP(c) === me.fonction);
+  const direct = att.filter(p => vhPeut(p) && (!pres || vhVers(p).ech === "president")), reste = att.filter(p => !direct.includes(p) && (pres || (vp && vhVP(p.comm) === me.fonction))); if (!pres && !vp && !direct.length) return "";
+  return `<div class="panel val-pan vh-pan" id="vhPan">${direct.length ? vhBloc("Opérations à valider", direct, { comm:true }) : `<h3 class="vh-h">Opérations à valider</h3><p class="vh-hint">Aucune opération n'attend votre réponse.</p>`}
+    ${vhPlus(pres ? "En attente chez les responsables et les vice-présidents" : "En attente chez les responsables de vos commissions", reste, { comm:true })}</div>${pres ? vhCompteRendu() : ""}`;
+}
+/* Les vice-présidents rendent compte au président : leurs réponses et leurs propres opérations, sans rien à saisir. */
+function vhCompteRendu(){
+  const T = vhTous(), lim = addDays(today(), -30), C = [...S.comptes.values()].filter(c => c && c.actif !== false && accesTotal(c)), H = new Set(["Connexion", "Export", "Validation"]);
+  const L = EXEC.slice(1).map(([poste]) => { const c = C.find(x => x.fonction === poste), att = T.filter(p => p.etat === "attente" && vhVers(p).ech === "vp" && vhVP(p.comm) === poste), rep = c ? T.filter(p => p.rep && p.rep.id === c.id && dayOf(p.rep.le) >= lim).sort((a, b) => b.rep.le.localeCompare(a.rep.le)) : [];
+    return { poste, c, att, rep, ok:rep.filter(p => p.etat === "accordee").length, J:c ? S.journal.filter(e => e.par === c.id && !H.has(e.type)).slice(0, 5) : [] }; });
+  const age = L2 => { const j = Math.max(0, joursAvant(today(), dayOf(L2[0].cree))); return j ? `la plus ancienne depuis ${plural(j, "jour")}` : "reçues aujourd'hui"; };
+  return `<div class="panel vh-cr" id="vhCR"><h3 style="margin-bottom:2px">Compte rendu des vice-présidents</h3><p class="sub2" style="margin:0 0 10px">Leurs réponses aux commissions sur les 30 derniers jours et leurs dernières opérations.</p><div class="table-wrap"><table><thead><tr><th>Vice-président</th><th>À valider</th><th>Validées</th><th>Refusées</th></tr></thead><tbody>${L.map(x => `<tr><td><b>${esc(fctAff(x.poste))}</b><small>${x.c ? esc(x.c.nom) : "Aucun compte : ses validations vous reviennent"}</small></td><td data-l="À valider">${x.att.length}${x.att.length ? `<small>${age(x.att)}</small>` : ""}</td><td data-l="Validées">${x.ok}</td><td data-l="Refusées">${x.rep.length - x.ok}</td></tr>`).join("")}</tbody></table></div>
+    ${L.filter(x => x.rep.length || x.J.length).map(x => { const k = "cr-" + x.poste; return `<details class="vh-plus" data-vho="${esc(k)}"${VH.ouv.has(k) ? " open" : ""}><summary>${esc(fctAff(x.poste))} : le détail</summary>${x.rep.slice(0, 20).map(p => vhCarte(p, { comm:true, lect:true })).join("")}${x.J.length ? `<p class="vh-o" style="margin:12px 0 4px;font-weight:700">Ses dernières opérations</p><div class="jlist">${x.J.map(e => `<div class="jrow"><span class="chip ${JTYPES[e.type] || "full"}">${esc(e.type)}</span><span>${esc(e.texte)}</span><time>${esc(fmtDT(e.t))}</time></div>`).join("")}</div>` : ""}</details>`; }).join("")}</div>`;
+}
+document.addEventListener("toggle", e => { const k = e.target.dataset && e.target.dataset.vho; if (k && e.target.isConnected) VH.ouv[e.target.open ? "add" : "delete"](k); }, true);
+document.addEventListener("click", async e => { const t = e.target.closest && e.target.closest("[data-vha]"); if (!t || !S.session) return; const a = t.dataset.vha, comm = t.dataset.vhc, id = t.dataset.vhi;
+  if (a === "ph") { const im = t.querySelector("img"), v = document.createElement("div"); v.className = "phv"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Photo proposée"); v.innerHTML = `<div class="phv-top"><span>${esc(im.alt)}</span><button type="button" class="btn ghost" aria-label="Fermer">✕</button></div><img src="${esc(im.src)}" alt="${esc(im.alt)}">`;
+    const f = () => { v.remove(); document.removeEventListener("keydown", c); t.isConnected && t.focus(); }, c = x => { if (x.key === "Escape") f(); }; v.onclick = x => { if (x.target === v || x.target.closest("button")) f(); }; document.addEventListener("keydown", c); document.body.appendChild(v); v.querySelector("button").focus(); const hd = await photoHD(id).catch(() => null); if (hd) v.querySelector("img").src = hd; return; }
+  const p = S.mod[vhCol(comm)].get(id); if (!p) return;
+  if (a === "non") { sheet.peut = true; const err = sheet("fVh", "Refuser l'opération", `<p class="full" style="margin:0"><b>${esc(p.titre)}</b></p>` + fld("Motif, lu par l'auteur", `<textarea id="vhMotif" rows="3" maxlength="500"></textarea>`, "full")), b = $("#fVhSave"); b.textContent = "Refuser";
+    $("#fVh").onsubmit = async ev => { ev.preventDefault(); const m = val("vhMotif"); if (!m) return err("Écrivez le motif : l'auteur saura quoi corriger."); b.disabled = true; try { await vhDecider(comm, id, t.dataset.vhm, false, m); closeLayer(); toast("Refusé. L'auteur est prévenu dans son espace."); render(); } catch(x) { b.disabled = false; err(errText(x)); } }; return; }
+  if (a === "retirer") return confirmBox("Retirer cet envoi ?", `<p style="margin:0">${esc(p.titre)}</p><p class="sub2" style="margin:8px 0 0">Il ne sera pas validé et ce que vous aviez saisi est perdu.</p>`, "Retirer", async () => { await vhDel0(vhCol(comm), id); await vhNettoyer(p); journal("Validation", `Envoi retiré par son auteur : ${p.titre}.`); toast("Envoi retiré."); render(); });
+  t.disabled = true;
+  try {
+    if (a === "oui") { await vhDecider(comm, id, t.dataset.vhm, true); toast("Validé. L'opération est enregistrée."); }
+    else if (a === "vu") { const n = { ...p, vu:true }; if (p.etat === "refusee") { await vhNettoyer(p); n.ops = vhLeger(p.ops); } await vhPut0(vhCol(comm), n); }
+    else if (a === "renvoyer") { const { rep, ...n } = p; await vhPut0(vhCol(comm), { ...n, etat:"attente", maj:new Date().toISOString() }); toast(`Renvoyé ${vhMoi().a}. Vous pouvez encore le modifier.`); }
+    render();
+  } catch(x) { t.disabled = false; toast(errText(x)); render(); } });
+
 /* =================== ANNONCES (27/12/2026) =================== */
 /* Valdez (29/12/2026) : une annonce porte sur un événement à venir ; le jour venu, elle passe dans Événements. Le reste (emplois, consignes, nouvelles) va dans Informations. */
 const ANN_CAT = ["Réunion", "Activité", "Cérémonie", "Formation", "Sport et loisirs", "Autre"];
@@ -6713,7 +6961,8 @@ const annActives = () => M("annonces").filter(a => !a.retiree && (!a.date || day
 const vusLire = k => { try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); } catch(e) { return new Set(); } };
 const vusNoter = (k, L) => setTimeout(() => { try { localStorage.setItem(k, JSON.stringify(L.map(a => a.id))); majBadgesParle(); } catch(e) {} }, 400);
 const annNouv = () => { const v = vusLire("annVues"); return annActives().filter(a => !v.has(a.id)).length; };
-async function annPublier(){
+function annPublier(...a){ return vhPublie(annPublier_, a); }
+async function annPublier_(){
   if (!fsx()) return;
   const liste = M("annonces").filter(a => !a.retiree).sort((a, b) => String(b.le).localeCompare(String(a.le))).slice(0, 60).map(a => ({ id:a.id, act:a.act || "", titre:a.titre, categorie:a.categorie || "", texte:a.texte || "", date:dayOf(a.date), heure:a.heure || "", lieu:a.lieu || "", le:a.le, lien:a.lien || "", epingle:!!a.epingle, par:a.parFonction || "Bureau de la jeunesse", ...(a.dec ? { dec:{ v:a.dec.v, le:a.dec.le } } : {}) }));
   try { await firebase.firestore().doc("public/annonces").set({ liste, maj:new Date().toISOString() }); } catch(e) { toast("Annonce enregistrée ; la page publique sera mise à jour par un responsable."); }
@@ -6820,7 +7069,8 @@ const infActives = () => infTri(M("informations"));
 const infNouv = () => { const v = vusLire("infVues"); return infActives().filter(a => !v.has(a.id)).length; };
 const infPublic = a => ({ id:a.id, titre:a.titre, categorie:a.categorie || "", texte:a.texte || "", le:a.le, fin:a.fin || "", lien:a.lien || "", epingle:!!a.epingle, par:a.parFonction || "Bureau de la jeunesse",
   images:(a.images || []).map(p => p.id), v:((a.images || [])[0] || {}).mini || "", clips:clipsDe(a).map(c => ({ id:c.id, n:c.n, type:c.type, duree:c.duree || 0, mini:c.mini || "" })) });
-async function infPublier(){
+function infPublier(...a){ return vhPublie(infPublier_, a); }
+async function infPublier_(){
   if (!fsx()) return; const liste = infActives().slice(0, 40).map(infPublic);
   for (let k = liste.length - 1; k >= 0 && JSON.stringify(liste).length > 800000; k--) { liste[k].v = ""; liste[k].clips.forEach(c => { c.mini = ""; }); } /* un document Firestore tient 1 Mo */
   await firebase.firestore().doc("public/informations").set({ liste, maj:new Date().toISOString() });
@@ -6864,7 +7114,7 @@ document.addEventListener("click", e => { const t = e.target.closest && e.target
   const a = S.mod.informations.get(t.dataset.infret); if (!a) return;
   confirmBox("Supprimer cette information ?", `<p style="margin:0">« ${esc(a.titre)} » ne sera plus affichée nulle part. Ses images et ses vidéos sont effacées.</p>`, "Supprimer", async () => {
     await Store.delDoc("informations", a.id); S.mod.informations.delete(a.id); await infPublier();
-    if (S.mode === "db") { for (const p of a.images || []) await docPub("infoimg-" + p.id).delete().catch(() => {}); await effacerClips(clipsDe(a)); }
+    if (S.mode === "db" && !vhActif()) { for (const p of a.images || []) await docPub("infoimg-" + p.id).delete().catch(() => {}); await effacerClips(clipsDe(a)); }
     journal("Annonces", `Information supprimée : ${a.titre}.`); render(); toast("Information supprimée."); });
 });
 
@@ -7145,7 +7395,8 @@ const EVI_OBS = "IntersectionObserver" in window ? new IntersectionObserver(L =>
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-actu-cnx],[data-actu-go]"); if (!a) return; e.preventDefault();
   const el = document.getElementById(a.dataset.actuGo ? "actuPub" : "authCard"); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); if (!a.dataset.actuGo) { const f = document.getElementById("lgId"); if (f) setTimeout(() => f.focus(), 400); } });
 var ACTU_PUB_J = null;
-async function recopierEvts(){ /* recopie publique des événements par un compte qui publie déjà sur la page publique */
+function recopierEvts(...a){ return vhPublie(recopierEvts_, a); }
+async function recopierEvts_(){ /* recopie publique des événements par un compte qui publie déjà sur la page publique */
   try { if (!S.session || S.mode !== "db" || !S.canWrite || !(S.modLoaded && S.modLoaded.activites)) return; const c = monCompte(); if (!c || !(accesTotal(c) || annPeutC(c))) return;
     const liste = M("activites").filter(a => a.date).map(evtPublic).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 80), j = JSON.stringify(liste);
     if (ACTU_PUB_J === null) { const r = await firebase.firestore().doc("public/evenements").get(); ACTU_PUB_J = r.exists ? JSON.stringify(r.data().liste || []) : ""; }
@@ -7156,7 +7407,8 @@ setInterval(recopierEvts, 6000);
 const PHPUB_MAX = 30, phPub = { liste:null, encours:false, ko:new Set() };
 function reduireData(u, max, q){ return new Promise((ok, ko) => { const im = new Image(); im.onerror = () => ko({ message:"Image illisible." });
   im.onload = () => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", q)); }; im.src = u; }); }
-async function recopierPhotos(){
+function recopierPhotos(...a){ return vhPublie(recopierPhotos_, a); }
+async function recopierPhotos_(){
   if (phPub.encours || !S.session || S.mode !== "db" || !S.canWrite || !(S.modLoaded && S.modLoaded.activites)) return; const c = monCompte(); if (!c || !(accesTotal(c) || annPeutC(c))) return;
   ecouterPhotos(); if (!PH.charge || PH.err) return; phPub.encours = true;
   try { const fs = firebase.firestore(), ref = fs.doc("public/evphotos");
@@ -7423,6 +7675,7 @@ function vTableau(){
   return `<section class="view">
   <div class="hero${photoHero() ? " hero-ph" : ""}" ${photoHero() ? `style="--hero-img:url('${esc(photoHero())}')"` : ""}><div><span class="eyebrow">${esc(new Date().toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }))}</span><h2>Bonjour, ${esc((S.session.nom || "").split(/\s+/).slice(-1)[0] || "")}</h2><p>Situation de la jeunesse ${esc(de(S.config.village || "Assomlan") + (S.config.village || "Assomlan"))} à ce jour : ${plural(J.length, "jeune")} recensé${J.length > 1 ? "s" : ""}, ${plural(B.length, "binôme")} de mentorat${S.mod.eleves.size ? `, ${plural(S.mod.eleves.size, "élève")} en soutien scolaire` : ""}.</p></div>
     <div class="actions">${partageHtml("hero-share")}${canDownload() && role() !== "utilisateur" ? `<button class="btn" data-rapport="1">${ICON.pdf} Rapport de gestion (PDF)</button>` : ""}${canDownload() && S.jeunes.size ? `<button class="btn" data-pdf="1">${ICON.pdf} Liste PDF des jeunes</button>` : ""}<button class="btn draw" data-go="tirage">${ICON.dice} Aller au tirage</button></div></div>
+  ${vhPanneau()}
   ${panneauVisites()}
   <div class="kpis kpis5">
     <div class="kpi"><span class="lab">Jeunes recensés</span><span class="val num">${J.length}</span><span class="hint">${hors ? plural(hors, "jeune") + " hors tranche 15–45 ans" : "tous âgés de 15 à 45 ans"}</span></div>
@@ -10034,7 +10287,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261231180000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261231200000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
