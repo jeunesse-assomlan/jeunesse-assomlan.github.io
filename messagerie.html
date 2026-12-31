@@ -178,10 +178,10 @@ function dessineSide(){
   const T = toutes().filter(d => !filtre || titreDe(d).toLowerCase().includes(filtre));
   if (!$("cl")) { sb.innerHTML = `<div class="srch"><input id="fq" placeholder="Rechercher une conversation" aria-label="Rechercher une conversation"></div><div class="cl" id="cl"></div>`;
     $("fq").oninput = () => { filtre = $("fq").value.toLowerCase(); dessineSide(); }; }
-  $("cl").innerHTML = T.map(d => { const nl = nonLu(d), dr = d.dernier;
+  $("cl").innerHTML = (CADRE || filtre ? "" : `<button class="it" data-lien="echanges.html"><span class="av">E</span><span class="c"><span class="l1"><b>Espaces d'échange</b></span><span class="l2"><span class="s">Tous les jeunes et votre commission</span></span></span></button>`) + (T.map(d => { const nl = nonLu(d), dr = d.dernier;
     return `<button class="it ${COUR && COUR.id === d.id ? "on" : ""}" data-ouvre="${esc(d.id)}">${avDe(d)}<span class="c"><span class="l1"><b>${esc(titreDe(d))}</b><span class="h ${nl ? "nv" : ""}">${dr ? esc(quand(dr.le)) : ""}</span></span>
       <span class="l2"><span class="s">${dr ? esc((dr.de === J ? "Vous : " : d.type !== "duo" ? (dr.nom || "").split(" ")[0] + " : " : "") + dr.texte) : esc(sousDe(d))}</span>${nl ? '<span class="bdg" title="Non lu"></span>' : ""}</span></span></button>`; }).join("")
-    || `<div class="accueil"><b>Aucune conversation</b><p>Appuyez sur + pour écrire à un jeune ou créer un groupe.</p></div>`;
+    || `<div class="accueil"><b>Aucune conversation</b><p>Appuyez sur + pour écrire à un jeune ou créer un groupe.</p></div>`);
   try { parent && parent !== window && parent.postMessage({ msgNonLus:toutes().filter(nonLu).length }, location.origin); } catch(e) {}
 }
 function dessineMain(complet){
