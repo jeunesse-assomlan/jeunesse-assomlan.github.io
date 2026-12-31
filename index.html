@@ -1854,7 +1854,7 @@ function cmVAffiches(){
     <label class="f"><span>Activité</span><select id="cmAff">${av.length ? `<optgroup label="À venir">${av.map(x => `<option value="${esc(x.id)}" ${a && x.id === a.id ? "selected" : ""}>${esc(fmtDate(dayOf(x.date)) + " · " + (x.titre || x.type))}</option>`).join("")}</optgroup>` : ""}${pa.length ? `<optgroup label="Passées">${pa.map(x => `<option value="${esc(x.id)}" ${a && x.id === a.id ? "selected" : ""}>${esc(fmtDate(dayOf(x.date)) + " · " + (x.titre || x.type))}</option>`).join("")}</optgroup>` : ""}</select></label>
     ${fld("Titre", inp("cmT", F.cmT || "", "text", 'maxlength="90"'))}${fld("Organisateur", inp("cmS", F.cmS || "", "text", 'maxlength="70"'))}${fld("Date et heure", inp("cmD", F.cmD || "", "text", 'maxlength="70"'))}${fld("Lieu", inp("cmL", F.cmL || "", "text", 'maxlength="70"'))}${fld("Message", inp("cmM", F.cmM || "", "text", 'maxlength="90"'))}
     <label class="f"><span>Couleurs</span><select id="cmTh">${Object.keys(CM_THEMES).map(k => `<option value="${k}" ${F.cmTh === k ? "selected" : ""}>${({ nuit:"Bleu nuit et ocre", lagune:"Lagune", ocre:"Ocre" })[k]}</option>`).join("")}</select></label>
-    <label class="f"><span>Image de fond</span><select id="cmImg"><option value="plage">Plage d'Assomlan</option>${a ? photosDe(a.id).filter(p => p.fixe).map(p => `<option value="${esc(p.src)}" ${F.cmImg === p.src ? "selected" : ""}>${esc((p.legende || p.id).slice(0, 50))}</option>`).join("") : ""}</select></label>
+    <label class="f"><span>Image de fond</span><select id="cmImg"><option value="plage">Plage d'Assomlan</option>${a ? photosDe(a.id).filter(p => p.fixe).map(p => `<option value="${esc(p.src)}" ${F.cmImg === p.src ? "selected" : ""}>${esc((p.legende || p.nom || p.id).slice(0, 50))}</option>`).join("") : ""}</select></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="cmDl">Télécharger l'affiche</button><button class="btn" id="cmShare">Partager</button>${a ? `<a class="btn" target="_blank" rel="noopener" href="${cmWa(cmTexteAnnonce(a))}">Texte WhatsApp</a>` : ""}</div>
     <p class="sub2" style="margin:0">Format 1080 × 1350, idéal pour WhatsApp, Facebook et l'impression. Sur téléphone, « Partager » envoie directement l'image.</p></div>
     <div class="panel" style="display:grid;place-items:center"><canvas id="cmCv" width="1080" height="1350" style="width:100%;max-width:420px;height:auto;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)" aria-label="Aperçu de l'affiche"></canvas></div></div>`;
@@ -2008,7 +2008,7 @@ function cmVPromis(){
   return `<div class="panel" style="display:grid;gap:8px;margin-bottom:14px"><b>Page publique : <a href="${esc(lien)}" target="_blank" rel="noopener">${esc(lien)}</a></b><span class="sub2">Chaque engagement du programme, son échéance et son état, avec une photo à l'appui quand il est tenu. Mise à jour automatique depuis le Programme.</span>
     <div class="cm-btns"><a class="btn wa" target="_blank" rel="noopener" href="${cmWa(`✅ Promis, tenu : ${tenus} engagement${tenus > 1 ? "s" : ""} sur ${L.length} déjà réalisé${tenus > 1 ? "s" : ""} par le bureau de la jeunesse. À suivre ici : ${lien}`)}">Partager sur WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="${cmFb(lien)}">Facebook</a></div></div>
   <div class="kpis" style="margin-bottom:14px"><div class="kpi"><span class="k">Tenus</span><b>${tenus}</b><small>sur ${L.length} engagements</small></div><div class="kpi"><span class="k">En cours ou à venir</span><b>${L.length - tenus}</b><small>suivis publiquement</small></div></div>
-  <div class="table-wrap"><table><thead><tr><th>Engagement</th><th>État</th><th>Échéance</th><th>Photo à l'appui (photos publiques)</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(x.titre)}<div class="sub2">${esc(x.axe)}</div></td><td><span class="chip ${x.etat === "Réalisé" ? "ok" : x.etat === "En retard" ? "warn" : "info"}">${esc(x.etat)}</span>${x.le ? `<div class="sub2">${esc(fmtDate(x.le))}</div>` : ""}</td><td>${x.echeance ? esc(fmtDate(x.echeance)) : "—"}</td><td>${x.etat === "Réalisé" && CMW() ? `<select data-cmph="${esc(x.id)}"><option value="">— aucune —</option>${PH2.map(p => `<option value="${esc(p.src)}" ${x.photo === p.src ? "selected" : ""}>${esc((p.legende || p.id).slice(0, 60))}</option>`).join("")}</select>` : x.photo ? "✓" : "—"}</td></tr>`).join("")}</tbody></table></div>`;
+  <div class="table-wrap"><table><thead><tr><th>Engagement</th><th>État</th><th>Échéance</th><th>Photo à l'appui (photos publiques)</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(x.titre)}<div class="sub2">${esc(x.axe)}</div></td><td><span class="chip ${x.etat === "Réalisé" ? "ok" : x.etat === "En retard" ? "warn" : "info"}">${esc(x.etat)}</span>${x.le ? `<div class="sub2">${esc(fmtDate(x.le))}</div>` : ""}</td><td>${x.echeance ? esc(fmtDate(x.echeance)) : "—"}</td><td>${x.etat === "Réalisé" && CMW() ? `<select data-cmph="${esc(x.id)}"><option value="">— aucune —</option>${PH2.map(p => `<option value="${esc(p.src)}" ${x.photo === p.src ? "selected" : ""}>${esc((p.legende || p.nom || p.id).slice(0, 60))}</option>`).join("")}</select>` : x.photo ? "✓" : "—"}</td></tr>`).join("")}</tbody></table></div>`;
 }
 document.addEventListener("change", async e => { const t = e.target; if (!t || !t.dataset || !t.dataset.cmph || !CMW()) return; const c = cmCfg("promis"); await Store.putDoc("commcfg", { ...c, photos:{ ...(c.photos || {}), [t.dataset.cmph]:t.value } }); cmPublierPublic(true); });
 
@@ -4665,47 +4665,26 @@ document.addEventListener("change", e => { if (e.target && e.target.id === "bmod
 /* Deux collections : « photos » (vignette et informations, legere) et « photosHD » (image en grand, chargee a la demande). */
 const PH = { docs:new Map(), charge:false, ecoute:null, hd:new Map(), idx:0, timer:null, masquees:new Set(), horsAccueil:new Set(), legendes:{}, mq:false };
 /* Photos publiees avec le site : sans metadonnees (ni position GPS) et sans aucun nom d'enfant. Retrait : bouton « Retirer du site » (liste public/amorce). */
-/* Legendes : ce que montre chaque photo, sans nom ni identite. */
-const LEG_NOEL = [
-  "Sur une table drapée de pagne, les boîtes du goûter attendent d'être servies aux enfants, sous l'œil d'un membre de l'organisation.",
-  "Fierté partagée : deux écolières distinguées parmi les meilleurs élèves présentent leur kit scolaire, aux côtés d'un adulte.",
-  "Sous la tente d'honneur, invités et organisateurs entourent les tout-petits de la maternelle, goûter en main.",
-  "Trois lauréats du primaire brandissent fièrement leur kit scolaire, aux côtés d'un adulte : la récompense du travail bien fait.",
-  "Au micro, madame KOUAO Elodie, représentante du président du comité d'organisation, s'adresse aux enfants et à l'assistance.",
-  "Cahiers, crayons de couleur et fournitures : les kits scolaires destinés aux meilleurs élèves, disposés pour la remise.",
-  "À l'ombre des abris, les organisateurs suivent avec attention le déroulement de la cérémonie.",
-  "Moment de fierté pour trois élèves du primaire, récompensés d'un kit scolaire en présence du président de la jeunesse, BEZEME Roméo.",
-  "Installés face à l'espace réservé aux enfants, parents et invités prennent part à la fête.",
-  "Au premier rang, parents et invités suivent la distribution des cadeaux.",
-  "Photo de famille : cadeaux et goûter en main, les enfants posent devant la tente, entourés des organisateurs.",
-  "Les cadeaux brandis au-dessus des têtes : l'instant de joie de la distribution.",
-  "Paquet cadeau dans les bras, une fillette pose aux côtés d'un adulte.",
-  "Un jeune garçon reçoit son cadeau des mains d'une organisatrice."
-];
-const FX_NOEL = { t:"Arbre de Noël organisé par la jeunesse", s:"Samedi 19 décembre 2026 · enfants de la maternelle et 3 meilleurs élèves de chaque classe du primaire" };
+/* Legendes des photos : ecrites par Valdez, jamais par Claude (31/12/2026). Seules restent celles qu'il a dictees ou confirmees ; les siennes sont dans public/amorce.legendes. */
+const LEG_NOEL = { 5:"Au micro, madame KOUAO Elodie, représentante du président du comité d'organisation, s'adresse aux enfants et à l'assistance.", 7:"À l'ombre des abris, les organisateurs suivent avec attention le déroulement de la cérémonie.", 8:"Moment de fierté pour trois élèves du primaire, récompensés d'un kit scolaire en présence du président de la jeunesse, BEZEME Roméo." };
+const FX_NOEL = { t:"Arbre de Noël organisé par la jeunesse", s:"Samedi 19 décembre 2026" };
 const PHOTOS_FIXES = [
-  ...LEG_NOEL.map((lg, k) => { const n = String(k + 1).padStart(2, "0"); return { id:"FX-noel-" + n, act:"ACT-REPRISE-02", f:"noel-" + n, accueil:true, ...FX_NOEL, s:lg, lg }; }),
+  ...Array.from({ length:14 }, (_, k) => { const n = String(k + 1).padStart(2, "0"), lg = LEG_NOEL[k + 1] || ""; return { id:"FX-noel-" + n, act:"ACT-REPRISE-02", f:"noel-" + n, accueil:true, ...FX_NOEL, jour:FX_NOEL.s, s:lg || FX_NOEL.s, lg }; }),
   { id:"FX-aff-noel", act:"ACT-REPRISE-02", f:"affiche-arbre-de-noel", affiche:true, accueil:true, t:"Affiche de l'arbre de Noël", s:"Samedi 19 décembre 2026 à 14h00 · Maquis Lune de Miel" },
-  ...[["Photo de groupe des jeunes devant le lieu de la cérémonie, à l'issue de la présentation du nouveau président."],
-      ["Sous le préau, des notables et des aînés suivent attentivement les échanges."],
-      ["Un participant s'adresse à l'assistance au cours de la cérémonie."],
-      ["Le 2ème vice-président, Kadjané Landry, prend la parole pour présenter le bureau de la jeunesse à la chefferie."],
-      ["Visages attentifs dans l'assistance pendant les échanges."],
-      ["Jeunes et habitants, fortement mobilisés pour la présentation du nouveau président."],
-      ["Rassemblés sous le préau, les jeunes suivent le déroulement de la cérémonie."]].map(([lg], k) => ({ id:"FX-chefferie-" + (k + 1), act:"ACT-VISITE-CHEFFERIE-1", f:"chefferie-2026-11-12-" + String(k + 1).padStart(2, "0"), accueil:true, t:"Présentation du nouveau président à la chefferie", s:"Jeudi 12 novembre 2026 · " + lg.charAt(0).toLowerCase() + lg.slice(1, -1), lg })),
-  { id:"FX-balai-2312", act:"ACT-REPRISE-03", f:"coup-de-balai-2026-12-23", accueil:true, t:"Opération coup de balai", s:"Mercredi 23 décembre 2026 · balais en main, les jeunes nettoient une rue du village", lg:"Balai en main, des jeunes à pied d'œuvre dans une rue du village lors de l'opération coup de balai." },
+  ...["", "", "", "Le 2ème vice-président, Kadjané Landry, prend la parole pour présenter le bureau de la jeunesse à la chefferie.", "", "", ""].map((lg, k) => ({ id:"FX-chefferie-" + (k + 1), act:"ACT-VISITE-CHEFFERIE-1", f:"chefferie-2026-11-12-" + String(k + 1).padStart(2, "0"), accueil:true, t:"Présentation du nouveau président à la chefferie", jour:"Jeudi 12 novembre 2026", s:"Jeudi 12 novembre 2026" + (lg && " · " + lg.charAt(0).toLowerCase() + lg.slice(1, -1)), lg })),
+  { id:"FX-balai-2312", act:"ACT-REPRISE-03", f:"coup-de-balai-2026-12-23", accueil:true, t:"Opération coup de balai", s:"Mercredi 23 décembre 2026" },
   { id:"FX-aff-tournoi", act:"ACT-REPRISE-04", f:"affiche-tournoi-unite", affiche:true, accueil:true, t:"Tournoi de l'Unité, maracana de nuit", s:"Samedi 26 décembre 2026 à partir de 18h00" },
   { id:"FX-aff-dons", act:"ACT-REPRISE-05", f:"affiche-remise-des-dons", affiche:true, accueil:true, t:"Remise des dons", s:"Dimanche 27 décembre 2026 à 14h00" },
   { id:"FX-aff-invest", act:"ACT-REPRISE-06", f:"affiche-investiture", affiche:true, accueil:true, t:"Investiture du Président des jeunes", s:"Samedi 13 février 2027" },
   { id:"FX-pagne-invest", act:"ACT-REPRISE-06", f:"pagne-investiture", t:"Pagne de l'investiture", s:"2 200 F CFA le morceau", lg:"Le pagne de l'investiture du Président, disponible à 2 200 F CFA le morceau." }
-].map((p, k) => ({ affiche:false, accueil:false, ...p, legende:p.lg || (p.affiche || p.id === "FX-pagne-invest" ? p.t : ""), pay:/^(chefferie-2026-11-12-03|chefferie-2026-11-12-04|chefferie-2026-11-12-05|chefferie-2026-11-12-06|chefferie-2026-11-12-07|noel-03|noel-07|noel-09|noel-10|noel-11|noel-12)$/.test(p.f), mini:"photos/mini/" + p.f + ".jpg", moyen:"photos/moyen/" + p.f + ".jpg", src:"photos/" + p.f + ".jpg", fixe:true, ordre:k - 1000 }));
+].map((p, k) => ({ affiche:false, accueil:false, ...p, legende:p.lg || (p.affiche || p.id === "FX-pagne-invest" ? p.t : ""), nom:p.t + (/-\d\d$/.test(p.f) && !/^coup/.test(p.f) ? " · photo " + +p.f.slice(-2) : ""), pay:/^(chefferie-2026-11-12-03|chefferie-2026-11-12-04|chefferie-2026-11-12-05|chefferie-2026-11-12-06|chefferie-2026-11-12-07|noel-03|noel-07|noel-09|noel-10|noel-11|noel-12)$/.test(p.f), mini:"photos/mini/" + p.f + ".jpg", moyen:"photos/moyen/" + p.f + ".jpg", src:"photos/" + p.f + ".jpg", fixe:true, ordre:k - 1000 }));
 const DIAPO_BASE = DIAPO.slice();
 function diapoPhotos(){ /* page de connexion (publique) : photos publiees d'abord, puis les images d'origine */
   const dt = typeof ACTU_PUB !== "undefined" ? dateImg() : null;
-  const fixes = PHOTOS_FIXES.filter(p => p.accueil && !PH.masquees.has(p.id) && !PH.horsAccueil.has(p.id)).map(p => ({ act:p.act, t:p.t, s:p.s, src:p.src, mini:p.mini, pos:"50% 40%", nom:true }));
+  const fixes = PHOTOS_FIXES.filter(p => p.accueil && !PH.masquees.has(p.id) && !PH.horsAccueil.has(p.id)).map(p => ({ act:p.act, t:p.t, s:PH.legendes[p.id] != null ? PH.legendes[p.id] || p.jour || p.s : p.s, src:p.src, mini:p.mini, pos:"50% 40%", nom:true }));
   const L = dt ? [...diapoEvts(), ...fixes.map(x => ({ ...x, d:dt(x.act) }))].sort((a, b) => b.d.localeCompare(a.d)) : fixes; /* de l'image la plus récente à la plus ancienne (Valdez, 28/12/2026) */
-  const avant = DIAPO.map(d => d.src).join("|"); DIAPO.length = 0; DIAPO.push(...L, ...DIAPO_BASE); if (diapoIdx >= DIAPO.length) diapoIdx = 0;
-  return avant !== DIAPO.map(d => d.src).join("|");
+  const cle = () => DIAPO.map(d => d.src + d.s).join("|"), avant = cle(); DIAPO.length = 0; DIAPO.push(...L, ...DIAPO_BASE); if (diapoIdx >= DIAPO.length) diapoIdx = 0;
+  return avant !== cle();
 }
 diapoPhotos();
 async function chargerMasquees(){
@@ -4747,7 +4726,7 @@ function openAjoutPhotos(actId){
   const acts = M("activites").sort((a, b) => dayOf(b.date).localeCompare(dayOf(a.date)));
   const err = sheet("fPh", "Ajouter des photos",
     fld("Activité ou événement", `<select id="phAct">${acts.map(a => `<option value="${esc(a.id)}" ${a.id === actId ? "selected" : ""}>${fmtDate(a.date)} — ${esc(a.titre || a.type)}</option>`).join("")}</select>`, "full")
-    + fld("Photos", `<input type="file" id="phFiles" accept="image/*" multiple>`, "full") + fld("Légende (pour toutes ces photos ; ensuite « Légende » sur chaque photo)", inp("phLeg", "", "text", 'maxlength="160" placeholder="Ex. : Au micro, la représentante du comité d\'organisation s\'adresse aux enfants."'), "full") + `<p class="sub2" style="margin:-6px 0 8px;grid-column:1/-1">Une bonne légende dit qui (par sa fonction), fait quoi, et ce que montre la photo, en une phrase. Jamais de nom d'enfant.</p>`
+    + fld("Photos", `<input type="file" id="phFiles" accept="image/*" multiple>`, "full") + fld("Légende (pour toutes ces photos ; ensuite « Écrire la légende » sur chaque photo)", inp("phLeg", "", "text", 'maxlength="160" placeholder="Ex. : Au micro, la représentante du comité d\'organisation s\'adresse aux enfants."'), "full") + `<p class="sub2" style="margin:-6px 0 8px;grid-column:1/-1">Une bonne légende dit qui (par sa fonction), fait quoi, et ce que montre la photo, en une phrase. Jamais de nom d'enfant.</p>`
     + `<label class="full" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="phAcc" checked> <span>Faire défiler ces photos sur la page d'accueil, visible de tout le monde</span></label>`
     + `<label class="full" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="phAff"> <span>C'est l'affiche de l'événement</span></label>`
     + `<p class="full sub2" style="margin:0">Sans cette case, les photos ne sont visibles que par les comptes connectés. Elles sont réduites avant l'envoi. Ne mettez aucun nom d'enfant dans la légende.</p>`);
@@ -4921,7 +4900,7 @@ async function voirPhoto(id, liste){
   const L = liste && liste.length ? liste : photos().map(p => p.id); let i = Math.max(0, L.indexOf(id));
   const dessiner = async () => { const p0 = photoPar(L[i]); if (!p0) return; const p = p0.fixe ? { ...p0, accueil:p0.accueil && !PH.horsAccueil.has(p0.id) } : { ...p0, accueil:!p0.horsAcc }; const a = S.mod.activites.get(p.act);
     $("#phView").innerHTML = `<div class="phv-top"><span>${esc(a ? `${a.titre || a.type} · ${fmtDate(a.date)}` : "")}${p.legende ? ` — ${esc(p.legende)}` : ""}</span><span class="num">${i + 1}/${L.length}</span>
-      ${CAN() ? `<button class="btn ghost" data-phacc="${esc(p.id)}">${p.accueil ? "Retirer de l'accueil" : "Mettre à l'accueil"}</button><button class="btn ghost" data-phleg="${esc(p.id)}">Légende</button><button class="btn ghost" data-phdel="${esc(p.id)}">${p.fixe ? "Retirer du site" : "Supprimer"}</button>` : ""}<button class="btn ghost" data-phclose="1" aria-label="Fermer">✕</button></div>
+      ${CAN() ? `<button class="btn ghost" data-phacc="${esc(p.id)}">${p.accueil ? "Retirer de l'accueil" : "Mettre à l'accueil"}</button><button class="btn ghost" data-phleg="${esc(p.id)}">${p.legende ? "Modifier la légende" : "Écrire la légende"}</button><button class="btn ghost" data-phdel="${esc(p.id)}">${p.fixe ? "Retirer du site" : "Supprimer"}</button>` : ""}<button class="btn ghost" data-phclose="1" aria-label="Fermer">✕</button></div>
       <button class="phv-nav prev" data-phnav="-1" aria-label="Photo précédente">‹</button><img src="${p.fixe ? p.src : p.mini}" alt="${esc(p.legende || (a && a.titre) || "Photo")}" id="phImg"><button class="phv-nav next" data-phnav="1" aria-label="Photo suivante">›</button>`;
     if (p.fixe) return; const hd = await photoHD(p.id).catch(() => null); const im = $("#phImg"); if (hd && im && L[i] === p.id) im.src = hd; };
   let v = $("#phView"); if (!v) { v = document.createElement("div"); v.id = "phView"; v.className = "phv"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); document.body.appendChild(v); }
@@ -4929,7 +4908,7 @@ async function voirPhoto(id, liste){
     if (t.dataset.phclose) { v.remove(); document.removeEventListener("keydown", clav); return; }
     if (t.dataset.phnav) { i = (i + +t.dataset.phnav + L.length) % L.length; dessiner(); return; }
     if (t.dataset.phleg && CAN()) { const p = photoPar(t.dataset.phleg); if (!p) return; const n = prompt("Légende de la photo (ce que l'on y voit, sans nom d'enfant) :", p.legende || ""); if (n == null) return; const lg = n.trim().slice(0, 200);
-      if (p.fixe) { PH.legendes = { ...PH.legendes, [p.id]:lg }; if (S.mode === "db") await S.db.doc("public/amorce").update({ legendes:PH.legendes }); } else { await S.db.doc("photos/" + p.id).set({ ...p, legende:lg }); PH.docs.set(p.id, { ...p, legende:lg }); }
+      if (p.fixe) { const L2 = { ...PH.legendes, [p.id]:lg }; if (S.mode === "db") await S.db.doc("public/amorce").update({ legendes:L2 }); PH.legendes = L2; diapoPhotos(); } else { await S.db.doc("photos/" + p.id).set({ ...p, legende:lg }); PH.docs.set(p.id, { ...p, legende:lg }); }
       journal("Activité", "Légende de photo modifiée."); dessiner(); return; }
     if (t.dataset.phacc && CAN()) { const fx = PHOTOS_FIXES.find(q => q.id === t.dataset.phacc); if (fx) { await majListePublique("photosHorsAccueil", fx.id, !PH.horsAccueil.has(fx.id)); journal("Activité", PH.horsAccueil.has(fx.id) ? "Photo retirée du diaporama de l'accueil." : "Photo remise dans le diaporama de l'accueil."); dessiner(); return; } const p = PH.docs.get(t.dataset.phacc); const q = { ...p, horsAcc:!p.horsAcc }; await S.db.doc("photos/" + p.id).set(q); PH.docs.set(p.id, q); journal("Activité", q.horsAcc ? "Photo retirée de la page d'accueil." : "Photo montrée sur la page d'accueil."); dessiner(); return; }
     if (t.dataset.phdel && CAN() && PHOTOS_FIXES.some(q => q.id === t.dataset.phdel)) { if (!confirm("Retirer cette photo du site ? Elle ne sera plus affichée nulle part, ni sur la page d'accueil publique.")) return; await majListePublique("photosMasquees", t.dataset.phdel, true); journal("Activité", "Photo retirée du site."); L.splice(i, 1); if (!L.length) { v.remove(); return; } i = i % L.length; dessiner(); return; }
@@ -4943,7 +4922,7 @@ function vPhototheque(){
   const sel = acts.some(a => a.id === F.phAlb) ? F.phAlb : "";
   const albums = sel ? acts.filter(a => a.id === sel) : acts;
   return `<section class="view">
-  <div class="view-head"><div><h2>Photothèque</h2><p>Les photos des activités et des événements de la jeunesse, rangées par album. Les photos de la visite à la chefferie, de l'arbre de Noël, du coup de balai et les affiches défilent aussi sur la page d'accueil, visible de tous ; les photos jointes aux événements y défilent également, sauf celles retirées avec « Retirer de l'accueil ».</p></div>
+  <div class="view-head"><div><h2>Photothèque</h2><p>Les photos des activités et des événements de la jeunesse, rangées par album. Les photos de la visite à la chefferie, de l'arbre de Noël, du coup de balai et les affiches défilent aussi sur la page d'accueil, visible de tous ; les photos jointes aux événements y défilent également, sauf celles retirées avec « Retirer de l'accueil ».${CAN() ? " Pour commenter une photo, touchez-la puis « Écrire la légende »." : ""}</p></div>
     <div class="actions">${CAN() && S.mode === "db" ? `<button class="btn primary" data-phadd="">${ICON.plus} Ajouter des photos</button>` : ""}</div></div>
   ${S.mode === "db" && !PH.charge && !acts.length ? `<p class="loading">Chargement des photos…</p>` : !acts.length ? `<div class="panel"><div class="empty-state"><h3>Aucune photo pour l'instant</h3><span>${CAN() ? "Ajoutez les photos d'une activité avec « Ajouter des photos »." : "Les photos des activités apparaîtront ici."}</span></div></div>` : `
   <div class="toolbar"><select id="phAlb" class="field" style="width:auto;max-width:100%" aria-label="Album"><option value="">Tous les albums (${acts.length})</option>${acts.map(a => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${a.date ? fmtDate(a.date) + " — " : ""}${esc(a.titre || a.type || "")} (${P.filter(p => p.act === a.id).length})</option>`).join("")}</select>
@@ -5663,10 +5642,10 @@ async function genererMagazine(m, mode){
     const ouvrir = (id, t) => { if (SUITE[id] && y > 0 && BAS - y > 70) { y += 8; doc.setDrawColor(...RUB[id][1]); doc.setLineWidth(.8); doc.line(MG, y, W - MG, y); y += 2; F("times", "bolditalic", 12, RUB[id][1]); doc.text(RUB[id][0], MG, y + 5); y += 5; } else nouvellePage(id); pages[id] = doc.getNumberOfPages(); if (t) { F("helvetica", "bold", 27, NAVY); splitC(t, CW).forEach(l => { y += 10; cond(l, MG, y); }); y += 2; doc.setFillColor(...RUB[id][1]); doc.rect(MG, y, 26, 1.3, "F"); y += 7; } };
     const legende = (t, X, Y, w, n) => { if (!t) return 0; F("helvetica", "bolditalic", 7.6, NAVY); const T = doc.splitTextToSize(t, w).slice(0, n || 3); doc.text(T, X, Y); return T.length * 3.3; };
     const photo = async (p, X, Y, w, h) => { const d = await photoEntiere(src(p), w / h, { ombre:true }); if (!d) return false; doc.addImage(d, "JPEG", X, Y, w, h); return true; };
-    const grille = async (L, cols, hCase) => { const gw = (CW - (cols - 1) * 5) / cols;
+    const grille = async (L, cols, hCase) => { const seul = L.every(z => z.a === L[0].a), gw = (CW - (cols - 1) * 5) / cols;
       for (let i = 0; i < L.length; i += cols) { const seule = cols > 1 && i + 1 === L.length, hh = seule ? hCase * 1.45 : hCase; place(hh + 13); let nl = 0;
         for (let j = 0; j < (seule ? 1 : cols) && i + j < L.length; j++) { const { p, a } = L[i + j], X = MG + j * (gw + 5), ww = seule ? CW : gw; prog("Mise en page des photos…");
-          if (await photo(p, X, y, ww, hh)) nl = Math.max(nl, legende(legendePh(p, a), X, y + hh + 4, ww, 2)); }
+          if (await photo(p, X, y, ww, hh)) nl = Math.max(nl, legende(seul ? p.legende : legendePh(p, a), X, y + hh + 4, ww, 2)); }
         y += hh + 6 + nl; } };
     const videos = (a, col) => { const V = (a.videos || []).filter(Boolean); if (!V.length) return; place(8 + V.length * 5); doc.setFillColor(...col); doc.rect(MG, y, 2, 4 + V.length * 5, "F");
       F("helvetica", "bold", 8.6, col); doc.text(V.length > 1 ? "Les vidéos à voir" : "La vidéo à voir", MG + 5, y + 3.4); y += 3.4;
@@ -5719,7 +5698,7 @@ async function genererMagazine(m, mode){
     if (U) { ouvrir("reportage"); prog("Mise en page du reportage…");
       titreArt(rubrique(piloteActivite(U)), U.titre || U.type, chapoMag(U), ROUGE, 27);
       const ouv = x.repPh.find(p => !x.couv || p.id !== x.couv.id) || x.repPh[0], reste = x.repPh.filter(p => p !== ouv);
-      if (ouv) { place(110); if (await photo(ouv, MG, y, CW, 96)) { y += 96 + 4; y += legende(legendePh(ouv, U), MG, y, CW, 2) + 3; } }
+      if (ouv) { place(110); if (await photo(ouv, MG, y, CW, 96)) { y += 96 + 4; y += legende(ouv.legende, MG, y, CW, 2) + 3; } }
       colonnes(corpsMag(U).map((p, i) => ({ t:p, lettrine:i === 0, dcCol:ROUGE, st:i ? "normal" : "bold", c:i ? INK : NAVY })));
       videos(U, ROUGE);
       const fiche = [["Date", maj1(dateLongue(U))], U.lieu && ["Lieu", U.lieu], piloteActivite(U) && ["Pilote", modLabel(piloteActivite(U))], nbPart(U) && ["Participants", fmtN(nbPart(U))], ...(U.chiffresCles || []).map(c => ["Bilan", `${fmtN(c[0])} ${c[1]}`]), x.phDe(U).length && ["Photos", String(x.phDe(U).length)]].filter(Boolean);
@@ -5757,7 +5736,7 @@ async function genererMagazine(m, mode){
         if (a.lieu) { F("helvetica", "bolditalic", 9.4, ROUGE); doc.splitTextToSize(a.lieu, wT).forEach(l => { y += 4.4; doc.text(l, X, y); }); y += 2; }
         F("helvetica", "normal", 9.2, INK); corpsMag(a, true).forEach(p => doc.splitTextToSize(p, wT).forEach((l, k, Lz) => { if (place(4.4)) F("helvetica", "normal", 9.2, INK); y += 4.4; ligneJ(l, X, y, wT, k < Lz.length - 1); }));
         if (doc.getNumberOfPages() === pg0) y = Math.max(y + 4, af ? y0 + 100 : y); videos(a, ROUGE);
-        const AP = x.avPh.get(a.id) || []; for (const p of AP) { place(66); if (await photo(p, MG, y, 70, 58)) legende(legendePh(p, a), MG + 76, y + 6, CW - 76, 4); y += 63; }
+        const AP = x.avPh.get(a.id) || []; for (const p of AP) { place(66); if (await photo(p, MG, y, 70, 58)) legende(p.legende, MG + 76, y + 6, CW - 76, 4); y += 63; }
         doc.setDrawColor(230, 210, 210); doc.setLineWidth(.4); doc.line(MG, y, W - MG, y); y += 8; } }
     /* ======================= RETRO, COMMISSIONS, GOUVERNANCE ======================= */
     if (x.depuis.length) { ouvrir("depuis", "Depuis l'élection");
