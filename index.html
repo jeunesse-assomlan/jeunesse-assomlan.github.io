@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261231120000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261231150000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -154,6 +154,31 @@ body:has(#layer > *) #toTop{display:none}
 .rec-maj dd{text-transform:uppercase}.rec-maj dd.sans-maj{text-transform:none}
 #fm input[type="text"],#fm textarea{text-transform:uppercase}
 
+.rg-et-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.rg-liv{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:190px;padding:18px 14px 14px 30px;border:0;border-radius:4px 10px 10px 4px;background:var(--c);color:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(15,43,69,.18);transition:transform .15s,box-shadow .15s}
+.rg-liv:before{content:"";position:absolute;inset:0 auto 0 0;width:16px;border-radius:4px 0 0 4px;background:rgba(0,0,0,.24);border-right:1px solid rgba(255,255,255,.22)}
+.rg-liv:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(15,43,69,.24)}.rg-liv:focus-visible{outline:3px solid #E6A04A;outline-offset:2px}
+.rg-et{display:grid;place-items:center;min-height:84px;padding:10px;background:#FFFDF6;color:#16324A;border-radius:3px;box-shadow:inset 0 0 0 3px #FFFDF6,inset 0 0 0 4px #D9C79B;text-align:center}.rg-et b{font-size:1.02rem;line-height:1.25;overflow-wrap:anywhere}
+.rg-inf{font-size:.86rem;line-height:1.4;color:#fff}.rg-inf b{display:block;font-size:.95rem}
+.rg-neuf{background:var(--surface);color:var(--lagune);border:2px dashed var(--line);border-radius:10px;box-shadow:none;align-items:center;justify-content:center;padding:14px;gap:6px;text-align:center}.rg-neuf:before{display:none}.rg-neuf i{font-style:normal;font-size:2.2rem;line-height:1}.rg-neuf:hover{border-color:var(--lagune);box-shadow:none}
+.rg-sup{margin-top:10px}.rg-sl{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 4px;border-top:1px solid var(--line)}.rg-sl small{display:block;color:var(--muted)}
+.rg{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.rg-h{position:relative;background:var(--c);color:#fff;border-radius:4px 10px 10px 4px;padding:20px 22px 20px 40px}.rg-h:before{content:"";position:absolute;inset:0 auto 0 0;width:18px;border-radius:4px 0 0 4px;background:rgba(0,0,0,.24);border-right:1px solid rgba(255,255,255,.22)}
+.rg-h h2{margin:2px 0 4px;color:#fff;font-size:clamp(1.35rem,4.5vw,1.8rem);line-height:1.2;overflow-wrap:anywhere}.rg-h p{margin:0;text-align:left;color:#fff}.rg-sur{font-size:.88rem;font-weight:700;color:#FFDDAF}
+.rg-out,.rg-rech{display:flex;gap:8px;flex-wrap:wrap}.rg-out .btn{min-height:44px}.rg-sdel{color:var(--bad)}.rg-rech input{flex:1 1 240px;min-height:44px}.rg-rech select{flex:0 1 220px;min-height:44px}.rg-cpt{margin:0 0 8px}
+.rg-page{background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow-x:auto}.rg-page table{width:100%;border-collapse:collapse}.rg-page th{background:var(--surface2);text-align:left;font-size:.84rem;padding:11px 12px;border-bottom:2px solid var(--line);color:var(--fg);text-transform:none;letter-spacing:0}
+.rg-page td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4;overflow-wrap:anywhere}.rg-page tbody tr{cursor:pointer}.rg-page tbody tr:hover{background:var(--lagune-soft)}.rg-page td.rg-n,.rg-page th.rg-n{width:52px;text-align:center;font-weight:700;color:var(--muted);border-right:2px solid #D98880;font-variant-numeric:tabular-nums}.rg-page .rg-nb{text-align:right;font-variant-numeric:tabular-nums}.rg-da{white-space:nowrap}
+.rg-lk{all:unset;cursor:pointer;font-weight:600;color:var(--lagune)}.rg-lk:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
+.rg-tel{display:none}.rg-car{display:flex;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:0;color:var(--fg);cursor:pointer;font:inherit}.rg-car:last-child{border-bottom:0}.rg-car .rg-n{flex:none;width:44px;padding:14px 0;text-align:center;font-weight:700;color:var(--muted);border-right:2px solid #D98880}.rg-cc{padding:12px 14px;min-width:0;display:grid;gap:2px}.rg-cc b{font-size:1.02rem;line-height:1.3;overflow-wrap:anywhere}.rg-cc small{color:var(--lagune);font-weight:700;font-size:.86rem}.rg-l{font-size:.9rem;overflow-wrap:anywhere}.rg-l i{font-style:normal;color:var(--muted)}.rg-l i:after{content:" :"}
+.rg-vide{display:grid;gap:4px;place-items:center;text-align:center;padding:36px 18px;border:1px dashed var(--line);border-radius:6px;background:var(--surface)}.rg-vide span{color:var(--muted)}
+.rg-f>header{border-top:6px solid var(--c)}.rg-f header small,.rg-ht{display:block;color:var(--muted);font-size:.88rem;font-weight:400}.rg-f h3{overflow-wrap:anywhere}
+.rg-f dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.rg-f dl h4{grid-column:1/-1;margin:8px 0 0;padding-bottom:5px;border-bottom:1px solid var(--line);color:var(--lagune);font-size:1rem}.rg-f dl h4:first-child{margin-top:0}.rg-f dt{font-size:.86rem;color:var(--muted)}.rg-f dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.rg-lg{grid-column:1/-1}.rg-man{margin:16px 0 0;padding:10px 12px;border-radius:6px;background:var(--ocre-soft);text-align:left;font-size:.92rem}.rg-g{margin-right:auto}
+.rg-form footer,.rg-f footer{position:sticky;bottom:0;background:var(--surface);z-index:1}.rg-form textarea{field-sizing:content;min-height:5.4em;max-height:50vh}.rg-form #rgO{min-height:3.4em}.rg-form [disabled]{background:var(--surface2);color:var(--fg);opacity:1}.rg-part{margin:8px 0 0!important;padding-bottom:5px;border-bottom:1px solid var(--line);color:var(--lagune)}
+.rg-form fieldset{border:0;margin:0;padding:0;min-width:0}.rg-form legend,.rg-ch>summary{font-weight:600;padding:0;margin-bottom:8px}.rg-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.rg-mods legend{grid-column:1/-1}.rg-mods label{position:relative;cursor:pointer}.rg-mods input,.rg-cs input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}.rg-mods span{display:block;height:100%;padding:11px 13px;border:2px solid var(--line);border-radius:8px}.rg-mods small{display:block;color:var(--muted);line-height:1.35}.rg-mods input:checked+span{border-color:var(--lagune);background:var(--lagune-soft)}.rg-mods input:focus-visible+span,.rg-cs input:focus-visible+span{outline:3px solid var(--ocre);outline-offset:2px}
+.rg-cs label{position:relative;display:inline-block;margin-right:7px}.rg-cs span{display:block;width:44px;height:44px;border-radius:50%;border:3px solid var(--surface)}.rg-cs input:checked+span{box-shadow:0 0 0 3px var(--fg)}
+.rg-ch>summary{cursor:pointer;min-height:44px;padding:10px 0;margin:0;color:var(--lagune)}.rg-cr{display:grid;grid-template-columns:minmax(0,1fr) 150px auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rg-cr input[type=text],.rg-cr select{width:100%;min-height:44px}.rg-cho{grid-column:1/-1}.rg-tb{display:flex;gap:6px;align-items:center;font-size:.9rem;min-height:44px}.rg-mv{display:flex;gap:4px}.rg-mv button{width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer;font-size:1.05rem}.rg-mv button[disabled]{opacity:.35}#rgPlus{margin-top:10px}#rgRet .btn{margin:0 6px 6px 0}
+@media (max-width:760px){.rg-ordi{display:none}.rg-tel{display:block}.rg-et-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rg-liv{min-height:172px;padding:12px 10px 12px 24px}.rg-liv:before{width:13px}.rg-neuf{padding:10px}.rg-et{min-height:78px;padding:8px}.rg-et b{font-size:.94rem}.rg-out .rg-add{flex:1 1 100%;justify-content:center;min-height:50px}.rg-out .btn:not(.rg-add){flex:1 1 auto;justify-content:center}.rg-h{padding:16px 16px 16px 32px}.rg-f dl{grid-template-columns:minmax(0,1fr)}.rg-mods{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-cr{grid-template-columns:minmax(0,1fr) auto}.rg-cr>input[data-cl]{grid-column:1/-1}.rg-mv{grid-column:1/-1;justify-content:flex-end}}
+@media (prefers-reduced-motion:reduce){.rg-liv{transition:none}.rg-liv:hover{transform:none}}
 .ec{display:grid;gap:14px;max-width:1080px}.ec h3.ec-s{margin:4px 0 0;font-size:1.1rem}.ec-c h3.ec-s{margin:10px 0 8px}#fAct input[type=time]{border:1px solid var(--line);border-radius:4px;padding:9px 10px;min-height:44px;background:var(--surface);width:100%}.pa-plie>summary{cursor:pointer;font-weight:600;padding:12px 4px;min-height:44px;color:var(--lagune)}
 .ec-ap{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin:0}
 .ec-h{background:linear-gradient(120deg,#0F2B45,#0D5C63);color:#fff;border-radius:10px;padding:18px 20px}.ec-h>span{font-size:.85rem;color:#F2C58A;font-weight:700}.ec-h h2{font-size:clamp(1.35rem,4.5vw,1.8rem);line-height:1.2;margin:2px 0 6px;color:#fff}.ec-h p{margin:0;text-align:left}.ec-r{color:#FFD0C9}
@@ -1562,7 +1587,7 @@ function droitsBase(c){
       DB_TOUTES_VUES().filter(ok).forEach(v => (DB_VUES[v] || []).forEach(x => lire.add(x)));
       const r = role(), add = L => L.forEach(x => ecr.add(x));
       if (r === "poste") { add(["tachesmod", "actions"]); const sf = SAISIE_FONCTION[c.fonction || ""] || []; if (sf.includes("activite")) add(DB_ECR_ACT); if (sf.includes("finances")) add(DB_ECR_FIN); }
-      if (r === "commission") { add(["tachesmod", "actions"]); if (gereComm()) { add(DB_ECR_ACT); add(["attribs"]); } const cm = commDe(c); if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
+      if (r === "commission") { add(["tachesmod", "actions"]); if (gereComm()) { add(DB_ECR_ACT); add(["attribs"]); } { const mr = monModule(); if (rgEst(mr)) { lire.add(rgCol(mr)); if (gereComm()) add([rgCol(mr)]); } } const cm = commDe(c); if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
       if (r === "utilisateur") { const P = permsDe(c); if (P.includes("saisieActivites")) add(DB_ECR_ACT); if (P.includes("saisieSoutien")) add(["eleves", "seances", "evaluations", "volontaires"]); if (P.includes("saisieRencontres")) add(["binomes"]); }
       if (r !== "utilisateur" && r !== "controle" && ok("communication")) add(DB_ECR_COMM);
       if (r === "controle") lire.add("pjfin"); /* pièces justificatives : trésorier (écriture), commissaires (lecture), accès total */
@@ -4432,6 +4457,7 @@ async function retablirTache(mk, id){
   try { await Store.putDoc(x.col, d); journal("Bureau", `Tâche rétablie — ${modLabel(mk)} : « ${x.txt} ».`); toast("Tâche rétablie."); render(); } catch(e) { toast(errText(e)); }
 }
 function vModule(m){
+  { const l = rgOuvert(m); if (l) return vRgLivre(m, l); }
   const D = modDirigeants(m), EQ = role() === "commission" ? equipeDe(m) : null, J = EQ || modAffectes(m), att = attribMod(m), sv = suiviStats(m);
   const acts = M("activites").filter(a => piloteActivite(a) === m.k).sort((x, y) => dayOf(y.date).localeCompare(dayOf(x.date)));
   const sup = m.type === "Commission" ? supervision(m.l) : m.type === "Bureau exécutif" ? POLE_VP[m.poste] : (D.find(b => b.rattache) || {}).rattache;
@@ -4444,6 +4470,7 @@ function vModule(m){
     <div class="kpi nuit"><span class="lab">Tâches terminées</span><span class="val num">${sv.fait}/${sv.total}</span><span class="hint">${D.filter(b => !b.vacant).length}/${D.length} postes pourvus dans l'équipe</span></div>
     ${(() => { const P = sv.prochaine; return `<div class="kpi ocre"><span class="lab">Prochaine échéance</span><span class="val num" style="font-size:1.3rem">${P ? fmtDate(P.ech) : "—"}</span><span class="hint">${P ? esc(P.txt.slice(0, 60)) + (P.txt.length > 60 ? "…" : "") : "aucune tâche datée à venir"}</span></div>`; })()}
     <div class="kpi"><span class="lab">En retard</span><span class="val num" style="color:${sv.retard ? "var(--bad)" : "var(--ok)"}">${sv.retard}</span><span class="hint">tâches dont l'échéance est passée</span></div></div>`}
+  ${rgPanel(m)}
   ${suiviPanel(m, att)}
   ${attribPanel(m)}
   ${supervisionPanel(m)}
@@ -6358,6 +6385,7 @@ function ecTache(m, x){
   return `<article class="ec-t${x.retard ? " late" : ""}"><div><b>${esc(x.txt)}</b><span class="ec-q">${quand}${x.etat === "cours" ? " · commencée" : ""}${q.assigneA ? " · " + (q.assigneA === (monCompte() || {}).jeuneId ? "confiée à vous" : "confiée à " + esc(q.assigneNom || "")) : ""}</span></div>${ecBoutons(m, x)}</article>`;
 }
 function vEspace(m, apercu){
+  { const l = rgOuvert(m); if (l) return vRgLivre(m, l); }
   const sv = suiviStats(m), jid = (monCompte() || {}).jeuneId, gere = canTM(m), A = ecActs(m), t = today();
   const miennes = sv.L.filter(x => x.etat !== "fait" && jid && (x.a || x.t).assigneA === jid).sort((x, y) => (x.ech || "9999").localeCompare(y.ech || "9999"));
   const suite = [...miennes, ...sv.suite.filter(x => !miennes.includes(x))], T = (!gere && miennes.length ? miennes : suite).slice(0, 3);
@@ -6372,6 +6400,7 @@ function vEspace(m, apercu){
   <header class="ec-h"><span>${m.type === "Commission" ? "Commission" : "Commission de contrôle"}</span><h2>${esc(ecNom(m))}</h2>
     <p>${sv.retard ? `<b class="ec-r">${plural(sv.retard, "tâche")} en retard</b>` : "Aucun retard"} · ${sv.fait} sur ${plural(sv.total, "tâche")} terminée${sv.total > 1 ? "s" : ""}</p><div class="ec-p" role="img" aria-label="${pc} % des tâches terminées"><i style="width:${pc}%"></i></div></header>
   ${G.length ? `<h3 class="ec-s">Que voulez-vous faire ?</h3><div class="ec-gs">${G.map(geste).join("")}</div>` : ""}
+  ${rgPanel(m, true)}
   <div class="ec-c"><div>
   <h3 class="ec-s">${!gere && miennes.length ? "Vos tâches" : "À faire maintenant"}</h3>
   <div class="ec-l">${aRaconter.map(a => `<article class="ec-t"><div><b>Racontez « ${esc(a.titre || a.type)} »</b><span class="ec-q">Fait le ${fmtDate(a.date)} · il manque le compte rendu</span></div><span class="ec-b"><button type="button" class="btn primary" data-ecact="${esc(a.id)}">Raconter</button></span></article>`).join("")}
@@ -6421,6 +6450,210 @@ function ecMenu(){
   Object.entries(L).forEach(([v, [a, b]]) => { const x = document.querySelector(`nav.tabs a[data-v="${v}"] .lbl`), n = c ? a : b; if (x && x.textContent !== n) x.textContent = n; });
   document.body.classList.toggle("ec-comm", c);
 }
+/* ---------- registres des commissions (31/12/2026) ----------
+   Chaque commission tient ses registres : elle les crée, les modifie, les supprime (et les rétablit). Une collection par commission (rgCol) : les règles Firestore,
+   qui autorisent par collection, empêchent ainsi une commission de lire ou d'écrire les registres d'une autre. Rien n'est publié : un registre reste interne.
+   Documents : { genre:"reg", titre, objet, couleur, cols[] } et { genre:"ligne", reg, v:{ champ:valeur } }. Suppression = retiree:true. */
+const RG_COUL = [["Lagune", "#0D5C63"], ["Nuit", "#16324A"], ["Terre", "#8A4B0F"], ["Forêt", "#1E6B40"], ["Bordeaux", "#7A2433"], ["Violet", "#4B3B78"]];
+const RG_TYPES = [["texte", "Texte court"], ["long", "Zone de texte"], ["date", "Date"], ["heure", "Heure"], ["nombre", "Nombre"], ["choix", "Liste de choix"]];
+/* Champs : [id, libellé, type, options]. o = obligatoire, p = montré dans le tableau, s = début d'une partie de la fiche, ch = choix possibles. */
+const RG_SUITE = [["suite", "Suite à donner", "long", { s:"La suite" }], ["suiteResp", "Personne chargée de la suite", "texte"], ["suiteEch", "Échéance de la suite", "date"], ["obs", "Observations", "long"]];
+const RG_MODELES = {
+  activites:{ l:"Activités", d:"Tout ce que la commission a fait", t:"Registre des activités", c:0, cols:[["date", "Date", "date", { o:1, p:1, s:"Quand et où" }], ["hdeb", "Heure de début", "heure"], ["hfin", "Heure de fin", "heure"], ["lieu", "Lieu", "texte", { p:1 }], ["titre", "Intitulé de l'activité", "texte", { o:1, p:1, s:"L'activité" }], ["type", "Type d'activité", "texte"], ["resp", "Responsable de l'activité", "texte", { p:1 }], ["objectif", "Objectif de l'activité", "long"],
+    ["ph", "Participants : hommes", "nombre", { p:1, s:"Les participants" }], ["pf", "Participants : femmes", "nombre", { p:1 }], ["perso", "Personnalités et partenaires présents", "long"], ["derou", "Déroulement de l'activité", "long", { s:"Ce qui s'est passé" }], ["result", "Résultats obtenus", "long"], ["chif", "Résultat chiffré", "texte"], ["decis", "Décisions prises", "long"], ["moyens", "Moyens et matériel utilisés", "long"], ["diff", "Difficultés rencontrées", "long"], ...RG_SUITE] },
+  reunions:{ l:"Réunions", d:"Ordre du jour, échanges, décisions", t:"Registre des réunions", c:1, cols:[["date", "Date", "date", { o:1, p:1, s:"Quand et où" }], ["hdeb", "Heure de début", "heure"], ["hfin", "Heure de fin", "heure"], ["lieu", "Lieu", "texte", { p:1 }], ["titre", "Objet de la réunion", "texte", { o:1, p:1, s:"La réunion" }], ["type", "Type de réunion", "choix", { ch:["Ordinaire", "Extraordinaire", "Avec le bureau", "Avec une autre commission"] }], ["resp", "Président de séance", "texte", { p:1 }], ["secr", "Secrétaire de séance", "texte"],
+    ["nb", "Nombre de présents", "nombre", { p:1, s:"Les présents" }], ["pres", "Noms des présents", "long"], ["abs", "Absents et excusés", "long"], ["odj", "Ordre du jour", "long", { s:"Les échanges" }], ["derou", "Résumé des échanges", "long"], ["decis", "Décisions prises", "long"], ...RG_SUITE] },
+  presences:{ l:"Présences", d:"Une ligne par personne", t:"Registre des présences", c:3, cols:[["date", "Date", "date", { o:1, p:1 }], ["titre", "Nom et prénoms", "texte", { o:1, p:1 }], ["act", "Activité ou réunion", "texte", { p:1 }], ["qual", "Fonction ou quartier", "texte"], ["statut", "Présence", "choix", { p:1, ch:["Présent", "En retard", "Excusé", "Absent"] }], ["hdeb", "Heure d'arrivée", "heure"], ["motif", "Motif de l'absence ou du retard", "long"], ["obs", "Observations", "long"]] },
+  visites:{ l:"Visites et rencontres", d:"Personnes reçues, institutions vues", t:"Registre des visites et rencontres", c:5, cols:[["date", "Date", "date", { o:1, p:1, s:"Quand et où" }], ["hdeb", "Heure", "heure"], ["lieu", "Lieu", "texte", { p:1 }], ["type", "Sens de la visite", "choix", { p:1, ch:["Visite reçue", "Visite rendue", "Rencontre en ligne"] }], ["titre", "Personne ou institution", "texte", { o:1, p:1, s:"La rencontre" }], ["qual", "Fonction ou qualité", "texte"], ["resp", "Représentants de la commission", "texte"], ["motif", "Motif de la rencontre", "long"], ["derou", "Points abordés", "long"], ["decis", "Engagements pris", "long"], ...RG_SUITE] },
+  courrier:{ l:"Courrier", d:"Lettres reçues et envoyées", t:"Registre du courrier", c:4, cols:[["date", "Date", "date", { o:1, p:1, s:"Le courrier" }], ["type", "Sens", "choix", { p:1, ch:["Reçu", "Envoyé"] }], ["ref", "Référence", "texte"], ["titre", "Objet", "texte", { o:1, p:1 }], ["exp", "Expéditeur", "texte", { p:1 }], ["dest", "Destinataire", "texte", { p:1 }], ["derou", "Contenu en résumé", "long"], ["statut", "État", "choix", { ch:["À traiter", "En cours", "Traité"] }], ...RG_SUITE] },
+  materiel:{ l:"Matériel", d:"Entrées, sorties, retours", t:"Registre du matériel", c:2, cols:[["date", "Date", "date", { o:1, p:1, s:"Le matériel" }], ["titre", "Matériel", "texte", { o:1, p:1 }], ["type", "Mouvement", "choix", { p:1, ch:["Entrée", "Sortie", "Retour"] }], ["qte", "Quantité", "nombre", { p:1 }], ["etat", "État", "choix", { ch:["Neuf", "Bon", "Usé", "En panne"] }], ["orig", "Provenance", "texte"], ["remis", "Remis à", "texte", { p:1, s:"La remise" }], ["motif", "Usage prévu", "long"], ["retP", "Retour prévu le", "date"], ["retL", "Rendu le", "date"], ["obs", "Observations", "long"]] },
+  libre:{ l:"Registre vierge", d:"À composer vous-même", t:"", c:0, cols:[["date", "Date", "date", { o:1, p:1 }], ["titre", "Libellé", "texte", { o:1, p:1 }], ["lieu", "Lieu", "texte", { p:1 }], ["resp", "Responsable", "texte", { p:1 }], ["derou", "Description", "long"], ["result", "Résultats", "long"], ["suite", "Suite à donner", "long"], ["obs", "Observations", "long"]] }
+};
+const rgCols = k => RG_MODELES[k].cols.map(([id, l, ty, o]) => ({ id, l, ty, ...(o || {}) }));
+const rgEst = m => !!m && (m.type === "Commission" || m.type === "Organe de contrôle");
+const rgCol = m => "reg-" + tmSlug(m.k);
+MODULES.filter(rgEst).forEach(m => { S.mod[rgCol(m)] = new Map(); });
+const rgVoit = m => rgEst(m) && (accesTotal(monCompte()) || (role() === "commission" && (monModule() || {}).k === m.k));
+const rgGere = m => rgVoit(m) && S.canWrite && (accesTotal(monCompte()) || gereComm());
+const rgPret = m => S.mode !== "db" || !!(S.modLoaded && S.modLoaded[rgCol(m)]);
+const RG_ACT = "REG-ACT"; /* registre des activités : présent d'office, il reprend les activités déjà enregistrées sur le site */
+function rgRegs(m){
+  if (!rgPret(m)) return []; const L = M(rgCol(m)).filter(d => d.genre === "reg");
+  if (!L.some(r => r.id === RG_ACT)) L.push({ id:RG_ACT, genre:"reg", titre:RG_MODELES.activites.t, objet:"Toutes les activités de la commission, avec leur fiche complète.", couleur:0, cols:rgCols("activites"), cree:"" });
+  return L.sort((a, b) => (a.cree || "").localeCompare(b.cree || "") || a.id.localeCompare(b.id));
+}
+const rgReg = (m, id) => rgRegs(m).find(r => r.id === id && !r.retiree);
+const rgVis = r => (r.cols || []).filter(c => !c.ret);
+/* Champs repris d'une activité du site : ils se corrigent dans l'activité elle-même. */
+const RG_LIE = { date:a => dayOf(a.date), hdeb:a => a.heure, lieu:a => a.lieu, titre:a => a.titre || a.type, type:a => a.type, resp:a => a.responsable, ph:a => a.hommes, pf:a => a.femmes, derou:a => a.compteRendu, chif:a => a.quantite ? `${a.quantite} ${a.unite || ""}`.trim() : "", decis:a => a.decisions };
+const rgPlein = v => v !== undefined && v !== null && String(v).trim() !== "";
+function rgLignes(m, r){
+  let L = M(rgCol(m)).filter(d => d.genre === "ligne" && d.reg === r.id).map(d => ({ ...d, v:{ ...d.v } }));
+  if (r.id === RG_ACT) { const C = new Map(L.filter(d => d.act).map(d => [d.act, d])); const S1 = new Set();
+    const non = typeof actNonRetenues === "function" ? actNonRetenues() : new Set(); non.forEach(i => S1.add(i)); /* annonces en attente de validation ou archivées : pas encore des activités faites */
+    const A = ecActs(m).filter(a => dayOf(a.date) <= today() && !non.has(a.id)).map(a => { S1.add(a.id); const c = C.get(a.id), v = { ...(c ? c.v : {}) }, lies = []; Object.entries(RG_LIE).forEach(([k, f]) => { const x = f(a); if (rgPlein(x)) { v[k] = x; lies.push(k); } }); return { ...(c || {}), id:"A-" + a.id, act:a.id, site:true, lies, v, cree:dayOf(a.date), retiree:false }; });
+    L = [...A, ...L.filter(d => !d.act || !S1.has(d.act))]; }
+  /* numéro d'ordre : rang d'inscription, lignes supprimées comprises, pour qu'il ne change pas après une suppression */
+  L.sort((a, b) => (a.cree || "").localeCompare(b.cree || "") || a.id.localeCompare(b.id)).forEach((x, i) => { x.n = i + 1; });
+  return L;
+}
+const rgDateCol = r => rgVis(r).find(c => c.ty === "date"), rgTitreCol = r => rgVis(r).find(c => c.id === "titre") || rgVis(r).find(c => c.ty === "texte") || rgVis(r).find(c => c.ty !== "date") || rgVis(r)[0];
+const rgVal = (c, v) => !rgPlein(v) ? "" : c.ty === "date" ? fmtDate(v) : c.ty === "heure" ? String(v).replace(":", "h") : String(v);
+const rgTri = r => { const c = rgDateCol(r); return (a, b) => String((c && b.v[c.id]) || "").localeCompare(String((c && a.v[c.id]) || "")) || b.n - a.n; };
+const rgC = r => (RG_COUL[r.couleur] || RG_COUL[0])[1];
+const rgNb = n => n ? plural(n, "inscription") : "Aucune inscription";
+const rgBtn = (a, m, l, x = "", cls = "") => `<button type="button" class="btn ${cls}" data-rga="${a}" data-rgm="${esc(m.k)}" ${x}>${l}</button>`;
+
+/* Les registres dans le module de la commission et dans son écran d'accueil */
+function rgPanel(m, simple){
+  if (!rgVoit(m)) return ""; const R = rgRegs(m), V = R.filter(r => !r.retiree), X = R.filter(r => r.retiree), g = rgGere(m);
+  const carte = r => { const L = rgLignes(m, r).filter(x => !x.retiree).sort(rgTri(r)), c = rgDateCol(r), d = L[0] && c && L[0].v[c.id];
+    return `<button type="button" class="rg-liv" style="--c:${rgC(r)}" data-rga="open" data-rgm="${esc(m.k)}" data-rgid="${esc(r.id)}"><span class="rg-et"><b>${esc(r.titre)}</b></span><span class="rg-inf"><b>${rgNb(L.length)}</b>${d ? `Dernière : ${fmtDate(d)}` : "À ouvrir"}</span></button>`; };
+  const corps = !rgPret(m) ? `<p class="muted-p">Chargement des registres…</p>` : `<div class="rg-et-g">${V.map(carte).join("")}${g ? `<button type="button" class="rg-liv rg-neuf" data-rga="new" data-rgm="${esc(m.k)}"><i aria-hidden="true">+</i><b>Créer un registre</b></button>` : ""}</div>${!V.length && !g ? `<p class="muted-p">Aucun registre pour l'instant.</p>` : ""}
+    ${g && X.length ? `<details class="pa-plie rg-sup"><summary>Registres supprimés (${X.length})</summary>${X.map(r => `<div class="rg-sl"><span><b>${esc(r.titre)}</b><small>${esc(["Supprimé", r.majLe ? "le " + fmtDate(r.majLe.slice(0, 10)) : "", r.majPar ? "par " + r.majPar : ""].filter(Boolean).join(" "))}</small></span>${rgBtn("retab", m, "Rétablir", `data-rgid="${esc(r.id)}"`)}</div>`).join("")}</details>` : ""}`;
+  return simple ? `<div id="rgPanel"><h3 class="ec-s" style="margin-bottom:10px">Nos registres</h3>${corps}</div>` : `<div class="panel" id="rgPanel"><h3 style="margin-bottom:2px">Registres de la commission</h3><p class="sub2" style="margin:0 0 12px">Touchez un registre pour l'ouvrir. Il reste interne : seuls la commission et la direction du bureau le lisent.</p>${corps}</div>`;
+}
+
+/* Un registre ouvert */
+const rgOuvert = m => { const o = S.filters.rg; return o && o.m === m.k && o.u === S.session.id && rgVoit(m) ? rgReg(m, o.id) || null : null; };
+function rgFiltre(r, L){
+  const o = S.filters.rg || {}, q = norm1(o.q || ""), c = rgDateCol(r);
+  return L.filter(x => (!o.mois || (c && String(x.v[c.id] || "").slice(0, 7) === o.mois)) && (!q || norm1([x.n, ...rgVis(r).map(k => rgVal(k, x.v[k.id]))].join(" ")).includes(q)));
+}
+const norm1 = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function rgListe(m, r){
+  const T0 = rgLignes(m, r).filter(x => !x.retiree).sort(rgTri(r)), L = rgFiltre(r, T0), ct = rgTitreCol(r), cd = rgDateCol(r), P = rgVis(r).filter(c => c.p), K0 = P.length ? P : rgVis(r).slice(0, 5), K = [cd, ct, ...K0].filter((c, i, A) => c && A.indexOf(c) === i);
+  if (!T0.length) return `<div class="rg-vide"><b>Ce registre est vierge.</b><span>${rgGere(m) ? "Touchez « Nouvelle inscription » pour écrire la première ligne." : "Le responsable de la commission n'a encore rien inscrit."}</span></div>`;
+  if (!L.length) return `<div class="rg-vide"><b>Aucune inscription trouvée.</b><span>Changez le mot cherché ou la période.</span></div>`;
+  const ouv = x => `data-rga="fiche" data-rgm="${esc(m.k)}" data-rgid="${esc(x.id)}"`, reste = K.filter(c => c !== ct && c !== cd);
+  return `<p class="sub2 rg-cpt">${L.length === T0.length ? rgNb(L.length) : `${L.length} sur ${plural(T0.length, "inscription")}`}. Touchez une ligne pour lire la fiche complète.</p>
+  <div class="rg-page rg-ordi"><table><thead><tr><th class="rg-n">N°</th>${K.map(c => `<th${c.ty === "nombre" ? ` class="rg-nb"` : ""}>${esc(c.l)}</th>`).join("")}</tr></thead><tbody>${L.map(x => `<tr ${ouv(x)}><td class="rg-n">${x.n}</td>${K.map(c => `<td class="${c.ty === "nombre" ? "rg-nb" : c.ty === "date" ? "rg-da" : ""}">${c === ct ? `<button type="button" class="rg-lk" ${ouv(x)}>${esc(rgVal(c, x.v[c.id]) || "Sans intitulé")}</button>` : esc(rgVal(c, x.v[c.id]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="rg-page rg-tel">${L.map(x => `<button type="button" class="rg-car" ${ouv(x)}><span class="rg-n">${x.n}</span><span class="rg-cc"><small>${esc(cd ? rgVal(cd, x.v[cd.id]) || "Sans date" : "")}</small><b>${esc(rgVal(ct, x.v[ct.id]) || "Sans intitulé")}</b>${reste.filter(c => rgPlein(x.v[c.id])).map(c => `<span class="rg-l"><i>${esc(c.l)}</i> ${esc(rgVal(c, x.v[c.id]))}</span>`).join("")}</span></button>`).join("")}</div>`;
+}
+function vRgLivre(m, r){
+  const o = S.filters.rg, T = rgLignes(m, r), g = rgGere(m), cd = rgDateCol(r), X = T.filter(x => x.retiree), id = `data-rgid="${esc(r.id)}"`, ct = rgTitreCol(r);
+  const mois = cd ? [...new Set(T.filter(x => !x.retiree && x.v[cd.id]).map(x => String(x.v[cd.id]).slice(0, 7)))].sort().reverse() : [];
+  return `<section class="view rg">
+  <p style="margin:0">${rgBtn("back", m, "← Tous les registres", "", "ghost")}</p>
+  <header class="rg-h" style="--c:${rgC(r)}"><span class="rg-sur">${esc(modLabel(m.k).startsWith("Commission") ? modLabel(m.k) : "Commission " + m.l)}</span><h2>${esc(r.titre)}</h2>${r.objet ? `<p>${esc(r.objet)}</p>` : ""}</header>
+  <div class="rg-out">${g ? rgBtn("add", m, `${ICON.plus} Nouvelle inscription`, id, "primary rg-add") : ""}${canDownloadRg() ? rgBtn("pdf", m, `${ICON.pdf} PDF`, id) : ""}${g ? rgBtn("edit", m, "Modifier le registre", id) + rgBtn("del", m, "Supprimer le registre", id, "rg-sdel") : ""}</div>
+  <div class="rg-rech"><input type="search" id="rgQ" class="field" placeholder="Chercher un mot, un nom, un lieu…" aria-label="Chercher dans le registre" value="${esc(o.q || "")}">${mois.length > 1 ? `<select id="rgMois" class="field" aria-label="Période"><option value="">Toute la période</option>${mois.map(k => `<option value="${k}" ${o.mois === k ? "selected" : ""}>${esc(maj1(new Date(k + "-15T12:00:00").toLocaleDateString("fr-FR", { month:"long", year:"numeric" })))}</option>`).join("")}</select>` : ""}</div>
+  <div id="rgListe">${rgListe(m, r)}</div>
+  ${g && X.length ? `<details class="pa-plie rg-sup"><summary>Inscriptions supprimées (${X.length})</summary>${X.map(x => `<div class="rg-sl"><span><b>N° ${x.n} · ${esc(rgVal(ct, x.v[ct.id]) || "Sans intitulé")}</b><small>${esc(["Supprimée", x.majLe ? "le " + fmtDate(x.majLe.slice(0, 10)) : "", x.majPar ? "par " + x.majPar : ""].filter(Boolean).join(" "))}</small></span>${rgBtn("retabl", m, "Rétablir", `data-rgid="${esc(x.id)}"`)}</div>`).join("")}</details>` : ""}
+  </section>`;
+}
+/* Une commission édite le PDF de ses propres registres, même sans le droit général d'export. */
+const canDownloadRg = () => !!S.downloads || !window.claude;
+const rgCible = (m, id) => { const r = S.filters.rg && rgReg(m, S.filters.rg.id); return r ? { r, x:rgLignes(m, r).find(l => l.id === id) } : {}; };
+
+/* Fiche complète d'une inscription */
+function rgFiche(m, id){
+  const { r, x } = rgCible(m, id); if (!x) return; const g = rgGere(m), C = rgVis(r), ct = rgTitreCol(r), vides = C.filter(c => !rgPlein(x.v[c.id])); let s = "", out = "";
+  C.forEach(c => { if (c.s) s = c.s; if (!rgPlein(x.v[c.id])) return; if (s) { out += `<h4>${esc(s)}</h4>`; s = ""; } out += `<div class="${c.ty === "long" ? "rg-lg" : ""}"><dt>${esc(c.l)}</dt><dd>${esc(rgVal(c, x.v[c.id]))}</dd></div>`; });
+  const b = (a, l, cls = "") => rgBtn(a, m, l, `data-rgid="${esc(id)}"`, cls), act = x.site ? S.mod.activites.get(x.act) : null;
+  $("#layer").innerHTML = `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="rgFT"><div class="sheet wide rg-f" style="--c:${rgC(r)}"><header><div><small>${esc(r.titre)} · N° ${x.n}</small><h3 id="rgFT">${esc(rgVal(ct, x.v[ct.id]) || "Sans intitulé")}</h3></div></header>
+    <div class="form-body"><dl>${out}</dl>${vides.length && g ? `<p class="rg-man"><b>À compléter :</b> ${vides.map(c => esc(c.l)).join(", ")}.</p>` : ""}${x.site ? `<p class="sub2" style="margin:12px 0 0">Inscription reprise de l'activité enregistrée sur le site.${act && clipsDe(act).length ? " Ses photos et vidéos sont dans l'activité." : ""}</p>` : `<p class="sub2" style="margin:12px 0 0">${esc([x.par ? "Inscrite par " + x.par : "", x.cree ? "le " + fmtDate(x.cree.slice(0, 10)) : "", x.majPar && x.majLe !== x.cree ? `; modifiée par ${x.majPar} le ${fmtDate(x.majLe.slice(0, 10))}` : ""].filter(Boolean).join(" "))}</p>`}</div>
+    <footer>${g && !x.site ? b("ldel", "Supprimer", "danger rg-g") : ""}${canDownloadRg() ? b("lpdf", `${ICON.pdf} PDF`) : ""}${x.site && canAct("activite") ? b("act", "Ouvrir l'activité") : ""}${g ? b("ledit", x.site ? "Compléter la fiche" : "Modifier", "primary") : ""}<button type="button" class="btn" id="rgFx">Fermer</button></footer></div></div>`;
+  $("#rgFx").onclick = closeLayer; $("#rgFx").focus();
+}
+function rgChamp(c, v, ro){
+  const i = "rgv_" + c.id, a = `id="${i}" ${ro ? "disabled" : ""} ${c.o ? "required" : ""}`, x = esc(v ?? "");
+  const ctl = c.ty === "long" ? `<textarea ${a} rows="3" maxlength="8000">${x}</textarea>` : c.ty === "choix" ? `<select ${a}><option value="">Choisir</option>${[...new Set([...(c.ch || []), ...(rgPlein(v) ? [String(v)] : [])])].map(k => `<option ${k === String(v ?? "") ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>` : `<input ${a} type="${{ date:"date", heure:"time", nombre:"number" }[c.ty] || "text"}" ${c.ty === "nombre" ? `step="any" inputmode="decimal"` : c.ty === "texte" ? `maxlength="200"` : ""} value="${x}">`;
+  return (c.s ? `<h4 class="grp full rg-part">${esc(c.s)}</h4>` : "") + fld(esc(c.l) + (c.o ? " (obligatoire)" : ""), ctl, c.ty === "long" || c.id === "titre" ? "full" : "");
+}
+function rgLigneForm(m, id){
+  const r = S.filters.rg && rgReg(m, S.filters.rg.id); if (!r || !rgGere(m)) return; const x = id ? rgLignes(m, r).find(l => l.id === id) : null, C = rgVis(r), cd = rgDateCol(r); if (id && !x) return;
+  const v = x ? x.v : cd ? { [cd.id]:today() } : {}, ro = c => !!(x && x.lies && x.lies.includes(c.id));
+  sheet.peut = true; const err = sheet("fRgL", `${x ? (x.site ? "Compléter la fiche" : "Modifier l'inscription") : "Nouvelle inscription"}<small class="rg-ht">${esc(r.titre)}</small>`,
+    (x && x.site ? `<p class="full sub2" style="margin:0">Les champs grisés viennent de l'activité enregistrée sur le site. Pour les corriger, fermez cette fiche et touchez « Ouvrir l'activité ».</p>` : "") + C.map(c => rgChamp(c, v[c.id], ro(c))).join(""), "", true);
+  $("#fRgL").classList.add("rg-form"); { const p = $("#fRgL input:not([disabled]):not([type=date]):not([type=time]),#fRgL textarea:not([disabled])"); if (p && matchMedia("(min-width:861px)").matches) p.focus(); }
+  $("#fRgL").onsubmit = async ev => { ev.preventDefault();
+    const n = { ...(x ? x.v : {}) }; for (const c of C) { const el = $("#rgv_" + c.id); if (!el.disabled) { if (el.validity && el.validity.badInput) { el.focus(); return err(`« ${c.l} » n'est pas bien rempli.`); } n[c.id] = el.value.trim(); if (c.o && !n[c.id]) { el.focus(); return err(`Remplissez « ${c.l} ».`); } } }
+    if (!C.some(c => rgPlein(n[c.id]))) return err("Écrivez au moins une information.");
+    const now = new Date().toISOString(), av = x && S.mod[rgCol(m)].get(x.id), d = { ...(av || { id:x ? x.id : uid("L"), genre:"ligne", reg:r.id, cree:now, par:moi().nom, ...(x && x.act ? { act:x.act } : {}) }), v:n, majLe:now, majPar:moi().nom };
+    const b = $("#fRgLSave"), ct = rgTitreCol(r); b.disabled = true;
+    try { await Store.putDoc(rgCol(m), d); journal("Registres", `${modLabel(m.k)}, « ${r.titre} » : ${x ? "inscription modifiée" : "nouvelle inscription"}${ct && n[ct.id] ? ` (${String(n[ct.id]).slice(0, 80)})` : ""}.`); closeLayer(); render(); toast("Enregistré."); } catch(e) { b.disabled = false; err(errText(e)); } };
+}
+
+/* Créer ou modifier un registre */
+function rgRegForm(m, id){
+  if (!rgGere(m)) return; const r = id ? rgReg(m, id) : null; if (id && !r) return;
+  let mod = "reunions", C = r ? r.cols.map(c => ({ ...c })) : rgCols(mod), coul = r ? r.couleur || 0 : RG_MODELES[mod].c;
+  sheet.peut = true; const err = sheet("fRg", r ? "Modifier le registre" : "Créer un registre",
+    (r ? "" : `<fieldset class="full rg-mods"><legend>1. Quel registre voulez-vous tenir ?</legend>${Object.entries(RG_MODELES).filter(([k]) => k !== "activites" || !rgReg(m, RG_ACT)).map(([k, z]) => `<label><input type="radio" name="rgMod" value="${k}" ${k === mod ? "checked" : ""}><span><b>${esc(z.l)}</b><small>${esc(z.d)}</small></span></label>`).join("")}</fieldset>`)
+    + fld(r ? "Titre du registre" : "2. Son titre", inp("rgT", r ? r.titre : RG_MODELES[mod].t, "text", `maxlength="90"`), "full") + fld("À quoi sert-il ? (facultatif)", `<textarea id="rgO" rows="2" maxlength="300">${esc(r ? r.objet || "" : "")}</textarea>`, "full")
+    + `<fieldset class="full rg-cs"><legend>Couleur de la couverture</legend>${RG_COUL.map(([l, c], i) => `<label title="${l}"><input type="radio" name="rgCo" value="${i}" ${i === coul ? "checked" : ""} aria-label="${l}"><span style="background:${c}"></span></label>`).join("")}</fieldset>`
+    + `<details class="full rg-ch" ${r ? "open" : ""}><summary>Champs de la fiche (<span id="rgNb"></span>)</summary><p class="sub2" style="margin:0 0 10px">Ajoutez, renommez, déplacez ou retirez un champ. « Tableau » : le champ se voit aussi dans la liste.</p><div id="rgCh"></div><button type="button" class="btn" id="rgPlus">${ICON.plus} Ajouter un champ</button><div id="rgRet"></div></details>`, "", true);
+  $("#fRg").classList.add("rg-form"); $("#fRgSave").textContent = r ? "Enregistrer" : "Créer le registre";
+  const lie = c => r && r.id === RG_ACT && RG_LIE[c.id], V = () => C.filter(c => !c.ret);
+  const lire = () => C.forEach((c, i) => { const q = k => $(`[data-c${k}="${i}"]`); if (!q("l")) return; c.l = q("l").value.trim(); c.ty = q("t").value; c.p = q("p").checked ? 1 : 0; if (q("ch")) c.ch = q("ch").value.split(",").map(z => z.trim()).filter(Boolean); });
+  const dess = () => { $("#rgNb").textContent = V().length; const vi = V();
+    $("#rgCh").innerHTML = C.map((c, i) => c.ret ? "" : `<div class="rg-cr"><input type="text" data-cl="${i}" value="${esc(c.l)}" maxlength="70" placeholder="Nom du champ" aria-label="Nom du champ"><select data-ct="${i}" aria-label="Type du champ" ${lie(c) ? "disabled" : ""}>${RG_TYPES.map(([k, l]) => `<option value="${k}" ${k === c.ty ? "selected" : ""}>${l}</option>`).join("")}</select><label class="rg-tb"><input type="checkbox" data-cp="${i}" ${c.p ? "checked" : ""}> Tableau</label><span class="rg-mv"><button type="button" data-cu="${i}" aria-label="Monter ${esc(c.l)}" ${c === vi[0] ? "disabled" : ""}>↑</button><button type="button" data-cd="${i}" aria-label="Descendre ${esc(c.l)}" ${c === vi[vi.length - 1] ? "disabled" : ""}>↓</button><button type="button" data-cx="${i}" aria-label="Retirer ${esc(c.l)}">✕</button></span>${c.ty === "choix" ? `<input type="text" class="rg-cho" data-cch="${i}" value="${esc((c.ch || []).join(", "))}" placeholder="Choix séparés par des virgules" aria-label="Choix possibles">` : ""}</div>`).join("");
+    const R = C.filter(c => c.ret); $("#rgRet").innerHTML = R.length ? `<p class="sub2" style="margin:12px 0 6px">Champs retirés. Ce qui y était écrit est gardé et revient si vous les remettez.</p>${R.map(c => `<button type="button" class="btn ghost" data-cr="${C.indexOf(c)}">Remettre « ${esc(c.l)} »</button>`).join("")}` : ""; };
+  dess();
+  $("#fRg").addEventListener("change", e => { const t = e.target;
+    if (t.name === "rgMod") { const av = RG_MODELES[mod].t; mod = t.value; C = rgCols(mod); if (!val("rgT") || val("rgT") === av) $("#rgT").value = RG_MODELES[mod].t; const k = $(`[name=rgCo][value="${RG_MODELES[mod].c}"]`); if (k) k.checked = true; $(".rg-ch").open = mod === "libre"; dess(); }
+    else if (t.dataset.ct) { lire(); dess(); } });
+  $("#fRg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset, bouge = (i, s) => { let j = i + s; while (C[j] && C[j].ret) j += s; if (C[j]) [C[i], C[j]] = [C[j], C[i]]; };
+    if (b.id === "rgPlus") { lire(); C.push({ id:"c" + Math.random().toString(36).slice(2, 8), l:"", ty:"texte", neuf:true }); dess(); const z = document.querySelectorAll("[data-cl]"); z[z.length - 1].focus(); return; }
+    if (d.cu) { lire(); bouge(+d.cu, -1); dess(); } else if (d.cd) { lire(); bouge(+d.cd, 1); dess(); }
+    else if (d.cx) { lire(); if (V().length < 2) return err("Gardez au moins un champ."); const c = C[+d.cx]; if (r && !c.neuf) c.ret = true; else C.splice(+d.cx, 1); dess(); }
+    else if (d.cr) { lire(); delete C[+d.cr].ret; dess(); } });
+  $("#fRg").onsubmit = async ev => { ev.preventDefault(); lire(); const t = val("rgT");
+    if (!t) return err("Donnez un titre au registre."); if (V().some(c => !c.l)) { $(".rg-ch").open = true; return err("Un champ n'a pas de nom. Nommez-le ou retirez-le."); }
+    if (V().some(c => c.ty === "choix" && !(c.ch || []).length)) { $(".rg-ch").open = true; return err("Écrivez les choix possibles, séparés par des virgules."); }
+    if (rgRegs(m).some(z => !z.retiree && z.id !== id && norm1(z.titre) === norm1(t))) return err("Un registre porte déjà ce titre.");
+    const now = new Date().toISOString(), av = r || { id:mod === "activites" ? RG_ACT : uid("R"), genre:"reg", modele:mod, cree:mod === "activites" ? "" : now, par:moi().nom }, d = { ...av, titre:t, objet:val("rgO"), couleur:+($("[name=rgCo]:checked") || { value:0 }).value, cols:C.map(({ neuf, ...c }) => c), majLe:now, majPar:moi().nom }; delete d.retiree;
+    const b = $("#fRgSave"); b.disabled = true;
+    try { await Store.putDoc(rgCol(m), d); journal("Registres", `${modLabel(m.k)} : registre « ${t} » ${r ? "modifié" : "créé"}.`); closeLayer(); if (r) render(); else rgOuvrir(m, d.id); toast(r ? "Registre modifié." : "Registre créé."); } catch(e) { b.disabled = false; err(errText(e)); } };
+}
+async function rgEtat(m, d, ret, texte){ const n = { ...d, majLe:new Date().toISOString(), majPar:moi().nom }; if (ret) n.retiree = true; else delete n.retiree; await Store.putDoc(rgCol(m), n); journal("Registres", `${modLabel(m.k)} : ${texte}.`); }
+function rgSupprReg(m, id){
+  const r = rgReg(m, id); if (!r || !rgGere(m)) return; const n = rgLignes(m, r).filter(x => !x.retiree).length;
+  confirmBox("Supprimer ce registre ?", `<p style="margin:0"><b>${esc(r.titre)}</b> · ${rgNb(n).toLowerCase()}</p><p class="sub2" style="margin:8px 0 0">Il quitte la liste avec ses inscriptions. Vous pourrez le rétablir dans « Registres supprimés ».${r.id === RG_ACT ? " Les activités du site ne sont pas touchées." : ""}</p>`, "Supprimer", async () => { await rgEtat(m, r, true, `registre « ${r.titre} » supprimé`); rgFermer(); setTimeout(() => ecSnack("Registre supprimé.", () => rgEtat(m, r, false, `registre « ${r.titre} » rétabli`)), 60); });
+}
+function rgSupprLigne(m, id){
+  const { r, x } = rgCible(m, id); if (!x || x.site || !rgGere(m)) return; const d = S.mod[rgCol(m)].get(id), ct = rgTitreCol(r), l = rgVal(ct, x.v[ct.id]) || "N° " + x.n;
+  confirmBox("Supprimer cette inscription ?", `<p style="margin:0"><b>N° ${x.n}</b> · ${esc(l)}</p><p class="sub2" style="margin:8px 0 0">Vous pourrez la rétablir au bas du registre.</p>`, "Supprimer", async () => { await rgEtat(m, d, true, `« ${r.titre} », inscription supprimée (${l})`); render(); setTimeout(() => ecSnack("Inscription supprimée.", () => rgEtat(m, d, false, `« ${r.titre} », inscription rétablie (${l})`)), 60); });
+}
+/* Ouvrir et fermer : le bouton « retour » du téléphone ramène aux registres. */
+function rgOuvrir(m, id){ S.filters.rg = { m:m.k, id, u:S.session.id }; try { history.pushState({ rg:1 }, "", location.href); } catch(e) {} render(); scrollTo(0, 0); }
+function rgFermer(){ if (history.state && history.state.rg) history.back(); else rgQuitter(); }
+function rgQuitter(){ if (!S.filters.rg) return; S.filters.rg = null; render(); const p = $("#rgPanel"); if (p) p.scrollIntoView({ block:"start" }); }
+window.addEventListener("popstate", e => { if (S.filters.rg && !(e.state && e.state.rg)) { closeLayer(); rgQuitter(); } });
+document.addEventListener("click", e => { if (S.filters.rg && e.target.closest && e.target.closest("nav.tabs a,[data-go],[data-mod],#v2bar a,#v2bar button[data-v]")) { S.filters.rg = null; render(); } }, true);
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-rga]"); if (!t || !S.session) return; const m = MODK[t.dataset.rgm], a = t.dataset.rga, id = t.dataset.rgid; if (!m || !rgVoit(m)) return;
+  if (a === "open") rgOuvrir(m, id); else if (a === "back") rgFermer(); else if (a === "new") rgRegForm(m); else if (a === "edit") rgRegForm(m, id); else if (a === "del") rgSupprReg(m, id);
+  else if (a === "add") rgLigneForm(m); else if (a === "fiche") rgFiche(m, id); else if (a === "ledit") rgLigneForm(m, id); else if (a === "ldel") rgSupprLigne(m, id);
+  else if (a === "act") openActivite(id.slice(2), { simple:true }); else if (a === "pdf") rgPDF(m); else if (a === "lpdf") rgPDF(m, id);
+  else if ((a === "retab" || a === "retabl") && rgGere(m)) { t.disabled = true; const d = S.mod[rgCol(m)].get(id); if (d) rgEtat(m, d, false, a === "retab" ? `registre « ${d.titre} » rétabli` : "inscription rétablie").then(() => { render(); toast("Rétabli."); }).catch(x => { t.disabled = false; toast(errText(x)); }); } });
+const rgRefaire = () => { const o = S.filters.rg, m = o && MODK[o.m], r = m && rgReg(m, o.id), z = $("#rgListe"); if (r && z) z.innerHTML = rgListe(m, r); };
+document.addEventListener("input", e => { if (e.target.id === "rgQ" && S.filters.rg) { S.filters.rg.q = e.target.value; rgRefaire(); } });
+document.addEventListener("change", e => { if (e.target.id === "rgMois" && S.filters.rg) { S.filters.rg.mois = e.target.value; rgRefaire(); } });
+
+/* PDF : le registre entier (ou la sélection affichée), ou une seule fiche. Tableau récapitulatif, fiches complètes, signatures. */
+async function rgPDF(m, id){
+  const r = S.filters.rg && rgReg(m, S.filters.rg.id); if (!r) return; const T = rgLignes(m, r).filter(x => !x.retiree), L = (id ? T.filter(x => x.id === id) : rgFiltre(r, T)).sort((a, b) => a.n - b.n), prog = progress(r.titre);
+  try {
+    const jsPDF = await loadPDF(), doc = new jsPDF({ unit:"mm", format:"a4" }), W = 210, H = 297, MG = 14, INK = [19, 37, 43], MUTED = [91, 110, 114], LINE = [205, 216, 218], h = rgC(r), COL = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const pr = s => String(s ?? "").replace(/[\u202f\u00a0\u2009]/g, " ").replace(/\u2192/g, "->").replace(/[^\u0000-\u00ff\u0152\u0153\u0178\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac]/g, "");
+    const txt = (s, x, y, o = {}) => { doc.setFont("helvetica", o.b ? "bold" : "normal"); doc.setFontSize(o.s || 10); doc.setTextColor(...(o.c || INK)); doc.text(pr(s), x, y, o.w ? { maxWidth:o.w } : undefined); };
+    const C = rgVis(r), P = C.filter(c => c.p), ct = rgTitreCol(r), cd = rgDateCol(r), K = [cd, ct, ...(P.length ? P : C.slice(0, 5))].filter((c, i, A) => c && A.indexOf(c) === i), village = S.config.village || "Assomlan", comm = /^Commission/.test(modLabel(m.k)) ? modLabel(m.k) : "Commission " + m.l;
+    doc.setFillColor(...COL); doc.rect(0, 0, W, 38, "F"); doc.setFillColor(230, 160, 74); doc.rect(0, 38, W, 1.2, "F"); await logoPdf(doc, W - MG - 28, 5, 28);
+    txt(`Jeunesse ${de(village)}${village}`, MG, 11, { s:9.5, c:[232, 238, 240] }); doc.setFont("helvetica", "bold"); doc.setFontSize(17); const tl = doc.splitTextToSize(pr(r.titre), W - 2 * MG - 34).slice(0, 2);
+    doc.setTextColor(255, 255, 255); doc.text(tl, MG, 19); txt(comm, MG, tl.length > 1 ? 33 : 27, { s:10.5, c:[232, 238, 240] });
+    txt(`Édité le ${new Date().toLocaleDateString("fr-FR")} par ${S.session.nom} · ${rgNb(L.length)}`, MG, 46, { s:9, c:MUTED }); let y = 52;
+    const base = { margin:{ left:MG, right:MG, top:16, bottom:18 }, theme:"grid", styles:{ font:"helvetica", fontSize:9, cellPadding:2, textColor:INK, lineColor:LINE, lineWidth:0.15, valign:"top", overflow:"linebreak" }, headStyles:{ fillColor:COL, textColor:255, fontStyle:"bold" } };
+    if (!id) { doc.autoTable({ ...base, startY:y, head:[["N°", ...K.map(c => pr(c.l))]], body:L.length ? L.map(x => [String(x.n), ...K.map(c => pr(rgVal(c, x.v[c.id])))]) : [["", "Aucune inscription."]], styles:{ ...base.styles, fontSize:8.2 }, alternateRowStyles:{ fillColor:[247, 249, 249] }, columnStyles:{ 0:{ cellWidth:11, halign:"center" } } }); y = doc.lastAutoTable.finalY + 10; }
+    for (const x of L) { const F = C.filter(c => rgPlein(x.v[c.id])); if (!id && !F.some(c => !K.includes(c))) continue; if (y > H - 55) { doc.addPage(); y = 18; }
+      doc.autoTable({ ...base, startY:y, head:[[{ content:pr(`N° ${x.n}  ·  ${rgVal(ct, x.v[ct.id]) || "Sans intitulé"}`), colSpan:2 }]], body:F.filter(c => c !== ct).map(c => [pr(c.l), pr(rgVal(c, x.v[c.id]))]), columnStyles:{ 0:{ cellWidth:48, fontStyle:"bold", textColor:MUTED, fillColor:[247, 249, 249] } } }); y = doc.lastAutoTable.finalY + 8; }
+    if (y > H - 48) { doc.addPage(); y = 20; } txt("Le responsable de la commission", MG, y + 4, { s:9.5, b:true }); txt("Vu par la direction du bureau", W / 2 + 4, y + 4, { s:9.5, b:true }); doc.setDrawColor(...LINE); doc.rect(MG, y + 7, W / 2 - MG - 4, 22); doc.rect(W / 2 + 4, y + 7, W / 2 - MG - 4, 22);
+    const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); txt(`${r.titre} · ${comm}`.slice(0, 100), MG, H - 9, { s:8, c:MUTED }); txt(`${i} / ${n}`, W - MG - 10, H - 9, { s:8, c:MUTED }); }
+    prog("Enregistrement du fichier…");
+    const ok = await saveFile(`${slugify(r.titre)}-${slugify(m.l)}${id ? "-N" + L[0].n : ""}-${today()}.pdf`, doc.output("arraybuffer"), "application/pdf"); closeLayer(); if (ok) { toast("PDF prêt."); journal("Export", `${comm} : « ${r.titre} » édité en PDF${id ? ` (inscription n° ${L[0].n})` : ""}.`); }
+  } catch(e) { closeLayer(); toast(errText(e)); }
+}
+
 function vTableauCommission(){ const m = ecModule(); return m ? vEspace(m) : `<section class="view"><div class="panel"><div class="empty-state"><h3>${esc(maComm() || "Commission")}</h3><span>Votre compte n'est rattaché à aucune commission. Adressez-vous au bureau.</span></div></div></section>`; }
 function photoHero(){ return "photos/plage-assomlan-1.jpg"; }
 function photoHeroAncienne(){ const L = photos().filter(p => p.fixe && !p.affiche); return (L.find(p => p.id === "FX-noel-11") || L.find(p => /noel-(03|07|09|10|12)/.test(p.f || "")) || L[0] || {}).src || ""; }
@@ -9721,7 +9954,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261231120000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261231150000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
