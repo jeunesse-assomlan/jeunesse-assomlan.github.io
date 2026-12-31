@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espaces d'échange — Jeunesse d'Assomlan</title>
+<meta name="description" content="Les espaces de travail des commissions et de tous les jeunes d'Assomlan recensés.">
+<link rel="icon" type="image/png" sizes="64x64" href="logo/logo-64.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{--lagune:#0D5C63;--nuit:#0F2B45;--ocre:#E6A04A;--bg:#EEF3F2;--card:#fff;--soft:#F1F5F5;--fg:#13252B;--mut:#56676C;--line:#D3DEDD;--moi:#D7ECEE;--bad:#A3261A;--lien:#0D5C63;--hi:#FCEBD3}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1E26;--card:#16303B;--soft:#1D3A46;--fg:#EAF2F1;--mut:#A8BBBF;--line:#2A4652;--moi:#1B4A52;--bad:#FF9C8F;--lien:#8FD6DC;--hi:#4A3A1E}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Source Sans 3",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--ocre);outline-offset:1px}
+.bt{background:var(--lagune);color:#fff;font-weight:700;border-radius:4px;padding:8px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}.bt:disabled{opacity:.55}.bt.l{background:none;color:var(--fg);border:1px solid var(--line)}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+.top{flex:none;display:flex;align-items:center;gap:8px;background:var(--nuit);color:#fff;padding:8px 10px;min-height:60px;position:relative}
+.top .ti{flex:1;text-align:left;padding:0 4px;min-height:44px}.top .ti b{display:block;font:700 17px/1.25 Roboto,system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top .ti span{display:block;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;padding:0;text-decoration:none;color:inherit}.ib svg{width:22px;height:22px}
+.tabs{flex:none;display:flex;background:var(--card);border-bottom:1px solid var(--line)}.tabs button{flex:1;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;padding:0 4px;font-size:15px}.tabs button[aria-selected=true]{color:var(--fg);border-color:var(--lagune)}
+.suj{flex:none;display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none}.suj button{flex:none;min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:20px;font-weight:600;font-size:14.5px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suj button[aria-pressed=true]{background:var(--lagune);border-color:var(--lagune);color:#fff}
+.epi{flex:none;background:var(--hi);padding:8px 14px;font-size:14.5px;text-align:left;width:100%;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.corps{flex:1;overflow-y:auto;min-height:0;padding:12px max(10px,calc((100% - 860px)/2)) 14px;display:flex;flex-direction:column;gap:5px}
+.jour{align-self:center;background:var(--card);color:var(--mut);font-size:13px;font-weight:600;padding:3px 12px;border-radius:8px;margin:10px 0 4px}.nouv{align-self:stretch;text-align:center;color:var(--bad);font-weight:700;font-size:13.5px;border-bottom:2px solid currentColor;margin:8px 0}
+.bul{align-self:flex-start;max-width:min(86%,600px);background:var(--card);border-radius:10px 10px 10px 3px;padding:7px 11px 5px;box-shadow:0 1px 1px rgba(0,0,0,.1)}.bul.moi{align-self:flex-end;background:var(--moi);border-radius:10px 10px 3px 10px}.bul.vise{outline:3px solid var(--ocre)}
+.bul .au{font:700 13.5px Roboto,system-ui;color:var(--lien)}.bul .su{font-size:12.5px;color:var(--mut)}.bul p{margin:0;white-space:pre-line;overflow-wrap:anywhere}.bul p a{color:var(--lien)}.bul mark{background:none;color:var(--lien);font-weight:700}
+.bul .ft{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--mut)}.bul .ft button{min-height:32px;min-width:40px;padding:0 6px;color:var(--mut);font-size:18px;line-height:1;margin-right:-6px}
+.cit{display:block;width:100%;text-align:left;border-left:4px solid var(--lagune);background:var(--soft);border-radius:4px;padding:4px 8px;margin:3px 0 5px;font-size:14px;min-height:36px;overflow:hidden}.cit b{display:block}.cit span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rea{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.rea button{min-height:32px;padding:0 9px;border:1px solid var(--line);border-radius:16px;font-size:14px;background:var(--card)}.rea button[aria-pressed=true]{border-color:var(--lagune);font-weight:700}
+.pjs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.pjs .im{padding:0;border-radius:8px;overflow:hidden;min-height:0;background:var(--soft)}.pjs .im img{display:block;width:180px;height:140px;object-fit:cover}.fic{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--card);width:100%}.fic i{flex:none;font:700 12px Roboto,system-ui;background:var(--nuit);color:#fff;border-radius:4px;padding:8px 6px;min-width:44px;text-align:center}.fic b{display:block;overflow-wrap:anywhere;line-height:1.25}.fic small{color:var(--mut)}
+audio{width:260px;max-width:100%;height:44px}
+.son b{display:block;margin-bottom:4px}.son button{display:block;position:relative;width:100%;min-width:220px;text-align:left;border:1px solid var(--line);border-radius:6px;margin:5px 0;padding:8px 10px;overflow:hidden;background:var(--card)}.son button i{position:absolute;inset:0 auto 0 0;background:var(--lagune);opacity:.18}.son button span{position:relative;display:flex;justify-content:space-between;gap:10px}.son button[aria-pressed=true]{border:2px solid var(--lagune);font-weight:700}
+.comp{flex:none;background:var(--soft);border-top:1px solid var(--line);padding:8px max(8px,calc((100% - 860px)/2)) calc(8px + env(safe-area-inset-bottom));position:relative}.comp .li{display:flex;gap:6px;align-items:flex-end}
+.comp textarea{flex:1;min-height:46px;max-height:150px;resize:none;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:11px 16px;line-height:1.35}.rond{flex:none;width:46px;height:46px;border-radius:50%;background:var(--lagune);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0}.rond svg{width:22px;height:22px}.rond.rec{background:var(--bad)}.rond:disabled{opacity:.5}
+.ctx{display:flex;align-items:center;gap:8px;border-left:4px solid var(--lagune);background:var(--card);padding:4px 4px 4px 10px;margin-bottom:6px;border-radius:4px;font-size:14.5px}.ctx span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.att div{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding-left:8px;font-size:14px;max-width:100%}.att div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.att img{width:40px;height:40px;object-fit:cover;border-radius:4px}
+.ment{position:absolute;left:max(8px,calc((100% - 860px)/2));right:max(8px,calc((100% - 860px)/2));bottom:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;max-height:230px;overflow:auto;box-shadow:0 -6px 20px rgba(0,0,0,.14);z-index:5}.ment button{display:block;width:100%;text-align:left;padding:6px 14px;border-bottom:1px solid var(--line)}
+.err{color:var(--bad);font-weight:600;margin:0 0 6px;font-size:14.5px}.note{color:var(--mut);font-size:14.5px}
+.vide{margin:auto;text-align:center;color:var(--mut);max-width:380px;padding:20px}.vide b{display:block;color:var(--fg);font:700 18px Roboto,system-ui;margin-bottom:6px}
+.vo{position:fixed;inset:0;background:rgba(6,18,28,.6);z-index:30;display:flex;align-items:flex-end;justify-content:center}.vo .fe{background:var(--card);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}@media(min-width:640px){.vo{align-items:center}.vo .fe{border-radius:10px}}
+.vo h2{font:700 19px Roboto,system-ui;margin:0}.vo label{display:grid;gap:4px;font-weight:600}.vo input:not([type=checkbox]),.vo textarea{border:1px solid var(--line);border-radius:4px;background:var(--card);padding:10px 12px;min-height:46px;width:100%;font-weight:400}.vo .m{display:block;width:100%;text-align:left;padding:8px 6px;border-top:1px solid var(--line);font-weight:600}.vo .m.dan{color:var(--bad)}.vo .em{display:flex;justify-content:space-between}.vo .em button{font-size:26px;width:46px;border-radius:50%;padding:0}.vo .em button[aria-pressed=true]{background:var(--moi)}.vo .bas{display:flex;gap:8px;justify-content:flex-end}
+.vimg{position:fixed;inset:0;background:#06121C;z-index:40;display:flex;flex-direction:column;color:#fff}.vimg div{display:flex;justify-content:flex-end;gap:8px;padding:8px}.vimg img,.vimg video{flex:1;min-height:0;object-fit:contain;width:100%}
+.li-m{display:flex;align-items:center;gap:12px;background:var(--card);padding:10px 12px;border-radius:6px}.av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--lagune);color:#fff;font:700 14px Roboto,system-ui;display:flex;align-items:center;justify-content:center}.li-m b{display:block;line-height:1.25}
+.car{max-width:560px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px}.car h1{font:700 22px Roboto,system-ui;margin:0 0 8px}
+@media(prefers-reduced-motion:no-preference){.corps{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="me"><div class="car"><p class="note">Chargement…</p></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="echanges.js"></script>
+</body>
+</html>

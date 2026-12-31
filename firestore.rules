@@ -210,6 +210,59 @@ service cloud.firestore {
       allow read: if ident() && moiJ() == jid;
       allow write: if ident() && moiJ() == jid && request.resource.data.keys().hasOnly(["l"]) && request.resource.data.l is list && request.resource.data.l.size() <= 200;
     }
+    /* Espaces d'échange (31/12/2026) : un par commission, lu par ses participants et la direction du bureau ; « tous » est ouvert à tout jeune recensé.
+       Un compte à accès total tient la liste des participants. Chacun signe ses messages ; personne ne change le message d'un autre. */
+    match /espaces/{eid} {
+      function esD() { return get(/databases/$(db)/documents/espaces/$(eid)).data; }
+      function esVoit(d) { return ident() && (d.ouvert == true || moiJ() in d.membres || total()); }
+      function esDans() { return esVoit(esD()); }
+      function esGere() { return total() || (ident() && moiJ() in esD().resp); }
+      function esCh() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function esMien(k) { return request.resource.data[k].diff(resource.data[k]).affectedKeys().hasOnly([moiJ()]); }
+      allow read: if total() || (ident() && (resource == null || resource.data.ouvert == true || moiJ() in resource.data.membres));
+      allow create, delete: if total();
+      allow update: if total() || (esVoit(resource.data) && esCh().hasOnly(["dernier"]) && request.resource.data.dernier.keys().hasOnly(["de","nom","texte","le"])
+        && request.resource.data.dernier.de == moiJ() && ch(request.resource.data.dernier,"nom",120) && ch(request.resource.data.dernier,"texte",140) && ch(request.resource.data.dernier,"le",40));
+      match /msgs/{mid} {
+        function msOk(d) { return d.keys().hasOnly(["de","nom","texte","le","sujet","rep","pj","sond","reac","votes","epingle","clos","retire","media"]) && d.de == moiJ() && d.texte is string && d.texte.size() <= 4000
+          && ch(d,"nom",120) && d.le is string && d.le.size() <= 40 && ch(d,"sujet",60) && ch(d,"media",10) && d.pj is list && d.pj.size() <= 6 && d.reac.size() == 0 && d.votes.size() == 0
+          && d.epingle == false && d.clos == false && d.retire == false && (d.texte.size() > 0 || d.pj.size() > 0 || d.sond != null)
+          && (d.sond == null || (d.sond.keys().hasOnly(["q","o"]) && d.sond.q is string && d.sond.q.size() <= 200 && d.sond.o is list && d.sond.o.size() >= 2 && d.sond.o.size() <= 8)); }
+        allow read: if esDans();
+        allow create: if esDans() && msOk(request.resource.data);
+        allow update: if esDans() && resource.data.retire == false && (
+          (resource.data.de == moiJ() && esCh().hasOnly(["texte","modif"]) && request.resource.data.texte is string && request.resource.data.texte.size() > 0 && request.resource.data.texte.size() <= 4000 && ch(request.resource.data,"modif",40))
+          || (resource.data.de == moiJ() && esCh().hasOnly(["clos"]) && request.resource.data.clos == true)
+          || (esCh().hasOnly(["reac"]) && esMien("reac") && (!(moiJ() in request.resource.data.reac) || (request.resource.data.reac[moiJ()] is string && request.resource.data.reac[moiJ()].size() <= 8)))
+          || (esCh().hasOnly(["votes"]) && esMien("votes") && resource.data.clos == false && resource.data.sond != null && request.resource.data.votes[moiJ()] is int && request.resource.data.votes[moiJ()] >= 0 && request.resource.data.votes[moiJ()] < resource.data.sond.o.size())
+          || (esGere() && esCh().hasOnly(["epingle"]) && request.resource.data.epingle is bool)
+          || ((resource.data.de == moiJ() || esGere()) && esCh().hasOnly(["retire","texte","pj","sond","rep","media","epingle"]) && request.resource.data.retire == true && request.resource.data.texte == "" && request.resource.data.pj.size() == 0
+            && request.resource.data.sond == null && request.resource.data.rep == null && request.resource.data.media == "" && request.resource.data.epingle == false));
+        allow delete: if false;
+      }
+      match /sujets/{sid} {
+        allow read: if esDans();
+        allow create: if esDans() && request.resource.data.keys().hasOnly(["titre","de","nom","le","clos"]) && request.resource.data.de == moiJ() && request.resource.data.titre is string && request.resource.data.titre.size() > 0
+          && request.resource.data.titre.size() <= 60 && ch(request.resource.data,"nom",120) && ch(request.resource.data,"le",40) && request.resource.data.clos == false;
+        allow update: if esDans() && (resource.data.de == moiJ() || esGere()) && esCh().hasOnly(["clos"]) && request.resource.data.clos is bool;
+        allow delete: if false;
+      }
+      match /fichiers/{fid} {
+        allow read: if esDans();
+        allow create: if esDans() && request.resource.data.keys().hasOnly(["de","data"]) && request.resource.data.de == moiJ() && request.resource.data.data is string && request.resource.data.data.size() <= 810000;
+        allow update: if false;
+        allow delete: if esDans() && (resource.data.de == moiJ() || esGere());
+      }
+      match /lus/{jid} {
+        allow read: if esDans();
+        allow write: if esDans() && moiJ() == jid && request.resource.data.keys().hasOnly(["le"]) && ch(request.resource.data,"le",40);
+      }
+      match /signales/{id} {
+        allow create: if esDans() && request.resource.data.keys().hasOnly(["msg","de","texte","par","motif","le"]) && request.resource.data.par == moiJ() && ch(request.resource.data,"msg",60) && ch(request.resource.data,"de",40)
+          && ch(request.resource.data,"texte",400) && ch(request.resource.data,"motif",300) && ch(request.resource.data,"le",40);
+        allow read, delete: if esDans() && esGere();
+      }
+    }
     /* Circuit de l'argent (27/12/2026) : le trésorier (ou son adjoint) saisit et paie, le président autorise avant toute sortie,
        le commissaire aux comptes contrôle. Rien n'est effacé ; montant, bénéficiaire et pièces déjà jointes ne changent plus. */
     function fin() { return membre() ? m().get("fin", "") : ""; }
@@ -262,8 +315,8 @@ service cloud.firestore {
     /* toutes les autres collections : lecture et écriture selon les droits du poste */
     /* (les messages et l'annuaire n'ont que leurs propres règles ci-dessus, même pour un compte à accès total) */
     match /{col}/{doc} {
-      allow read: if !(col in ["messages", "annuaire", "discussions", "blocages"]) && lit(col);
-      allow write: if !(col in ["messages", "annuaire", "discussions", "blocages", "operations", "cotisext", "pjfin", "membres", "visites"]) && ecrit(col);
+      allow read: if !(col in ["messages", "annuaire", "discussions", "blocages", "espaces"]) && lit(col);
+      allow write: if !(col in ["messages", "annuaire", "discussions", "blocages", "espaces", "operations", "cotisext", "pjfin", "membres", "visites"]) && ecrit(col);
     }
   }
 }
