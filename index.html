@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261231220000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261231230000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -6727,6 +6727,8 @@ const VH = { base:{}, t:0, mot:"", sig:"", ouv:new Set() };
 const vhCol = c => "val-" + tmSlug("C:" + c);
 COMMISSIONS.forEach(c => { S.mod[vhCol(c)] = new Map(); });
 const vhEstResp = c => !!c && c.fonction === "Responsable de commission";
+/* Commission dont ce compte est responsable. Un compte à accès total (le concepteur du site) garde son statut quand il est nommé responsable : c'est alors sa nomination au bureau qui compte. */
+const vhRespDe = c => !c || c.actif === false ? "" : vhEstResp(c) ? commDe(c) : accesTotal(c) && c.jeuneId ? canonComm(([...S.mod.bureau.values()].find(b => b.jeuneId === c.jeuneId && !b.vacant && b.instance === "Commission" && b.poste === "Responsable de commission") || {}).commission || "") : "";
 const vhActif = () => S.mode === "db" && role() === "commission" && COMMISSIONS.includes(maComm());
 const vhMiennes = () => vhActif() ? M(vhCol(maComm())).filter(p => p.auteurId === S.session.id && p.etat === "attente") : [];
 const VH_VOL = ["maj", "majLe", "majPar", "modifie", "saisiPar", "par", "parFonction"]; /* signature et date : ne comptent pas comme un changement */
@@ -6764,7 +6766,7 @@ function vhPublie(f, args){
 const vhVP = c => supervision(c) ? COMM_SUPERVISION[c] : "";
 function vhChaineCalc(){
   const C = [...S.comptes.values()].filter(c => c && c.actif !== false);
-  return Object.fromEntries(COMMISSIONS.map(k => { const poste = vhVP(k), r = C.find(c => vhEstResp(c) && commDe(c) === k), v = poste && C.find(c => accesTotal(c) && c.fonction === poste); return [k, { r:r ? r.nom : "", poste, v:v ? v.nom : "" }]; }));
+  return Object.fromEntries(COMMISSIONS.map(k => { const poste = vhVP(k), r = C.find(c => vhRespDe(c) === k), v = poste && C.find(c => accesTotal(c) && c.fonction === poste); return [k, { r:r ? r.nom : "", poste, v:v ? v.nom : "" }]; }));
 }
 /* Un compte de commission ne lit pas les comptes : les noms de sa chaîne sont recopiés dans commcfg/chaine par un compte à accès total. */
 let vhSig = "";
@@ -6782,7 +6784,7 @@ function vhVers(p){ const c = vhChef(p.comm), n = x => x && x !== "?" ? ` (${x})
   return p.niveau === "equipe" && c.r ? { ech:"resp", a:`au responsable de la commission${n(c.r)}`, par:`le responsable de la commission${n(c.r)}` } : c.poste && c.v ? { ech:"vp", a:`au ${fctAff(c.poste)}${n(c.v)}`, par:`le ${fctAff(c.poste)}${n(c.v)}` } : { ech:"president", a:"au président de la jeunesse", par:"le président de la jeunesse" }; }
 const vhMoi = () => vhVers({ comm:maComm(), niveau:vhEstResp(monCompte()) ? "resp" : "equipe" });
 function vhPeut(p){ const me = monCompte(); if (!me || !S.canWrite || p.etat !== "attente" || p.auteurId === me.id) return false; if (isPresident()) return true;
-  const e = vhVers(p).ech; return e === "resp" ? vhEstResp(me) && commDe(me) === p.comm : e === "vp" && accesTotal(me) && me.fonction === vhVP(p.comm); }
+  const e = vhVers(p).ech; return e === "resp" ? vhRespDe(me) === p.comm : e === "vp" && accesTotal(me) && me.fonction === vhVP(p.comm); }
 /* Ce qu'une proposition peut toucher : ce que le responsable de cette commission a le droit d'écrire, rien d'autre. */
 const vhPermis = comm => new Set(droitsBase({ id:"vh-controle", role:"commission", fonction:"Responsable de commission", commission:comm, actif:true, jeuneId:"" }).ecrire.filter(x => !/^val-|^public$|^photosHD$/.test(x)));
 
@@ -6914,19 +6916,21 @@ function vhCarte(p, o = {}){
 const vhBloc = (t, L, o) => L.length ? `<h3 class="vh-h">${t} (${L.length})</h3>${L.map(p => vhCarte(p, o)).join("")}` : "";
 const vhPlus = (t, L, o) => L.length ? `<details class="vh-plus" data-vho="${esc(t)}"${VH.ouv.has(t) ? " open" : ""}><summary>${t} (${L.length})</summary>${L.map(p => vhCarte(p, o)).join("")}</details>` : "";
 /* Dans la commission : à valider, envoyé, réponses reçues. */
+const VH_VIDE = `<h3 class="vh-h">À valider</h3><p class="vh-hint">Aucune opération n'attend votre réponse. Celles de vos adjoints et de vos membres s'affichent ici, avec « Valider » et « Refuser ».</p>`;
 function vhPanComm(m){
   if (S.mode !== "db" || !m || m.type !== "Commission" || !S.session) return ""; const A = vhTri(M(vhCol(m.l))), att = A.filter(p => p.etat === "attente"), id = S.session.id;
-  if (!vhActif()) return !accesTotal(monCompte()) || !att.length ? "" : `<div class="panel val-pan vh-pan">${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("En attente", att.filter(p => !vhPeut(p)))}</div>`;
+  const vide = vhRespDe(monCompte()) === m.l && !att.some(vhPeut) ? VH_VIDE : "";
+  if (!vhActif()) return !accesTotal(monCompte()) || !(att.length || vide) ? "" : `<div class="panel val-pan vh-pan">${vide}${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("En attente", att.filter(p => !vhPeut(p)))}</div>`;
   if (maComm() !== m.l) return "";
   const rep = A.filter(p => p.auteurId === id && p.rep && !p.vu), aut = att.filter(p => p.auteurId !== id && !vhPeut(p));
-  return `<div class="panel val-pan vh-pan" id="vhPan">${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("Réponses reçues", rep)}${vhBloc("Vos envois en attente", att.filter(p => p.auteurId === id))}${vhPlus("Autres envois de la commission", aut)}
+  return `<div class="panel val-pan vh-pan" id="vhPan">${vide}${vhBloc("À valider", att.filter(vhPeut))}${vhBloc("Réponses reçues", rep)}${vhBloc("Vos envois en attente", att.filter(p => p.auteurId === id))}${vhPlus("Autres envois de la commission", aut)}
     <p class="vh-hint" style="margin-top:${att.length || rep.length ? 12 : 0}px">Ce que vous enregistrez est envoyé ${esc(vhMoi().a)} et prend effet après sa validation.</p></div>`;
 }
 /* Tableau de bord des vice-présidents et du président. */
 function vhPanneau(){
   if (S.mode !== "db" || !S.session || !accesTotal(monCompte())) return ""; const pres = isPresident(), me = monCompte(), att = vhTous().filter(p => p.etat === "attente"), vp = !pres && COMMISSIONS.some(c => vhVP(c) === me.fonction);
-  const direct = att.filter(p => vhPeut(p) && (!pres || vhVers(p).ech === "president")), reste = att.filter(p => !direct.includes(p) && (pres || (vp && vhVP(p.comm) === me.fonction))); if (!pres && !vp && !direct.length) return "";
-  return `<div class="panel val-pan vh-pan" id="vhPan">${direct.length ? vhBloc("Opérations à valider", direct, { comm:true }) : `<h3 class="vh-h">Opérations à valider</h3><p class="vh-hint">Aucune opération n'attend votre réponse.</p>`}
+  const direct = att.filter(p => vhPeut(p) && (!pres || vhVers(p).ech === "president")), reste = att.filter(p => !direct.includes(p) && (pres || (vp && vhVP(p.comm) === me.fonction))); const maC = vhRespDe(me); if (!pres && !vp && !maC && !direct.length) return "";
+  return `<div class="panel val-pan vh-pan" id="vhPan">${direct.length ? vhBloc("Opérations à valider", direct, { comm:true }) : `<h3 class="vh-h">Opérations à valider</h3><p class="vh-hint">Aucune opération n'attend votre réponse.${maC ? ` Vous validez celles des adjoints et des membres de la commission ${esc(maC)} : elles s'affichent ici.` : ""}</p>`}
     ${vhPlus(pres ? "En attente chez les responsables et les vice-présidents" : "En attente chez les responsables de vos commissions", reste, { comm:true })}</div>${pres ? vhCompteRendu() : ""}`;
 }
 /* Les vice-présidents rendent compte au président : leurs réponses et leurs propres opérations, sans rien à saisir. */
@@ -7225,7 +7229,7 @@ const echNeuf = e => !!e && !!e.dernier && e.dernier.de !== monJid() && String(e
 function echListe(){ /* qui participe à chaque espace, et qui l'anime */
   const C = [...S.comptes.values()].filter(c => c && c.actif !== false && c.jeuneId), pres = C.filter(c => c.role === "president").map(c => c.jeuneId);
   return [{ id:"tous", type:"tous", titre:"Tous les jeunes", membres:[], resp:[], ouvert:true }, ...MODULES.filter(rgEst).map(m => { const eq = equipeCalc(m).map(x => x.id), comm = m.l.replace(/^Commission /, ""), poste = m.type === "Commission" ? vhVP(m.l) : "";
-    const dir = [...pres, ...C.filter(c => poste && accesTotal(c) && c.fonction === poste).map(c => c.jeuneId)], resp = m.type === "Commission" ? C.filter(c => vhEstResp(c) && commDe(c) === m.l).map(c => c.jeuneId) : eq;
+    const dir = [...pres, ...C.filter(c => poste && accesTotal(c) && c.fonction === poste).map(c => c.jeuneId)], resp = m.type === "Commission" ? C.filter(c => vhRespDe(c) === m.l).map(c => c.jeuneId) : eq;
     return { id:echId(m), type:"commission", titre:m.type === "Commission" ? "Commission " + comm : m.l, membres:[...new Set([...eq, ...resp, ...dir])].sort(), resp:[...new Set([...resp, ...dir])].sort(), ouvert:false }; })];
 }
 async function echMaj(){
@@ -10360,7 +10364,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261231220000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261231230000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
