@@ -284,7 +284,7 @@ body:has(#layer > *) #toTop{display:none}
 .diapo-thumbs button:first-child{border-color:var(--ocre);width:76px;height:56px}
 .diapo-thumbs button:hover,.diapo-thumbs button:focus-visible{transform:translateY(-2px);border-color:#fff}
 .diapo-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-.auth-brand.has-diapo .sl{padding-bottom:104px}
+.auth-brand.has-diapo .sl{padding-bottom:104px}.pic-nom a{display:inline-block;padding:6px 4px;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}.sl:not(.on) .pic-nom a{visibility:hidden}
 @media (max-width:1023px){.auth-brand.has-diapo .sl{padding-bottom:72px}.diapo-thumbs{gap:6px}.diapo-thumbs button{width:48px;height:36px}.diapo-thumbs button:first-child{width:54px;height:40px}}
 @media (max-width:420px){.diapo-thumbs button:nth-child(n+5){display:none}}
 @media (max-width:680px){.auth-brand.has-diapo{aspect-ratio:1/1}}
@@ -1700,7 +1700,7 @@ function renderAuth(){
         <a class="btn ghost" href="ma-situation.html" style="text-align:center">Vous êtes un jeune ? Voir ma situation de cotisation</a>
       </form>`;
   $("#app").innerHTML = `<section class="auth-wrap"><div class="auth-split">
-    ${DIAPO.length ? `<div class="auth-brand has-diapo" id="diapo" aria-roledescription="carrousel" aria-label="Images de la jeunesse ${esc(de(v) + v)}">${DIAPO.map((d, i) => `<figure class="sl${i === diapoIdx ? " on" : ""}" aria-hidden="${i !== diapoIdx}"><img class="amb" ${diapoAttr(i, d.mini || d.src)} alt=""><div class="pic-wrap"><img class="pic" ${diapoAttr(i, d.src)} alt="${esc(d.alt || d.t)}">${d.nom ? `<figcaption class="pic-nom"><b>${esc(d.t)}</b><span>${esc(d.s)}</span></figcaption>` : ""}</div></figure>`).join("")}
+    ${DIAPO.length ? `<div class="auth-brand has-diapo" id="diapo" aria-roledescription="carrousel" aria-label="Images de la jeunesse ${esc(de(v) + v)}">${DIAPO.map((d, i) => `<figure class="sl${i === diapoIdx ? " on" : ""}" aria-hidden="${i !== diapoIdx}"><img class="amb" ${diapoAttr(i, d.mini || d.src)} alt=""><div class="pic-wrap"><img class="pic" ${diapoAttr(i, d.src)} alt="${esc(d.alt || d.t)}">${d.nom ? `<figcaption class="pic-nom"><b>${esc(d.t)}</b><span>${esc(d.s)}</span>${d.lien ? `<a href="${esc(d.lien)}">Lire l'information</a>` : ""}</figcaption>` : ""}</div></figure>`).join("")}
       <p class="diapo-msg"><span>Une jeunesse unie, fière de ses racines,</span> <span>tournée vers l'avenir.</span></p>
       ${DIAPO.length > 1 ? `<div class="auth-ctrl"><button type="button" class="diapo-nav prev" data-diapo="prev" aria-label="Image précédente">${chev("M15 18l-6-6 6-6")}</button><div class="diapo-thumbs" id="diapoThumbs">${diapoThumbs()}</div><button type="button" class="diapo-nav next" data-diapo="next" aria-label="Image suivante">${chev("M9 18l6-6-6-6")}</button></div>` : ""}</div>`
     : `<div class="auth-brand"><div class="logo">${logo.replace('width="54" height="54"', 'width="40" height="40"')}<span>Jeunesse ${esc(de(v) + v)}</span></div>
@@ -4783,7 +4783,7 @@ const DIAPO_BASE = DIAPO.slice();
 function diapoPhotos(){ /* page de connexion (publique) : photos publiees d'abord, puis les images d'origine */
   const dt = typeof ACTU_PUB !== "undefined" ? dateImg() : null;
   const fixes = PHOTOS_FIXES.filter(p => p.accueil && !PH.masquees.has(p.id) && !PH.horsAccueil.has(p.id)).map(p => ({ act:p.act, t:p.t, s:PH.legendes[p.id] != null ? PH.legendes[p.id] || p.jour || p.s : p.s, src:p.src, mini:p.mini, pos:"50% 40%", nom:true }));
-  const L = dt ? [...diapoEvts(), ...fixes.filter((n => x => !n.has(x.act))(evtCaches())).map(x => ({ ...x, d:dt(x.act) }))].sort((a, b) => b.d.localeCompare(a.d)) : fixes; /* de l'image la plus récente à la plus ancienne (Valdez, 28/12/2026) */
+  const L = dt ? [...diapoInfos(), ...diapoEvts(), ...fixes.filter((n => x => !n.has(x.act))(evtCaches())).map(x => ({ ...x, d:dt(x.act) }))].sort((a, b) => b.d.localeCompare(a.d)) : fixes; /* de l'image la plus récente à la plus ancienne (Valdez, 28/12/2026) */
   const cle = () => DIAPO.map(d => d.src + d.s).join("|"), avant = cle(); DIAPO.length = 0; DIAPO.push(...L, ...DIAPO_BASE); if (diapoIdx >= DIAPO.length) diapoIdx = 0;
   return avant !== cle();
 }
@@ -7107,13 +7107,13 @@ async function chargerActuPub(){
     if (diapoPhotos() && !su && (!lg || !lg.value)) { diapoIdx = 0; renderAuth(); } }
 }
 /* Image du diaporama pour un nouvel événement sans affiche publique : sa date et son titre, sur les couleurs de la jeunesse. */
-function imgEvt(e, av){
+function imgEvt(e, av, titre){
   const d = new Date(e.date + "T00:00:00"), L = [""];
-  String(e.titre).split(/\s+/).forEach(m => { const k = L.length - 1; if (L[k] && (L[k] + " " + m).length > 24) L.push(m); else L[k] = (L[k] + " " + m).trim(); });
+  String(e.titre).replace(/\s+([:;!?»])/g, "\u00a0$1").split(/[ \t\r\n]+/).forEach(m => { const k = L.length - 1; if (L[k] && (L[k] + " " + m).length > 24) L.push(m); else L[k] = (L[k] + " " + m).trim(); });
   if (L.length > 5) { L.length = 5; L[4] += "…"; }
   const f = 'font-family="Roboto,Arial,sans-serif" text-anchor="middle"', y = 540 - (L.length - 1) * 34;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810" viewBox="0 0 1080 810"><rect width="1080" height="810" fill="#0D5C63"/><rect width="1080" height="14" fill="#E6A04A"/>
-    <text x="540" y="100" ${f} font-size="34" font-weight="700" letter-spacing="5" fill="#F2C58A">${av ? "ÉVÉNEMENT À VENIR" : "NOUVEL ÉVÉNEMENT"}</text><text x="540" y="270" ${f} font-size="170" font-weight="800" fill="#fff">${d.getDate()}</text>
+    <text x="540" y="100" ${f} font-size="34" font-weight="700" letter-spacing="5" fill="#F2C58A">${titre ? esc(titre) : av ? "ÉVÉNEMENT À VENIR" : "NOUVEL ÉVÉNEMENT"}</text><text x="540" y="270" ${f} font-size="170" font-weight="800" fill="#fff">${d.getDate()}</text>
     <text x="540" y="335" ${f} font-size="42" font-weight="700" fill="#F2C58A">${esc(d.toLocaleDateString("fr-FR", { month:"long", year:"numeric" }).toUpperCase())}</text>
     ${L.map((l, k) => `<text x="540" y="${y + k * 68}" ${f} font-size="54" font-weight="700" fill="#fff">${esc(l)}</text>`).join("")}</svg>`);
 }
@@ -7121,6 +7121,11 @@ function imgEvt(e, av){
 const EVI = new Map(), titreCourt = t => t.length > 60 ? t.slice(0, 60).replace(/\s+\S*$/, "") + "…" : t, imgSure = d => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d || "");
 function evi(id){ if (!EVI.has(id)) EVI.set(id, firebase.firestore().doc("public/evimg-" + id).get().then(r => { const d = r.exists ? r.data().data : ""; return imgSure(d) ? d : ""; }).catch(() => { EVI.delete(id); return ""; })); return EVI.get(id); }
 const evtCaches = () => { const P = partageActu(ACTU_PUB.ann, ACTU_PUB.evt, today()); return new Set([...P.attente.filter(i => i.d < today()), ...P.archives].map(i => i.x.id)); };
+/* Informations (Valdez, 31/12/2026) : chacune défile à sa date de publication, avec sa première image (ou celle de sa vidéo), sinon une carte à son titre. */
+function diapoInfos(){
+  return infTri(ACTU_PUB.inf).map(i => { const v = [i.v, ...(i.clips || []).map(c => c.mini)].find(imgSure) || "", im = (i.images || [])[0] || "", jour = dayOf(i.le), u = v || imgEvt({ date:jour, titre:i.titre }, false, String(i.categorie || "Information").toUpperCase());
+    return { d:String(i.le), t:v || im ? titreCourt(i.titre) : i.categorie || "Information", alt:i.titre, s:"Publiée le " + new Date(jour + "T00:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }), src:u, mini:u, evi:im, inf:true, pos:"50% 50%", nom:true, lien:"informations.html#" + i.id }; });
+}
 function diapoEvts(){
   const non = evtCaches(), ev = new Map(ACTU_PUB.evt.filter(e => !non.has(e.id)).map(e => [e.id, e])), ph = ACTU_PUB.ph.filter(p => ev.has(p.act)), avec = new Set(ph.map(p => p.act));
   const quand = e => new Date(e.date + "T00:00:00").toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }) + (e.lieu ? " · " + e.lieu : "");
@@ -7133,7 +7138,7 @@ function dateImg(){ /* date d'une photo publiée avec le site : celle de l'évé
 }
 function diapoNette(){ /* image en grand de la photo affichée et de ses voisines */
   const n = DIAPO.length; [diapoIdx, (diapoIdx + 1) % n, (diapoIdx - 1 + n) % n].forEach(i => { const d = DIAPO[i]; if (!d || !d.evi) return; const id = d.evi; d.evi = "";
-    evi(id).then(u => { if (!u) { d.evi = id; return; } d.src = u; const k = DIAPO.indexOf(d), im = k < 0 ? null : document.querySelectorAll("#diapo .sl img.pic")[k]; if (im) im.src = u; }); });
+    (d.inf ? InfoMedia.image : evi)(id).then(u => { if (!u) { d.evi = id; return; } d.src = u; const k = DIAPO.indexOf(d), im = k < 0 ? null : document.querySelectorAll("#diapo .sl img.pic")[k]; if (im) im.src = u; }); });
 }
 setInterval(() => { if (!S.session && ACTU_PUB && document.getElementById("diapo")) diapoNette(); }, 700);
 const EVI_OBS = "IntersectionObserver" in window ? new IntersectionObserver(L => L.forEach(x => { if (!x.isIntersecting) return; EVI_OBS.unobserve(x.target); evi(x.target.dataset.evi).then(u => { if (u) x.target.src = u; }); }), { rootMargin:"300px" }) : null;
