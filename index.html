@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261231110000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261231120000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -184,7 +184,7 @@ body:has(#layer > *) #toTop{display:none}
 .pa-row.late{border-left-color:var(--bad,#b3261e)}.pa-row.done{border-left-color:var(--ok,#1e7a4a);opacity:.85}
 .pa-t{display:grid;gap:3px}.pa-txt{font-weight:500}.pa-ech{display:grid;gap:2px}.pa-date{font-weight:700;font-variant-numeric:tabular-nums}.pa-date.bad{color:var(--bad,#b3261e)}
 @media (max-width:760px){.pa-row{grid-template-columns:1fr auto}.pa-ech{grid-column:1}.pa-s{grid-column:2;grid-row:1}}
-.at-head{display:grid;gap:2px;margin-bottom:8px}.at-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:start;margin-bottom:8px}.at-n{font-weight:700;color:var(--muted);padding-top:10px;text-align:right}.at-row textarea{width:100%}.at-p{display:flex;gap:6px;align-items:center;font-size:.82rem;padding-top:10px;white-space:nowrap}
+.at-head{display:grid;gap:2px;margin-bottom:8px}.at-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;align-items:start;margin-bottom:8px}.at-n{font-weight:700;color:var(--muted);padding-top:10px;text-align:right}.at-row textarea{width:100%;field-sizing:content;min-height:3.6em}.at-p{display:flex;gap:6px;align-items:center;font-size:.82rem;padding-top:10px;white-space:nowrap}
 @media (max-width:640px){.at-row{grid-template-columns:24px minmax(0,1fr)}.at-p,.at-del{grid-column:2}}
 .gp-panel{display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-left:4px solid var(--ocre,#E6A04A);background:linear-gradient(90deg,rgba(230,160,74,.10),transparent 60%)}.gp-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;color:#fff;background:linear-gradient(135deg,#E6A04A,#B86A12);flex:none}
 .vid-box{position:relative;padding-top:56.25%;border-radius:8px;overflow:hidden;background:#000}.vid-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -1562,7 +1562,7 @@ function droitsBase(c){
       DB_TOUTES_VUES().filter(ok).forEach(v => (DB_VUES[v] || []).forEach(x => lire.add(x)));
       const r = role(), add = L => L.forEach(x => ecr.add(x));
       if (r === "poste") { add(["tachesmod", "actions"]); const sf = SAISIE_FONCTION[c.fonction || ""] || []; if (sf.includes("activite")) add(DB_ECR_ACT); if (sf.includes("finances")) add(DB_ECR_FIN); }
-      if (r === "commission") { add(["tachesmod", "actions"]); if (gereComm()) add(DB_ECR_ACT); const cm = commDe(c); if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
+      if (r === "commission") { add(["tachesmod", "actions"]); if (gereComm()) { add(DB_ECR_ACT); add(["attribs"]); } const cm = commDe(c); if (cm === "Éducation et Soutien scolaire") add(DB_ECR_SOUT); if (cm === "Mentorat et Insertion") add(["binomes"]); }
       if (r === "utilisateur") { const P = permsDe(c); if (P.includes("saisieActivites")) add(DB_ECR_ACT); if (P.includes("saisieSoutien")) add(["eleves", "seances", "evaluations", "volontaires"]); if (P.includes("saisieRencontres")) add(["binomes"]); }
       if (r !== "utilisateur" && r !== "controle" && ok("communication")) add(DB_ECR_COMM);
       if (r === "controle") lire.add("pjfin"); /* pièces justificatives : trésorier (écriture), commissaires (lecture), accès total */
@@ -3868,8 +3868,8 @@ async function chargerBureau(silencieux){
 /* ---------- plan d'actions ---------- */
 const ASTAT = ["À faire", "En cours", "Réalisée"];
 const ASTAT_CHIP = { "À faire":"full", "En cours":"warn", "Réalisée":"ok" };
-const actions = () => M("actions").sort((a, b) => (a.ordre || 0) - (b.ordre || 0));
-const echeanceAction = a => a.delai == null || !S.config.installation ? "" : addDays(S.config.installation, a.delai);
+const actions = () => M("actions").filter(a => !a.retiree).sort((a, b) => (a.ordre || 0) - (b.ordre || 0));
+const echeanceAction = a => a.echFixe ? a.echFixe : a.delai == null || !S.config.installation ? "" : addDays(S.config.installation, a.delai);
 const enRetard = a => a.statut !== "Réalisée" && !!echeanceAction(a) && echeanceAction(a) < today();
 const proche = a => { const e = echeanceAction(a); return a.statut !== "Réalisée" && e && e >= today() && e <= addDays(today(), 15); };
 const etatAction = a => enRetard(a) ? "En retard" : a.statut || "À faire";
@@ -3940,18 +3940,24 @@ function burAttributions(){
   return `<p class="sub2" style="margin:0 0 12px">Source : ${ATTRIB_REF}, puis les modifications faites sur le site. ${canAttr() ? "Ouvrez une fonction pour ajouter, modifier ou supprimer une attribution." : ""}</p>` + G.map(([g, L]) => `<div class="panel"><h3>${g}</h3>${L.map(t => { const A = attrDe(t); if (!A) return ""; const md = modDe(t), o = old(t), lab = t === "__commun" ? "Dispositions communes à toutes les commissions" : titreAff(t);
     return `<details class="attr"><summary><b>${esc(lab)}</b>${t === "__commun" ? "" : `<span class="sub2">${esc(o.who)} : ${esc(attribTitulaire({ ...o, titre:t }))}</span>`}<span class="chip full" style="margin-left:auto">${A.attrib.length}</span></summary>
     ${A.mission ? `<p style="margin:6px 0 8px;font-style:italic">${esc(A.mission)}</p>` : ""}<ul style="margin:0 0 8px;padding-left:20px">${A.attrib.map(a => `<li style="margin:3px 0">${esc(a.t)}${a.prop ? ` <span class="tm-prop">à valider</span>` : ""}</li>`).join("")}</ul>
-    ${A.limite ? `<p class="attr-lim"><b>Limite de compétence.</b> ${esc(A.limite)}</p>` : ""}<p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0">${canAttr() ? `<button class="btn ghost" data-attred="${esc(t)}">Modifier les attributions</button>` : ""}${md ? `<button class="btn ghost" data-mod="${esc(md.k)}">Plan d'actions et tâches ›</button>` : ""}</p></details>`; }).join("")}</div>`).join("");
+    ${A.limite ? `<p class="attr-lim"><b>Limite de compétence.</b> ${esc(A.limite)}</p>` : ""}<p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0">${canAttrDe(t) ? `<button class="btn ghost" data-attred="${esc(t)}">Modifier les attributions</button>` : ""}${md ? `<button class="btn ghost" data-mod="${esc(md.k)}">Plan d'actions et tâches ›</button>` : ""}</p></details>`; }).join("")}</div>`).join("");
 }
+/* Réécrire ou supprimer une action du plan : le bureau, et la commission qui la pilote. */
+const gereAction = a => CAN() || (S.canWrite && !!a && gereComm() && !!monModule() && (piloteAction(a) || modDeTexte(a.porteur)) === monModule().k);
 function openActionPlan(id){
-  const a = S.mod.actions.get(id); if (!a) return;
-  sheet.peut = canPact(a); const err = sheet("fPact", "Mettre à jour une action",
-    `<div class="full"><p style="margin:0 0 4px"><b>${esc(porteurAff(a.porteur))}</b></p><p style="margin:0">${esc(a.action)}</p><p class="sub2" style="margin:6px 0 0">Échéance : ${esc(a.echeanceLib)}${echeanceAction(a) ? ` (${fmtDate(echeanceAction(a))})` : ""} · Livrable : ${esc(a.livrable)}</p></div>`
+  const a = S.mod.actions.get(id); if (!a || a.retiree) return; const g = gereAction(a), e0 = echeanceAction(a);
+  sheet.peut = canPact(a); const err = sheet("fPact", g ? "Modifier la tâche" : "Mettre à jour une action",
+    `<div class="full"><p style="margin:0 0 4px"><b>${esc(porteurAff(a.porteur))}</b></p>${g ? "" : `<p style="margin:0">${esc(a.action)}</p>`}<p class="sub2" style="margin:6px 0 0">Échéance : ${esc(a.echeanceLib)}${echeanceAction(a) ? ` (${fmtDate(echeanceAction(a))})` : ""} · Livrable : ${esc(a.livrable)}</p></div>`
+    + (g ? fld("Tâche", txa("paTxt", a.action, 2), "full") + fld("Échéance", inp("paEch", e0, "date"), "full") : "")
     + fld("Commission ou poste pilote", selPilote("paPil", piloteAction(a), CAN() ? "" : "disabled"), "full") + (CAN() || gereComm() || role() === "poste" ? fld("Confiée à", selAssigne("paAss", MODK[piloteAction(a)] || monModule(), a), "full") : "") + fld("État", sel("paStat", ASTAT, a.statut || "À faire")) + fld("Réalisée le", inp("paDate", a.realiseLe, "date", `max="${today()}"`))
-    + fld("Commentaire ou référence du livrable", txa("paCom", a.commentaire, 2), "full"));
+    + fld("Commentaire ou référence du livrable", txa("paCom", a.commentaire, 2), "full"),
+    g ? `<button type="button" class="btn danger" id="paDel" style="margin-right:auto">Supprimer la tâche</button>` : "");
+  if ($("#paDel")) $("#paDel").onclick = () => confirmBox("Supprimer cette tâche ?", `<p style="margin:0">${esc(a.action)}</p><p class="sub2" style="margin:8px 0 0">Elle disparaît du plan d'actions et du bilan. Vous pourrez la rétablir.</p>`, "Supprimer", async () => { await Store.putDoc("actions", { ...a, retiree:true, majPar:moi().nom, majLe:new Date().toISOString() }); journal("Bureau", `Action du plan supprimée — ${a.porteur} : « ${a.action} ».`); toast("Tâche supprimée."); });
   $("#fPact").onsubmit = async ev => { ev.preventDefault(); if (!canPact(a)) return;
     const stt = val("paStat"); if (stt === "Réalisée" && !val("paDate")) return err("Indiquez la date de réalisation.");
-    const d = { ...a, ...(CAN() ? { pilote:val("paPil") } : {}), ...lireAssigne("paAss"), statut:stt, realiseLe:stt === "Réalisée" ? val("paDate") : "", commentaire:val("paCom"), majPar:moi().nom, majLe:new Date().toISOString() };
-    try { await saveDoc("actions", d, "Bureau", `Plan d'actions — ${a.porteur} : « ${a.action} » ${stt === "Réalisée" ? `réalisée le ${fmtDate(d.realiseLe)}` : `passe à l'état « ${stt} »`}.`); } catch(x) { err(errText(x)); } };
+    const txt = g ? val("paTxt") : a.action, ech = g ? val("paEch") : e0; if (!txt) return err("Décrivez la tâche."); if (e0 && !ech) return err("Fixez une échéance.");
+    const d = { ...a, action:txt, ...(ech !== e0 ? { echFixe:ech, echeanceLib:"Date fixée le " + fmtDate(today()) } : {}), ...(CAN() ? { pilote:val("paPil") } : {}), ...lireAssigne("paAss"), statut:stt, realiseLe:stt === "Réalisée" ? val("paDate") : "", commentaire:val("paCom"), majPar:moi().nom, majLe:new Date().toISOString() };
+    try { await saveDoc("actions", d, "Bureau", `Plan d'actions — ${a.porteur} : « ${a.action} » ${txt !== a.action ? `devient « ${txt} », ` : ""}${ech !== e0 ? `échéance fixée au ${fmtDate(ech)}, ` : ""}${stt === "Réalisée" ? `réalisée le ${fmtDate(d.realiseLe)}` : `passe à l'état « ${stt} »`}.`); } catch(x) { err(errText(x)); } };
 }
 
 /* ---------- suivi des taches par commission, poste strategique et bureau executif ---------- */
@@ -4248,8 +4254,9 @@ function suiviPanel(m, att){
     ${!S.config.installation && X.some(x => x.a) ? `<div class="banner local"><b>Date d'installation non renseignée.</b> Les tâches du plan de la première année seront datées dès qu'elle sera saisie dans Paramètres.</div>` : ""}
     <div class="seg" role="group" aria-label="État des tâches">${etats.map(([v, l]) => `<button type="button" class="${v === st ? "on" : ""}" data-tstat="${v}" aria-pressed="${v === st}">${l} <span class="count">${X.filter(x => garde(x, v)).length}</span></button>`).join("")}</div>
     <div class="pa-tools"><div class="seg" role="group" aria-label="Classement" ${simple ? "hidden" : ""}><button type="button" class="${cal ? "on" : ""}" data-tmvue="cal" aria-pressed="${cal}">Par échéance</button><button type="button" class="${cal ? "" : "on"}" data-tmvue="attr" aria-pressed="${!cal}">Par origine</button></div>
-      ${role() === "commission" && !gereComm() ? `<span class="sub2">Vous mettez à jour les tâches qui vous sont confiées. Le responsable gère les autres.</span>` : ""}${canTM(m) ? `<button type="button" class="btn primary" data-tmadd="${esc(m.k)}">${ICON.plus} Ajouter une tâche</button>` : ""}${canAttr() && ti ? `<button type="button" class="btn ghost" data-attred="${esc(ti)}">Modifier les attributions</button>` : ""}</div>
+      ${role() === "commission" && !gereComm() ? `<span class="sub2">Vous mettez à jour les tâches qui vous sont confiées. Le responsable gère les autres.</span>` : ""}${canTM(m) ? `<button type="button" class="btn primary" data-tmadd="${esc(m.k)}">${ICON.plus} Ajouter une tâche</button>` : ""}${canAttrDe(ti) ? `<button type="button" class="btn ghost" data-attred="${esc(ti)}">Modifier les attributions</button>` : ""}</div>
     ${L.length ? `<div class="pa-list">${G.map(([k, l], i) => simple && i > (G[0][0] === "En retard" ? 1 : 0) ? `<details class="pa-plie"><summary>${esc(k)} (${l.length})</summary><div class="pa-grp">${l.map(x => suiviLigne(m, x)).join("")}</div></details>` : `<div class="pa-grp"><h4>${esc(k)} <span class="count">${l.length}</span></h4>${l.map(x => suiviLigne(m, x)).join("")}</div>`).join("")}</div>` : `<p class="muted-p">${X.length ? "Aucune tâche dans cet état." : "Aucune tâche écrite pour cette fonction."}</p>`}
+    ${supprPanel(m)}
     ${att && att.limite ? `<p class="attr-lim" style="margin-top:12px"><b>Limite de compétence.</b> ${esc(att.limite)}</p>` : ""}
     <p class="sub2" style="margin:8px 0 0">Source des attributions : ${mo && !mo.supprime ? `attributions modifiées sur le site (${esc(mo.majPar || "")})` : ATTRIB_REF}.</p></div>`;
 }
@@ -4298,7 +4305,7 @@ function openTacheMod(mk, id){
     + fld("Confiée à", selAssigne("tmAss", m, t), "full") + fld("Note (facultatif)", txa("tmNote", t.note, 2), "full")
     + (t.src === "propose" ? fld("Tâche proposée", sel("tmVal", ["À valider", "Validée"], t.validee ? "Validée" : "À valider"), "full") : ""),
     !nouv ? `<button type="button" class="btn danger" id="tmDel" style="margin-right:auto">Supprimer la tâche</button>` : "");
-  if ($("#tmDel")) $("#tmDel").onclick = () => confirmBox("Supprimer cette tâche ?", `<p style="margin:0">${esc(t.txt)}</p>${t.attrTxt ? `<p class="sub2" style="margin:8px 0 0">Elle disparaît du plan d'actions. L'attribution reste écrite ; pour la retirer aussi, utilisez « Modifier les attributions ».</p>` : ""}`, "Supprimer", async () => { await Store.putDoc("tachesmod", { ...t, retiree:true, majLe:new Date().toISOString(), majPar:moi().nom }); journal("Bureau", `Tâche supprimée — ${modLabel(mk)} : « ${t.txt} ».`); toast("Tâche supprimée."); });
+  if ($("#tmDel")) $("#tmDel").onclick = () => confirmBox("Supprimer cette tâche ?", `<p style="margin:0">${esc(t.txt)}</p>${t.attrTxt ? `<p class="sub2" style="margin:8px 0 0">${t.src === "commun" ? "Cette tâche est commune à toutes les commissions : elle disparaît pour celle-ci seulement." : "Elle disparaît du plan d'actions. L'attribution reste écrite ; pour la retirer aussi, utilisez « Modifier les attributions »."} Vous pourrez la rétablir.</p>` : ""}`, "Supprimer", async () => { await Store.putDoc("tachesmod", { ...t, retiree:true, majLe:new Date().toISOString(), majPar:moi().nom }); journal("Bureau", `Tâche supprimée — ${modLabel(mk)} : « ${t.txt} ».`); toast("Tâche supprimée."); });
   $("#fTm").onsubmit = async ev => { ev.preventDefault();
     const txt = val("tmTxt").trim(); if (!txt) return err("Décrivez la tâche.");
     const st = val("tmStat"), dt = val("tmDate"); if (dt && dt > today()) return err("La date de réalisation ne peut pas être dans le futur.");
@@ -4367,25 +4374,34 @@ const canTM = m => {
   return CAN() || ((gereComm() || role() === "poste") && !!monModule() && monModule().k === m.k);
 };
 const canAttr = () => S.canWrite && (isPresident() || moiGP() || (CAN() && delivre(monCompte())));
+/* Une commission (responsable, adjoint, Discipline et Civisme) écrit ses propres attributions ; la mission, la limite de compétence et les dispositions communes restent au bureau. */
+const canAttrDe = titre => canAttr() || (S.canWrite && gereComm() && !!monModule() && !!titre && titreMod(monModule()) === titre);
+/* Écart entre deux versions, écrit dans l'historique pour que le bureau sache ce qui a changé. */
+function ecartAttrib(av, ap){
+  const V = new Map(av.map(x => [x.id, x.t])), N = new Map(ap.map(x => [x.id, x.t])), q = L => L.map(t => `« ${t} »`).join(", ");
+  const aj = ap.filter(x => !V.has(x.id)).map(x => x.t), su = av.filter(x => !N.has(x.id)).map(x => x.t), mo = ap.filter(x => V.has(x.id) && V.get(x.id) !== x.t).map(x => `${V.get(x.id)} → ${x.t}`);
+  return [aj.length ? "ajout : " + q(aj) : "", su.length ? "suppression : " + q(su) : "", mo.length ? "modification : " + q(mo) : ""].filter(Boolean).join(" ; ");
+}
 function openAttrib(titre){
-  if (!canAttr()) return; const A = attrDe(titre); if (!A) return;
+  if (!canAttrDe(titre)) return; const A = attrDe(titre), total = canAttr(); if (!A) return;
   let items = A.attrib.map(x => ({ ...x }));
-  const ligne = (x, i) => `<div class="at-row" data-i="${i}"><span class="at-n">${i + 1}</span><textarea rows="2" maxlength="600" data-atxt="${i}" aria-label="Attribution ${i + 1}">${esc(x.t)}</textarea><label class="at-p" title="Proposition à valider par le bureau"><input type="checkbox" data-aprop="${i}" ${x.prop ? "checked" : ""}> à valider</label><button type="button" class="btn ghost at-del" data-adel="${i}" aria-label="Supprimer l'attribution ${i + 1}">Supprimer</button></div>`;
+  const ligne = (x, i) => `<div class="at-row" data-i="${i}"><span class="at-n">${i + 1}</span><textarea rows="2" maxlength="600" data-atxt="${i}" aria-label="Attribution ${i + 1}">${esc(x.t)}</textarea>${total ? `<label class="at-p" title="Proposition à valider par le bureau"><input type="checkbox" data-aprop="${i}" ${x.prop ? "checked" : ""}> à valider</label>` : `<span class="at-p">${x.prop ? "à valider" : ""}</span>`}<button type="button" class="btn ghost at-del" data-adel="${i}" aria-label="Supprimer l'attribution ${i + 1}">Supprimer</button></div>`;
+  sheet.peut = true;
   const err = sheet("fAttr", "Attributions — " + esc(titre === "__commun" ? "Dispositions communes à toutes les commissions" : titreAff(titre)),
-    (titre === "__commun" ? "" : fld("Mission", txa("atMis", A.mission, 3), "full"))
-    + `<div class="full"><div class="at-head"><b>Attributions</b><span class="sub2">Une ligne par attribution. Chacune devient une tâche du plan d'actions, avec une échéance.</span></div><div id="atList">${items.map(ligne).join("")}</div><button type="button" class="btn ghost" id="atAdd">${ICON.plus} Ajouter une attribution</button></div>`
-    + (titre === "__commun" ? "" : fld("Limite de compétence", txa("atLim", A.limite, 2), "full")),
-    ATTRIB_WORD[titre] ? `<button type="button" class="btn ghost" id="atReset" style="margin-right:auto">Revenir au texte du document</button>` : "", true);
-  const relire = () => { items = items.map((x, i) => ({ ...x, t:($(`[data-atxt="${i}"]`) || {}).value ?? x.t, prop:!!($(`[data-aprop="${i}"]`) || {}).checked })); };
+    (titre === "__commun" || !total ? "" : fld("Mission", txa("atMis", A.mission, 3), "full"))
+    + `<div class="full"><div class="at-head"><b>Attributions</b><span class="sub2">Une ligne par attribution. Chacune devient une tâche du plan d'actions, avec une échéance. Supprimer une attribution retire aussi sa tâche.</span></div><div id="atList">${items.map(ligne).join("")}</div><button type="button" class="btn ghost" id="atAdd">${ICON.plus} Ajouter une attribution</button></div>`
+    + (titre === "__commun" || !total ? "" : fld("Limite de compétence", txa("atLim", A.limite, 2), "full")),
+    total && ATTRIB_WORD[titre] ? `<button type="button" class="btn ghost" id="atReset" style="margin-right:auto">Revenir au texte du document</button>` : "", true);
+  const relire = () => { items = items.map((x, i) => ({ ...x, t:($(`[data-atxt="${i}"]`) || {}).value ?? x.t, prop:total ? !!($(`[data-aprop="${i}"]`) || {}).checked : x.prop })); };
   const redraw = () => { $("#atList").innerHTML = items.map(ligne).join(""); };
   $("#atAdd").onclick = () => { relire(); items.push({ id:uid("AT"), t:"" }); redraw(); const z = document.querySelectorAll("#atList textarea"); z[z.length - 1].focus(); };
   $("#atList").onclick = e => { const b = e.target.closest("[data-adel]"); if (!b) return; relire(); items.splice(+b.dataset.adel, 1); redraw(); };
   if ($("#atReset")) $("#atReset").onclick = () => confirmBox("Revenir au texte du document ?", `<p style="margin:0">Les modifications faites sur le site pour « ${esc(titre)} » seront remplacées par le texte du document Word.</p>`, "Revenir au document", async () => { await Store.putDoc("attribs", { id:attrSlug(titre), titre, supprime:true, majLe:new Date().toISOString(), majPar:moi().nom }); journal("Bureau", `Attributions « ${titre} » : retour au texte du document.`); });
   $("#fAttr").onsubmit = async ev => { ev.preventDefault(); relire();
     const L = items.map(x => ({ ...x, t:String(x.t || "").trim() })).filter(x => x.t); if (!L.length) return err("Gardez au moins une attribution.");
-    const d = { id:attrSlug(titre), titre, mission:$("#atMis") ? val("atMis") : "", limite:$("#atLim") ? val("atLim") : "", attrib:L.map(x => ({ id:x.id || uid("AT"), t:x.t, ...(x.prop ? { prop:true } : {}) })), majLe:new Date().toISOString(), majPar:moi().nom };
-    const av = A.attrib.length;
-    try { await saveDoc("attribs", d, "Bureau", `Attributions « ${titre} » mises à jour (${L.length} attribution${L.length > 1 ? "s" : ""}${L.length !== av ? `, contre ${av} avant` : ""}).`); } catch(x) { err(errText(x)); } };
+    const d = { id:attrSlug(titre), titre, mission:$("#atMis") ? val("atMis") : A.mission || "", limite:$("#atLim") ? val("atLim") : A.limite || "", attrib:L.map(x => ({ id:x.id || uid("AT"), t:x.t, ...(x.prop ? { prop:true } : {}) })), majLe:new Date().toISOString(), majPar:moi().nom };
+    const ec = ecartAttrib(A.attrib, d.attrib);
+    try { await saveDoc("attribs", d, "Bureau", `Attributions « ${titre} » mises à jour (${plural(L.length, "attribution")})${ec ? " ; " + ec : ""}.`); } catch(x) { err(errText(x)); } };
 }
 
 function vMonModule(){ const m = monModule(); if (!m) return `<section class="view"><div class="panel"><div class="empty-state"><h3>Aucun module</h3><span>Votre compte n'est rattaché à aucune fonction du bureau.</span></div></div></section>`; return vModule(m); }
@@ -4393,6 +4409,28 @@ setInterval(() => { const a = document.getElementById("navMonMod"); if (a) { con
 function monModule(){ const c = monCompte(); if (!c) return null; if (role() === "commission") return MODK["C:" + maComm()] || (maComm() === "Discipline et Civisme" ? MODK["O:Discipline et Civisme"] : null) || null;
   if (c.role === "admin" && c.commission && MODK["C:" + c.commission]) return MODK["C:" + c.commission];
   const f = c.role === "president" ? "Président" : c.fonction || ""; return MODULES.find(m => (m.type === "Bureau exécutif" && m.poste === f) || (m.s && (m.s.postes || []).includes(f))) || null; }
+function attribPanel(m){
+  if (m.type !== "Commission" && m.type !== "Organe de contrôle") return "";
+  const ti = titreMod(m), A = attrDe(ti); if (!A) return "";
+  return `<div class="panel" id="attribModule"><h3>Attributions de la commission</h3><ul style="margin:0 0 10px;padding-left:20px">${A.attrib.map(a => `<li style="margin:4px 0">${esc(a.t)}${a.prop ? ` <span class="tm-prop">à valider</span>` : ""}</li>`).join("")}</ul>
+    ${canAttrDe(ti) ? `<button type="button" class="btn" data-attred="${esc(ti)}">Ajouter, modifier ou supprimer une attribution</button>` : ""}</div>`;
+}
+/* Tâches et actions supprimées : gardées en base, rétablissables par qui peut les supprimer. */
+function supprimees(m){
+  const A = attrDe(titreMod(m)), C = m.type === "Commission" ? attrDe("__commun") : null, b = tmSlug(m.k);
+  const ids = new Map([...(A ? A.attrib : []).map(x => [b + "-" + x.id, x.t]), ...(C ? C.attrib : []).map(x => [b + "-C" + x.id, x.t])]);
+  return [...(canTM(m) ? M("tachesmod").filter(d => d.retiree && d.mod === m.k && (d.src === "ajout" || ids.has(d.id))).map(d => ({ col:"tachesmod", d, txt:d.txtMod || (d.src === "ajout" ? d.txt : tmPropre(ids.get(d.id))) })) : []),
+    ...M("actions").filter(a => a.retiree && (piloteAction(a) || modDeTexte(a.porteur)) === m.k && gereAction(a)).map(a => ({ col:"actions", d:a, txt:a.action }))];
+}
+function supprPanel(m){
+  const L = supprimees(m); if (!L.length) return "";
+  return `<details class="pa-plie" id="tachesSuppr"><summary>Tâches supprimées (${L.length})</summary><div class="pa-grp">${L.map(x => `<div class="pa-row"><div class="pa-t"><span class="pa-txt">${esc(x.txt)}</span><span class="sub2">${esc(["Supprimée", x.d.majLe ? "le " + fmtDate(x.d.majLe.slice(0, 10)) : "", x.d.majPar ? "par " + x.d.majPar : ""].filter(Boolean).join(" "))}</span></div><div class="pa-act" style="grid-column:-2/-1"><button type="button" class="btn ghost" data-retab="${esc(x.d.id)}" data-retabm="${esc(m.k)}">Rétablir</button></div></div>`).join("")}</div></details>`;
+}
+async function retablirTache(mk, id){
+  const m = MODK[mk], x = m && supprimees(m).find(z => z.d.id === id); if (!x) return;
+  const d = { ...x.d, majPar:moi().nom, majLe:new Date().toISOString() }; delete d.retiree;
+  try { await Store.putDoc(x.col, d); journal("Bureau", `Tâche rétablie — ${modLabel(mk)} : « ${x.txt} ».`); toast("Tâche rétablie."); render(); } catch(e) { toast(errText(e)); }
+}
 function vModule(m){
   const D = modDirigeants(m), EQ = role() === "commission" ? equipeDe(m) : null, J = EQ || modAffectes(m), att = attribMod(m), sv = suiviStats(m);
   const acts = M("activites").filter(a => piloteActivite(a) === m.k).sort((x, y) => dayOf(y.date).localeCompare(dayOf(x.date)));
@@ -4407,6 +4445,7 @@ function vModule(m){
     ${(() => { const P = sv.prochaine; return `<div class="kpi ocre"><span class="lab">Prochaine échéance</span><span class="val num" style="font-size:1.3rem">${P ? fmtDate(P.ech) : "—"}</span><span class="hint">${P ? esc(P.txt.slice(0, 60)) + (P.txt.length > 60 ? "…" : "") : "aucune tâche datée à venir"}</span></div>`; })()}
     <div class="kpi"><span class="lab">En retard</span><span class="val num" style="color:${sv.retard ? "var(--bad)" : "var(--ok)"}">${sv.retard}</span><span class="hint">tâches dont l'échéance est passée</span></div></div>`}
   ${suiviPanel(m, att)}
+  ${attribPanel(m)}
   ${supervisionPanel(m)}
   ${role() === "commission" ? "" : outilsPanel(m)}
   <div class="grid2 mod-g1">
@@ -6242,7 +6281,7 @@ function render(){
   if (S.mode === "local") b += window.claude ? `<div class="banner local"><b>Mode local.</b> Les données restent dans ce navigateur et ne sont pas partagées. Ouvrez l'application depuis claude.ai, connecté, pour des registres communs.</div>`
     : `<div class="banner local"><b>Données enregistrées dans ce navigateur.</b> Elles restent sur cet appareil. Téléchargez une sauvegarde après chaque séance (onglet Paramètres).</div>`;
   if (role() === "controle") b += `<div class="banner ro"><b>Commissaires aux comptes.</b> Vous consultez l'ensemble des états de la plateforme, y compris les finances et l'historique des opérations. Dans Finances, vous contrôlez chaque opération avec sa pièce justificative ; la saisie revient au trésorier.</div>`;
-  else if (role() === "commission") b += S.view === "tableau" || S.view === "modules" ? "" : `<div class="banner ro"><b>${niveauDe(monCompte()) === "resp" ? esc(compteFct(monCompte())) + " · " : ""}Commission ${esc(maComm())}.</b> ${gereComm() ? "Vous gérez votre commission : ses tâches, ses activités et ses comptes rendus" : "Vous consultez votre commission et mettez à jour les tâches qui vous sont confiées"}${(COMM_VUES[maComm()] || []).length ? " ; ses outils propres sont dans le menu" : ""}. Vous voyez aussi les informations générales : tableau de bord, programme et bureau. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
+  else if (role() === "commission") b += S.view === "tableau" || S.view === "modules" ? "" : `<div class="banner ro"><b>${niveauDe(monCompte()) === "resp" ? esc(compteFct(monCompte())) + " · " : ""}Commission ${esc(maComm())}.</b> ${gereComm() ? "Vous gérez votre commission : ses tâches, ses attributions, ses activités et ses comptes rendus" : "Vous consultez votre commission et mettez à jour les tâches qui vous sont confiées"}${(COMM_VUES[maComm()] || []).length ? " ; ses outils propres sont dans le menu" : ""}. Vous voyez aussi les informations générales : tableau de bord, programme et bureau. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (role() === "poste") b += `<div class="banner ro"><b>${esc(compteFct(monCompte() || {}) || "Compte du bureau")}.</b> Vous accédez aux menus communs à tous les membres et à ceux de votre fonction : ${esc(menusLib((VUES_FONCTION[(monCompte() || {}).fonction || ""]) || []) || "aucun menu propre")}. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (!isAdmin()) b += `<div class="banner ro"><b>Compte utilisateur.</b> Vous accédez aux fonctionnalités qui vous ont été attribuées : ${permsDe(monCompte()).map(p => PERM[p] ? PERM[p].l.toLowerCase() : p).join(", ") || "tableau de bord"}. Pour un accès plus large, adressez-vous au président, à un vice-président ou au secrétaire général.</div>`;
   else if (S.mode === "db" && !S.canWrite) b += `<div class="banner ro"><b>Consultation seule.</b> Votre niveau de partage sur claude.ai ne permet pas de modifier les registres : demandez au propriétaire de vous donner le niveau Contributeur ou Éditeur.</div>`;
@@ -6338,7 +6377,7 @@ function vEspace(m, apercu){
   <div class="ec-l">${aRaconter.map(a => `<article class="ec-t"><div><b>Racontez « ${esc(a.titre || a.type)} »</b><span class="ec-q">Fait le ${fmtDate(a.date)} · il manque le compte rendu</span></div><span class="ec-b"><button type="button" class="btn primary" data-ecact="${esc(a.id)}">Raconter</button></span></article>`).join("")}
   ${T.map(x => ecTache(m, x)).join("")}${!T.length && !aRaconter.length ? `<p class="ec-v">Rien à faire pour l'instant.</p>` : ""}</div>
   ${!gere && !miennes.length && role() === "commission" ? `<p class="ec-n">Aucune tâche ne vous est confiée pour l'instant. Voici celles de la commission.</p>` : ""}
-  <div class="ec-pl">${role() === "commission" ? `<button type="button" class="btn" data-go="modules">Voir toutes les tâches</button>` : `<button type="button" class="btn" data-ecfin="1">Voir toutes les tâches</button>`}${gere ? `<button type="button" class="btn" data-tmadd="${esc(m.k)}">${ICON.plus} Ajouter une tâche</button>` : ""}</div>
+  <div class="ec-pl">${role() === "commission" ? `<button type="button" class="btn" data-go="modules">Voir toutes les tâches</button>` : `<button type="button" class="btn" data-ecfin="1">Voir toutes les tâches</button>`}${gere ? `<button type="button" class="btn" data-tmadd="${esc(m.k)}">${ICON.plus} Ajouter une tâche</button>` : ""}${canAttrDe(titreMod(m)) ? `<button type="button" class="btn" data-attred="${esc(titreMod(m))}">Modifier les attributions</button>` : ""}</div>
   </div><div>
   <h3 class="ec-s">Prochains rendez-vous</h3>
   <div class="ec-l">${avenir.map(a => { const d = new Date(dayOf(a.date) + "T12:00:00"); return `<button type="button" class="ec-rdv" data-ecact="${esc(a.id)}"><span class="ec-d"><b>${d.getDate()}</b>${esc(d.toLocaleDateString("fr-FR", { month:"short" }))}</span><span><b>${esc(a.titre || a.type)}</b><small>${esc([a.heure ? a.heure.replace(":", "h") : "", a.lieu].filter(Boolean).join(" · ") || "Heure et lieu à préciser")}</small></span></button>`; }).join("") || `<p class="ec-v">Aucun rendez-vous prévu.</p>`}</div>
@@ -8809,7 +8848,7 @@ async function construireClasseur(prog, opts = {}){
       c4.getCell(3).value = S.config.installation ? isoDay(S.config.installation) : null; c4.getCell(3).numFmt = "dd/mm/yyyy"; c4.getCell(3).font = fnt({ b:true, c:C.ocre }); c4.getCell(3).border = box;
       header(pa, 5, ["N°", "Membre du bureau", "Responsable", "Action", "Échéance", "Délai (jours)", "Date limite", "État", "Livrable attendu", "Appui", "Indicateur", "En retard"]);
       PA.forEach((a, i) => { const r = 6 + i, row = pa.getRow(r), e = echeanceAction(a);
-        [a.ordre, a.porteur, responsableDe(a), a.action, a.echeanceLib, a.delai, a.delai == null ? "" : { formula:`IF($C$4="","",$C$4+F${r})`, result:e ? isoDay(e) : "" }, a.statut || "À faire", a.livrable, a.appui, a.indicateur,
+        [a.ordre, a.porteur, responsableDe(a), a.action, a.echeanceLib, a.echFixe ? "" : a.delai, a.echFixe ? isoDay(a.echFixe) : a.delai == null ? "" : { formula:`IF($C$4="","",$C$4+F${r})`, result:e ? isoDay(e) : "" }, a.statut || "À faire", a.livrable, a.appui, a.indicateur,
          { formula:`IF(AND(H${r}<>"Réalisée",G${r}<>"",G${r}<TODAY()),"Oui","Non")`, result:enRetard(a) ? "Oui" : "Non" }]
           .forEach((v, k) => { const x = row.getCell(k + 1); x.value = v; x.border = box; x.font = fnt({ b:k === 1 }); x.alignment = [1, 2, 3, 8, 9, 10].includes(k) ? left : center; });
         row.getCell(7).numFmt = "dd/mm/yyyy"; row.height = 42; });
@@ -9044,6 +9083,7 @@ document.addEventListener("click", e => {
   if (t.dataset.profacc) { openAccesProf(t.dataset.profacc); return; }
   if (t.dataset.tm) { openTacheMod(t.dataset.tmm, t.dataset.tm); return; }
   if (t.dataset.tmadd) { openTacheMod(t.dataset.tmadd, ""); return; }
+  if (t.dataset.retab) { t.disabled = true; retablirTache(t.dataset.retabm, t.dataset.retab); return; }
   if (t.dataset.attred) { openAttrib(t.dataset.attred); return; }
   if (t.dataset.tmvue) { S.filters.tmVue = t.dataset.tmvue; render(); return; }
   if (t.dataset.bfclose) { closeLayer(); return; }
@@ -9681,7 +9721,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261231110000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261231120000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
