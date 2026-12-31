@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta name="build" content="20261231103000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="fr"><head><meta name="build" content="20261231110000"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .fb-btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%}
 .jrow.fb-btn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;font-size:.88rem;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:4px}
 .jrow.fb-btn:hover,.jrow.fb-btn:focus-visible{background:rgba(13,92,99,.07);outline:2px solid transparent}
@@ -2417,6 +2417,13 @@ async function retraitBoutique(){
   await Store.putConfig({ ...S.config, boutiqueZero:true }); S.config = { ...S.config, boutiqueZero:true }; if (S.mode === "local") await Local.save();
   if (n) journal("Bureau", `Boutique en ligne et kiosque solaire retirés des tâches et des attributions (${plural(n, "fiche")}, copie gardée dans la corbeille).`); render();
 }
+async function retraitBoutiqueProg(){ /* engagements du programme de campagne, s'ils sont encore en base */
+  const E = M("engagements").filter(e => BK.test(e.libelle || ""));
+  if (E.length) { await Store.putDoc("corbeille", { id:"boutique-programme-2026-12-31", libelle:"Engagements « boutique en ligne » et « kiosque solaire », retirés le 31/12/2026", le:new Date().toISOString(), par:moi().nom, engagements:E }, true); for (const e of E) await Store.delDoc("engagements", e.id); }
+  await Store.putConfig({ ...S.config, boutiqueProgZero:true }); S.config = { ...S.config, boutiqueProgZero:true }; if (S.mode === "local") await Local.save();
+  if (E.length) { journal("Programme", `Boutique en ligne et kiosque solaire retirés du programme (${plural(E.length, "engagement")}, copie gardée dans la corbeille).`); render(); }
+}
+setInterval(() => { if (S.session && accesTotal(monCompte()) && CAN() && S.canWrite && S.config && S.config.boutiqueZero && S.config.engZero && !S.config.boutiqueProgZero && !S.bkP && (S.mode !== "db" || (S.cfgLu && S.modLoaded && S.modLoaded.engagements && S.modLoaded.corbeille))) { S.bkP = true; retraitBoutiqueProg().catch(() => { S.bkP = false; }); } }, 3000);
 setInterval(() => { if (S.session && accesTotal(monCompte()) && CAN() && S.canWrite && S.config && !S.config.boutiqueZero && !S.bkZ && S.loaded.comptes && S.loaded.jeunes && (S.mode !== "db" || (S.cfgLu && S.modLoaded && ["tachesmod", "actions", "attribs", "bureau", "corbeille"].every(k => S.modLoaded[k])))) { S.bkZ = true; retraitBoutique().catch(() => { S.bkZ = false; }); } }, 3000);
 const REUNIONS = ["Réunion du bureau", "Réunion d'une commission", "Assemblée générale", "Assemblée générale d'évaluation"];
 
@@ -2424,7 +2431,10 @@ const REUNIONS = ["Réunion du bureau", "Réunion d'une commission", "Assemblée
 const CAISSES = ["Caisse commune", "Caisse de solidarité", "Fonds de garantie", "Coopérative"];
 const COMPTES = ["Caisse (espèces)", "Compte bancaire de la jeunesse", "Mobile money"];
 const compteOf = o => o.compte || COMPTES[0];
-const CAT_R_EXPL = ["Cotisations des jeunes", "Cotisations extraordinaires", "Dons des cadres et ressortissants", "Fonds de la diaspora", "Subventions et partenaires", "Recettes d'activités (tournoi, festival…)", "Ventes de la coopérative et de la boutique en ligne", "Recettes du kiosque solaire", "Produits financiers (intérêts)", "Remboursements", "Autres recettes", "Encaissement d'une créance"];
+const CAT_R_EXPL = ["Cotisations des jeunes", "Cotisations extraordinaires", "Dons des cadres et ressortissants", "Fonds de la diaspora", "Subventions et partenaires", "Recettes d'activités (tournoi, festival…)", "Ventes de la coopérative", "Produits financiers (intérêts)", "Remboursements", "Autres recettes", "Encaissement d'une créance"];
+/* Rubriques retirées le 31/12/2026 : une opération ou un budget déjà enregistré garde son texte en base, mais se lit et se compte sous la rubrique actuelle. */
+const CAT_ANC = { "Ventes de la coopérative et de la boutique en ligne":"Ventes de la coopérative", "Recettes du kiosque solaire":"Autres recettes" };
+const catAff = c => CAT_ANC[c] || c;
 const CAT_R_FIN = ["Emprunt reçu", "Reprise du solde de passation"];
 const CAT_R = [...CAT_R_EXPL, ...CAT_R_FIN];
 const CAT_D_EXPL = ["Aide de solidarité (deuil, maladie)", "Micro-subvention à un projet", "Formation et apprentissage", "Permis Jeunes", "Académie numérique", "Activités sportives et culturelles", "Environnement et lagune", "Coopérative et parcelle communautaire", "Fonctionnement du bureau", "Frais bancaires et de transfert", "Autres dépenses", "Règlement d'une dette"];
@@ -2435,7 +2445,7 @@ const NON_PRODUITS = ["Encaissement d'une créance", "Emprunt reçu", "Reprise d
 const NON_CHARGES = ["Achat de matériel et équipement (investissement)", "Règlement d'une dette", "Remboursement d'emprunt"];
 const opStatut = o => ETAPES[opEtape(o)] || "Validée"; /* seules les opérations « Validée » comptent dans les soldes */
 const OPCHIP = { "Validée":"ok", "En attente du président":"warn", "À payer par le trésorier":"info", "Refusée":"bad", "Annulée":"full" };
-const opsValides = () => M("operations").filter(o => opStatut(o) === "Validée");
+const opsValides = () => M("operations").filter(o => opStatut(o) === "Validée").map(o => CAT_ANC[o.categorie] ? { ...o, categorie:catAff(o.categorie) } : o);
 const avant = (o, d) => !d || dayOf(o.date) <= d;
 function soldeCaisse(caisse, jusqua){
   return opsValides().filter(o => avant(o, jusqua)).reduce((s, o) => { const m = +o.montant || 0;
@@ -2516,7 +2526,7 @@ function fluxAnnuel(y){
   const parCompte = COMPTES.map(c => [c, bornes.map(([, b]) => soldeCompte(c, b))]);
   return { bornes, lignes, ouv, clo, enc, dec, parCompte };
 }
-const budgetDe = y => (S.mod.budgets.get(`BUD-${y}`) || { lignes:{} }).lignes || {};
+const budgetDe = y => { const L = (S.mod.budgets.get(`BUD-${y}`) || {}).lignes || {}, R = {}; Object.entries(L).forEach(([c, v]) => { const k = catAff(c); R[k] = k in R ? (+R[k] || 0) + (+v || 0) : v; }); return R; };
 
 /* ---------- bureau ---------- */
 const INSTANCES = ["Bureau exécutif", "Poste stratégique", "Commission", "Commissaires aux comptes", "Commission Discipline et Civisme"];
@@ -2601,9 +2611,7 @@ const ENG_SEED = [
   ["emploi", "Création du fonds de garantie de la jeunesse", null, "caisse:Fonds de garantie"],
   ["lagune", "Demande d'analyses régulières de l'eau, avec les villages riverains", null, "act1:Demande d'analyse de l'eau"],
   ["lagune", "Demande d'un plan de restauration de la lagune aux autorités compétentes", null, ""],
-  ["numerique", "Ouverture de la boutique en ligne d'Assomlan", null, ""],
-  ["numerique", "Mise en service du kiosque solaire de recharge, géré par des jeunes", null, "act1:Autre activité:kiosque"],
-  ["numerique", "Création de la mémoire numérique d'Assomlan", null, "act1:Collecte pour la mémoire numérique"]
+  ["numerique", "Création de la mémoire numérique d'Assomlan", null, "act1:Collecte pour la mémoire numérique", 37]
 ];
 const OBJ_SEED = [
   ["emploi", "Emploi et formation", "formes", "jeunes"], ["emploi", "Emploi et formation", "guichet", "jeunes"], ["emploi", "Emploi et formation", "installes", "projets"],
@@ -2630,7 +2638,7 @@ const OBJ_SEED = [
 ];
 async function chargerProgramme(silencieux){
   const docs = [];
-  ENG_SEED.forEach(([axe, libelle, delai, auto], i) => docs.push(["engagements", { id:`ENG-${String(i + 1).padStart(3, "0")}`, ordre:i + 1, axe, libelle, delai, auto, statut:"À faire", commentaire:"", origine:"Programme de campagne" }]));
+  ENG_SEED.forEach(([axe, libelle, delai, auto, num], i) => docs.push(["engagements", { id:`ENG-${String(num || i + 1).padStart(3, "0")}`, ordre:num || i + 1, axe, libelle, delai, auto, statut:"À faire", commentaire:"", origine:"Programme de campagne" }]));
   OBJ_SEED.forEach(([axe, commission, auto, unite, cible, libelle], i) => auto !== "zeroAlcool" && docs.push(["objectifs", { id:`OBJ-${String(i + 1).padStart(3, "0")}`, ordre:i + 1, axe, commission:canonComm(commission), auto, unite, libelle:libelle || (MESURES[auto] ? MESURES[auto].l.replace(/ \((%|F CFA)\)$/, "") : auto), cible:cible ?? null, realise:null, echeance:"", notes:"" }]));
   for (let i = 0; i < docs.length; i += 12) await Promise.all(docs.slice(i, i + 12).map(([c, d]) => Store.putDoc(c, d, true)));
   if (S.mode === "local") { await Local.save(); render(); }
@@ -2864,7 +2872,7 @@ function finJournal(){
     ${rows.map(o => { const st = opStatut(o), V = o.sens === "virement"; return `<tr ${st === "Annulée" ? 'class="annulee"' : ""}><td class="num" style="white-space:nowrap">${fmtDate(o.date)}</td><td class="mono" style="white-space:nowrap">${esc(o.num)}</td>
       <td style="min-width:190px"><b style="font-weight:600">${esc(o.libelle)}</b>${o.tiers ? `<div class="sub2">${o.sens === "recette" ? "Versé par" : "Bénéficiaire"} : ${esc(o.tiers)}</div>` : ""}${o.piece ? `<div class="sub2">N° de pièce : ${esc(o.piece)}</div>` : ""}<div style="margin-top:4px">${btnPj(o)}</div></td>
       <td style="font-size:.84rem;min-width:160px">${V ? `${esc(o.caisse)} · ${esc(compteOf(o))}<div class="sub2">→ ${esc(o.caisseVers)} · ${esc(o.compteVers)}</div>` : `${esc(o.caisse)}<div class="sub2">${esc(compteOf(o))}</div>`}</td>
-      <td style="font-size:.84rem;min-width:140px">${V ? `<span class="chip info">Virement interne</span>` : esc(o.categorie)}</td>
+      <td style="font-size:.84rem;min-width:140px">${V ? `<span class="chip info">Virement interne</span>` : esc(catAff(o.categorie))}</td>
       <td class="num" style="color:var(--ok);white-space:nowrap">${o.sens === "recette" ? fmtN(o.montant) : ""}</td><td class="num" style="color:var(--bad);white-space:nowrap">${o.sens === "depense" ? fmtN(o.montant) : V ? `<span style="color:var(--muted)">${fmtN(o.montant)}</span>` : ""}</td>
       <td style="min-width:190px"><span class="chip ${OPCHIP[st]}">${st}</span>${o.ctl ? ` <span class="chip ${o.ctl.ok ? "ok" : "bad"}">${ctlLib(o)}</span>` : ""}<div class="sub2">${signataires(o).map(esc).join("<br>")}</div>${opMotif(o) ? `<div class="sub2">Motif : ${esc(opMotif(o))}</div>` : ""}${o.ctl && o.ctl.obs ? `<div class="sub2">Observation : ${esc(o.ctl.obs)}</div>` : ""}</td>
       <td style="white-space:nowrap">${estTres() && st !== "Annulée" && st !== "Refusée" ? `<button class="btn ghost" data-oppj="${esc(o.id)}">Ajouter une pièce</button>` : ""}${estCtl() && o.ctl ? `<button class="btn ghost" data-opctl="${esc(o.id)}">Revoir le contrôle</button>` : ""}${peutAnnuler(o) ? ` <button class="btn ghost" data-annul="${esc(o.id)}">Annuler</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="9"><div class="empty-state">Aucune opération ne correspond à ces critères.</div></td></tr>`}
@@ -3089,10 +3097,10 @@ const BUDGET_TRIENNAL = {
   2027:{ "Cotisations des jeunes":875000, "Dons des cadres et ressortissants":500000, "Fonds de la diaspora":300000, "Subventions et partenaires":500000, "Recettes d'activités (tournoi, festival…)":250000,
     "Aide de solidarité (deuil, maladie)":200000, "Formation et apprentissage":300000, "Académie numérique":100000, "Activités sportives et culturelles":400000, "Environnement et lagune":150000,
     "Fonctionnement du bureau":385000, "Frais bancaires et de transfert":25000, "Autres dépenses":702800 },
-  2028:{ "Cotisations des jeunes":1091000, "Dons des cadres et ressortissants":600000, "Fonds de la diaspora":360000, "Subventions et partenaires":1000000, "Recettes d'activités (tournoi, festival…)":350000, "Ventes de la coopérative et de la boutique en ligne":300000,
+  2028:{ "Cotisations des jeunes":1091000, "Dons des cadres et ressortissants":600000, "Fonds de la diaspora":360000, "Subventions et partenaires":1000000, "Recettes d'activités (tournoi, festival…)":350000, "Ventes de la coopérative":300000,
     "Aide de solidarité (deuil, maladie)":300000, "Formation et apprentissage":500000, "Académie numérique":200000, "Activités sportives et culturelles":500000, "Environnement et lagune":200000, "Coopérative et parcelle communautaire":250000,
     "Fonctionnement du bureau":375000, "Frais bancaires et de transfert":15000, "Autres dépenses":848500, "Achat de matériel et équipement (investissement)":350000 },
-  2029:{ "Cotisations des jeunes":1334000, "Dons des cadres et ressortissants":700000, "Fonds de la diaspora":450000, "Subventions et partenaires":1500000, "Recettes d'activités (tournoi, festival…)":450000, "Ventes de la coopérative et de la boutique en ligne":600000,
+  2029:{ "Cotisations des jeunes":1334000, "Dons des cadres et ressortissants":700000, "Fonds de la diaspora":450000, "Subventions et partenaires":1500000, "Recettes d'activités (tournoi, festival…)":450000, "Ventes de la coopérative":600000,
     "Aide de solidarité (deuil, maladie)":400000, "Formation et apprentissage":700000, "Académie numérique":250000, "Activités sportives et culturelles":600000, "Environnement et lagune":250000, "Coopérative et parcelle communautaire":600000,
     "Fonctionnement du bureau":395000, "Frais bancaires et de transfert":15000, "Autres dépenses":1022500, "Achat de matériel et équipement (investissement)":650000 }
 };
@@ -3332,7 +3340,7 @@ async function genererRapport(d1, d2, libelle){
     para(BL.ecart === 0 ? "Le bilan est équilibré : le total de l'actif est égal au total du passif." : `Attention : le bilan présente un déséquilibre de ${fmtN(BL.ecart)} F CFA, à examiner.`, { s:8, c:BL.ecart === 0 ? MUTED : BAD });
     const opsTous = M("operations").filter(o => inP(o.date)).sort((a, b) => dayOf(a.date).localeCompare(dayOf(b.date)));
     if (opsTous.length) table(["Date", "N°", "Libellé", "Fonds / compte / catégorie", "Entrée", "Sortie", "État et suivi"], opsTous.map(o => { const st = opStatut(o), V = o.sens === "virement";
-      return [fmtDate(o.date), o.num, o.libelle + (o.tiers ? `\n${o.sens === "recette" ? "Versé par" : "Bénéficiaire"} : ${o.tiers}` : ""), V ? `${o.caisse} / ${compteOf(o)}\n-> ${o.caisseVers} / ${o.compteVers}` : `${o.caisse} / ${compteOf(o)}\n${o.categorie}`,
+      return [fmtDate(o.date), o.num, o.libelle + (o.tiers ? `\n${o.sens === "recette" ? "Versé par" : "Bénéficiaire"} : ${o.tiers}` : ""), V ? `${o.caisse} / ${compteOf(o)}\n-> ${o.caisseVers} / ${o.compteVers}` : `${o.caisse} / ${compteOf(o)}\n${catAff(o.categorie)}`,
         o.sens === "recette" ? fmtN(o.montant) : "", o.sens === "depense" ? fmtN(o.montant) : V ? `(${fmtN(o.montant)})` : "", `${st}\n${signataires(o).join("\n")}\nPièces jointes : ${opPj(o).length}${opMotif(o) ? `\nMotif : ${opMotif(o)}` : ""}`]; }),
       { color:NAVY, cols:{ 0:{ cellWidth:16 }, 1:{ cellWidth:20 }, 3:{ cellWidth:36 }, 4:{ cellWidth:16, halign:"right" }, 5:{ cellWidth:16, halign:"right" }, 6:{ cellWidth:30 } } });
     else para("Aucune opération sur la période.", { c:MUTED });
@@ -6177,7 +6185,7 @@ async function retraitEngagements(){
   journal("Programme", `Engagements datés retirés : ${plural(E.length, "engagement")} (copie gardée dans la corbeille de la plateforme). Le programme repart de zéro.`);
   render();
 }
-async function restaurerEngagements(){ const c = S.mod.corbeille.get("engagements-2026-12-26"); if (!c || !isPresident()) return; for (const e of c.items || []) await Store.putDoc("engagements", e, true); journal("Programme", `Engagements restaurés depuis la corbeille : ${(c.items || []).length}.`); render(); }
+async function restaurerEngagements(){ const c = S.mod.corbeille.get("engagements-2026-12-26"); if (!c || !isPresident()) return; for (const e of (c.items || []).filter(e => !BK.test(e.libelle || ""))) await Store.putDoc("engagements", e, true); journal("Programme", `Engagements restaurés depuis la corbeille : ${(c.items || []).length}.`); render(); }
 async function migrerCommissions(){
   const maj = [];
   M("objectifs").forEach(o => { const c = o.auto === "scolaire" && o.commission === "Solidarité et affaires sociales" ? "Éducation et Soutien scolaire" : COMM_RENOMMEES[o.commission]; if (c) maj.push(["objectifs", { ...o, commission:c }]); });
@@ -8576,7 +8584,7 @@ async function construireClasseur(prog, opts = {}){
       band(fs2, `A${J0 - 2}:Q${J0 - 2}`, "JOURNAL DES RECETTES, DÉPENSES ET VIREMENTS", C.ocre, { s:10, h:"left" });
       header(fs2, J0 - 1, ["Date", "N°", "Nature", "Fonds", "Compte", "Vers le fonds", "Vers le compte", "Catégorie", "Libellé", "Versé par / bénéficiaire", "Pièce", "Recette", "Dépense", "Virement", "État", "Signatures", "Motif d'annulation"]);
       OPx.forEach((o, i) => { const r = J0 + i, row = fs2.getRow(r), st = opStatut(o), Vi = o.sens === "virement";
-        [isoDay(o.date), o.num, sensLabel(o), o.caisse, compteOf(o), Vi ? o.caisseVers : "", Vi ? o.compteVers : "", o.categorie || "", o.libelle, o.tiers || "", o.piece || "",
+        [isoDay(o.date), o.num, sensLabel(o), o.caisse, compteOf(o), Vi ? o.caisseVers : "", Vi ? o.compteVers : "", catAff(o.categorie) || "", o.libelle, o.tiers || "", o.piece || "",
           o.sens === "recette" ? +o.montant : null, o.sens === "depense" ? +o.montant : null, Vi ? +o.montant : null, st, [...signataires(o), `Pièces jointes : ${opPj(o).length}`].join(" ; "), [opMotif(o), o.ctl && o.ctl.obs].filter(Boolean).join(" ; ")]
           .forEach((v, k) => { const c = row.getCell(k + 1); c.value = v; c.border = box; c.font = fnt({ b:k === 8 }); c.alignment = [7, 8, 9, 15, 16].includes(k) ? left : center; if (k >= 11 && k <= 13) c.numFmt = "#,##0"; });
         row.getCell(1).numFmt = "dd/mm/yyyy"; if (st === "Annulée") for (let k = 1; k <= 17; k++) row.getCell(k).font = { ...fnt({ c:C.muted }), strike:true }; });
@@ -9274,7 +9282,7 @@ const banniereFin = () => { const r = aFaireFin(); if (!r || !r.n || S.view === 
   const q = [r.pres.length && `${plural(r.pres.length, "sortie")} d'argent à autoriser`, r.cot.length && `${plural(r.cot.length, "cotisation")} extraordinaire${r.cot.length > 1 ? "s" : ""} à valider`, r.payer.length && `${plural(r.payer.length, "paiement")} à effectuer`, r.ctl.length && `${plural(r.ctl.length, "opération")} à contrôler`].filter(Boolean);
   return `<div class="banner local"><b>Finances :</b> ${q.join(" · ")} <button class="btn" data-go="finances" style="margin-left:auto">Ouvrir les finances</button></div>`; };
 
-const opLigne = o => o.sens === "virement" ? `${esc(o.caisse)} · ${esc(compteOf(o))} → ${esc(o.caisseVers)} · ${esc(o.compteVers)}` : `${esc(o.categorie || "")} · ${esc(o.caisse)} · ${esc(compteOf(o))}`;
+const opLigne = o => o.sens === "virement" ? `${esc(o.caisse)} · ${esc(compteOf(o))} → ${esc(o.caisseVers)} · ${esc(o.compteVers)}` : `${esc(catAff(o.categorie) || "")} · ${esc(o.caisse)} · ${esc(compteOf(o))}`;
 const btnPj = o => { const n = opPj(o).length; return !n ? (comptee(o) ? `<span class="chip bad">Sans pièce</span>` : `<span class="sub2">Aucune pièce</span>`) : voitPj() ? `<button type="button" class="btn ghost" data-pjf="${esc(o.id)}">Voir ${n > 1 ? `les ${n} pièces` : "la pièce"}</button>` : `<span class="sub2">${plural(n, "pièce")} jointe${n > 1 ? "s" : ""}</span>`; };
 const carteOp = (o, boutons) => { const v = opVis(o); return `<div class="cx-op"><div class="cx-op-t"><b>${esc(o.libelle)}</b><b class="num">${fmtF(o.montant)}</b></div>
   <div class="sub2">${sensLabel(o)} ${esc(o.num || "")} du ${fmtDate(o.date)}${o.tiers ? ` · ${o.sens === "recette" ? "versé par" : "bénéficiaire :"} ${esc(o.tiers)}` : ""}<br>${opLigne(o)}${v.tres ? `<br>Saisie par ${esc(v.tres.nom)}` : ""}${v.pres ? ` · accord de ${esc(v.pres.nom)}` : ""}</div>${o.observations ? `<div class="sub2">${esc(o.observations)}</div>` : ""}
@@ -9673,7 +9681,7 @@ body{font-size:16px}
 }
 </script>
 <script>{ const e = document.getElementById("sfAn"); if (e) e.textContent = new Date().getFullYear(); }</script>
-<script>(function(){var V="20261231103000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
+<script>(function(){var V="20261231110000";function saisie(){return [].some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea"),function(e){return e.value&&e.offsetParent})}
 function bandeau(){if(document.getElementById("majBand"))return;var d=document.createElement("div");d.id="majBand";d.setAttribute("role","status");d.style.cssText="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#16324A;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;font:600 .9rem system-ui,sans-serif";d.innerHTML='Nouvelle version du site disponible <button type="button" style="background:#E6A04A;color:#16324A;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Actualiser</button>';d.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(d)}
 function chk(){if(!/^https?:$/.test(location.protocol))return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/<meta name="build" content="(\d+)"/);if(!m||m[1]<=V)return;fetch(location.pathname,{cache:"reload"}).catch(function(){}).then(function(){if(saisie())bandeau();else if(sessionStorage.getItem("majV")!==m[1]){sessionStorage.setItem("majV",m[1]);location.reload()}else bandeau()})}).catch(function(){})}
 setTimeout(chk,1200);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk()});})();</script><script>(function(){
