@@ -635,6 +635,64 @@ body.locked .site-foot{margin-top:0}
 .an-b{height:12px;background:#EEF2F2;border-radius:6px;overflow:hidden}.an-b span{display:block;height:100%;border-radius:6px}.an-n{min-width:34px;text-align:right;font-weight:700}.an-n small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
 .an-base{display:block;margin-top:8px;font-size:.75rem;color:var(--muted)}
 @media (max-width:760px){.an-grid{grid-template-columns:1fr}.an-eff{margin-left:0;width:100%}.an-f{flex:1 1 140px}.an-f select{min-width:0;width:100%}}
+/* TIRAGE À L'ÉCRAN : tgCadrer() donne --tgw (largeur des photos) pour que toute la scène tienne sans défiler */
+.view.vtg .view-head{order:2}.view.vtg{min-height:100vh;align-content:start}.stage.tg .pick select{color:var(--fg)}@media (min-width:1024px){.stage.tg .pick select{max-width:min(420px,36vw)}}
+body .stage.tg{padding:clamp(10px,1.6vw,22px)}
+body .stage.tg .tgf,body.tg-full .stage.tg .tgf{width:min(100%,var(--tgw,250px))}
+.stage.tg .tgf-ini b{font-size:clamp(1.5rem,calc(var(--tgw,250px)*.28),4.4rem)}
+.stage.tg .tg-head{margin-bottom:12px}.stage.tg .stage-foot{margin-top:12px;padding-top:12px}
+.stage.tg .side{padding:10px 14px 12px;gap:8px;align-self:stretch;align-content:start}.stage.tg .ident dl{margin-top:8px}.stage.tg .sim-et{margin:10px 0 0}
+.stage.tg .stage-foot .btn:not(.draw):not(.danger):not(.xls){background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28)}
+body.tg-serre .stage.tg .side .role{display:none}
+body.tg-serre .stage.tg.sim .tg-head{position:absolute;top:10px;right:16px;margin:0;z-index:3}body.tg-serre .stage.tg.sim .tg-head > div{display:none}
+body.tg-serre .stage.tg.sim .sim-band{margin:0 128px 8px 0;min-height:36px;padding:4px 8px;display:grid;place-items:center;line-height:1.2}
+body.tg-mes .stage.tg{bottom:auto!important}body.tg-mes .stage.tg > *{margin-block-start:0;margin-block-end:12px}
+@media (min-width:1024px){
+  body.tg-cote .stage.tg .side{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;justify-items:stretch;text-align:left;align-items:center}
+  body.tg-cote .stage.tg .side .role{grid-column:1/-1;text-align:center}
+  body.tg-cote .stage.tg .tgf{width:var(--tgw,150px);margin:8px 0 14px}
+  body.tg-cote .stage.tg .tgf-rib{font-size:.66rem;letter-spacing:.1em;padding:4px 10px;bottom:-11px}
+  body.tg-cote .stage.tg .tgf-orn{width:22px;height:22px;margin-left:-11px;top:-9px;padding:4px}
+  body.tg-cote .stage.tg .name{font-size:1.1rem}
+  body.tg-cote .stage.tg .ident dl{font-size:.84rem;gap:2px 10px;padding:7px 10px}
+  body.tg-cote .stage.tg .badge-num{width:92px;height:92px}body.tg-cote .stage.tg .badge-num b{font-size:1.9rem}
+  body.tg-cote .stage.tg .badge-num small{font-size:.54rem}body.tg-cote .stage.tg .tg-burst{top:46px}
+  body.tg-cote .stage.tg .mid{gap:9px}body.tg-cote .stage.tg .chain{width:62px;height:32px}body.tg-cote .stage.tg .linked{font-size:.8rem;letter-spacing:.16em}
+  body.tg-cote .stage.tg .tg-title{font-size:1.25rem}body.tg-cote .stage.tg .tg-kick{display:none}
+  body.tg-cote .stage.tg{padding:10px 16px}body.tg-cote .stage.tg .side{padding:7px 12px 8px;row-gap:2px}body.tg-cote .stage.tg.sim .stage-foot{flex-wrap:nowrap}body.tg-cote .stage.tg.sim .stage-foot > :last-child{flex:none!important}
+  body.tg-cote .stage.tg .stage-foot .btn{padding-inline:11px;font-size:.86rem}
+  body.tg-cote .stage.tg .sim-bas > div{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}
+  body.tg-cote .stage.tg .tg-head{margin-bottom:8px}
+  body.tg-cote .stage.tg .sim-band{padding:4px 12px;margin:0 0 8px;font-size:.78rem}
+  body.tg-cote .stage.tg .sim-et{margin-top:8px}body.tg-cote .stage.tg .sim-et li{padding:4px 8px;font-size:.8rem;line-height:1.2}
+  body.tg-cote .stage.tg .stage-foot{margin-top:8px;padding-top:8px;gap:8px 12px}
+  body.tg-cote .stage.tg .stage-foot .msg{padding:6px 12px;font-size:.88rem;line-height:1.3}
+  body.tg-cote .stage.tg .btn{min-height:36px;padding-block:5px}
+  body.tg-cote .stage.tg .sim-bas{margin-top:8px;font-size:.8rem}body.tg-cote .stage.tg .sim-chips{margin-top:3px;gap:4px}body.tg-cote .stage.tg .sim-chips .chip{font-size:.74rem;padding:1px 7px}
+}
+@media (min-width:1024px) and (max-width:1199px){
+  body.tg-cote .stage.tg .duo{grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);gap:10px}body.tg-cote .stage.tg .side{padding-inline:8px;column-gap:10px}
+  body.tg-cote .stage.tg.sim .stage-foot{flex-wrap:wrap}body.tg-cote .stage.tg .linked{letter-spacing:.04em;font-size:.74rem}
+  body.tg-cote .stage.tg .side .role{font-size:.64rem;letter-spacing:.06em}
+}
+@media (max-width:680px),(min-width:1024px) and (max-width:1199px){
+  .stage.tg .ident dl{display:block}.stage.tg .ident dt{float:left;margin:0 5px 0 0;font-size:inherit}.stage.tg .ident dt::after{content:" :"}
+}
+@media (max-width:1023px){
+  .stage.tg .sim-band{padding:5px 8px;margin:0 0 8px;font-size:.66rem;letter-spacing:.02em}.stage.tg .tg-title{font-size:1.15rem}
+}
+@media (max-width:680px){
+  body .stage.tg{padding:10px}.stage.tg .tg-head{margin-bottom:8px;flex-wrap:nowrap}.stage.tg .tg-kick{display:none}.stage.tg .tg-full-btn{flex:none;min-height:40px;padding:4px 10px;font-size:.82rem}
+  .stage.tg .mid{gap:10px}.stage.tg .badge-num{width:62px;height:62px;box-shadow:0 0 0 3px #0E2233,0 0 0 5px #E6A04A}.stage.tg .badge-num small{font-size:.44rem;letter-spacing:.02em}.stage.tg .badge-num b{font-size:1.25rem}
+  .stage.tg .tg-burst{top:31px;left:31px}.stage.tg .chain{width:46px;height:24px}
+  .stage.tg .side{padding:8px 6px 8px;gap:4px}.stage.tg .side .role,.stage.tg .sim-tag{display:none}.stage.tg .tgf{margin:6px auto 12px}
+  .stage.tg .ident dl{font-size:.76rem;line-height:1.25;padding:6px 8px;margin-top:4px}
+  .stage.tg .sim-et{gap:5px;margin-top:8px}.stage.tg .sim-et li{padding:4px 6px;font-size:.72rem;line-height:1.15;gap:6px}.stage.tg .sim-et li b{width:20px;height:20px;font-size:.7rem}
+  .stage.tg .stage-foot{margin-top:8px;padding-top:8px;gap:8px}.stage.tg .stage-foot .msg{flex:1 1 100%;padding:6px 10px;font-size:.8rem;line-height:1.3}
+  .stage.tg .stage-foot .btn{min-height:40px;padding:4px 10px;font-size:.84rem}
+  .stage.tg.sim .stage-foot > :last-child{gap:5px!important;width:100%;flex-wrap:nowrap!important}.stage.tg.sim .stage-foot .btn{flex:1 1 auto;padding:4px 5px;font-size:.74rem;line-height:1.15;gap:4px;white-space:normal}
+  body.tg-serre .stage.tg.sim .tg-head{top:10px;right:10px}body.tg-serre .stage.tg.sim .sim-band{margin-right:104px;min-height:40px}
+}
 .partage{display:inline-flex;gap:8px;flex-wrap:wrap}.partage .btn svg{width:17px;height:17px}
 .btn.wa,.hero .btn.wa{background:#1F8F4E;border-color:#1F8F4E;color:#fff}.btn.wa:hover{background:#18763F;border-color:#18763F}
 .auth-share{display:flex;justify-content:center;margin-top:4px}.auth-share .btn{flex:1 1 180px}
@@ -6220,7 +6278,7 @@ function panneauDiaspora(J){
 }
 
 const VIEWS = ["tableau","recensement","tirage","actifs","chomage","binomes","accompagnements","programme","activites","finances","bureau","modules","bilan","evenements","phototheque","magazine","cv","cartes","communication","nomination","organigramme","institutions","informations","annonces","parle","messagerie","echanges","analyse","visites","monmodule","soutien","historique","parametres","administration"];
-function route(){ let h = location.hash.replace("#", ""); if (h === "taches") { h = "modules"; history.replaceState(null, "", "#modules"); } /* ancien menu */ if (h === "modules" && S.view !== "modules" && !S.modCible) { S.filters.mod = undefined; S.filters.tstat = ""; S.filters.ecp = ""; } S.modCible = false; S.view = VIEWS.includes(h) ? h : "tableau"; render(); window.scrollTo(0, 0); }
+function route(){ let h = location.hash.replace("#", ""); if (h === "taches") { h = "modules"; history.replaceState(null, "", "#modules"); } /* ancien menu */ if (h === "modules" && S.view !== "modules" && !S.modCible) { S.filters.mod = undefined; S.filters.tstat = ""; S.filters.ecp = ""; } S.modCible = false; S.view = VIEWS.includes(h) ? h : "tableau"; render(); window.scrollTo(0, 0); if (S.view === "tirage") tgPlacer(); }
 window.addEventListener("hashchange", route);
 function go(v){ if (location.hash === "#" + v) route(); else location.hash = v; }
 
@@ -6342,7 +6400,7 @@ function render(){
   if (!(S.loaded.jeunes && S.loaded.binomes)) { $("#app").innerHTML = `<p class="loading">Chargement des registres…</p>`; return; }
   const ae = document.activeElement, fid = ae && ae.id, pos = ae && ae.selectionStart;
   if (!echGarde() && !(S.view === "messagerie" && document.getElementById("msgFrame") && vMessagerie().includes("msgFrame"))) $("#app").innerHTML = ({ tableau:vTableau, recensement:vRecensement, tirage:vTirage, actifs:() => vRegistre("actif"), chomage:() => vRegistre("chomage"), binomes:vBinomes, accompagnements:vAccompagnements, programme:vProgramme, activites:vActivites, finances:vFinances, bureau:vBureau, modules:vModules, bilan:vBilan, evenements:vEvenements, phototheque:vPhototheque, magazine:vMagazine, cv:vCV, cartes:vCartes, communication:vComm, nomination:vNomination, organigramme:vOrganigramme, institutions:vInstitutions, informations:vInformations, annonces:vAnnonces, parle:vParle, messagerie:vMessagerie, echanges:vEchanges, analyse:vAnalyse, visites:vVisites, monmodule:vMonModule, soutien:vSoutien, historique:vHistorique, parametres:vParametres, administration:vAdministration })[S.view]();
-  monterCarrousel();
+  monterCarrousel(); tgCadrer();
   if (fid) { const el = document.getElementById(fid); if (el && el !== ae) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch(e) {} } }
 }
 
@@ -7852,6 +7910,42 @@ function personSide(j, role){
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("tg-full")) { document.body.classList.remove("tg-full"); render(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("tg-full") && !document.fullscreenElement) { document.body.classList.remove("tg-full"); render(); } });
 
+/* ---------- TIRAGE À L'ÉCRAN : toute la scène visible sans défiler ---------- */
+let tgSign = "", tgMin = 0, tgCote = false, tgSerre = false;
+const tgPlein = () => document.body.classList.contains("tg-full");
+/* Haut et bas de la zone libre : sous l'en-tête fixe, au-dessus de la barre du téléphone. */
+function tgZone(){
+  if (tgPlein()) return [0, innerHeight];
+  let h = 0; document.querySelectorAll("header.top,.sidebar").forEach(e => { if (getComputedStyle(e).position === "sticky" && e.offsetHeight < innerHeight / 2) h = Math.max(h, e.offsetHeight); });
+  const b = document.getElementById("v2bar"); return [h, innerHeight - (b && b.offsetHeight || 0)];
+}
+function tgCadrer(){
+  const st = document.querySelector(".stage.tg"), B = document.body; if (!st) { tgSign = ""; return; }
+  const [h, b] = tgZone(); let dispo = b - h - (tgPlein() ? 0 : 12); const sign = [innerWidth, h, b, !!SIM, tgPlein()].join();
+  if (!tgSign && scrollY < 5) requestAnimationFrame(() => { if (S.view === "tirage") tgPlacer(); }); /* à l'ouverture de la rubrique */
+  if (sign !== tgSign) { tgSign = sign; tgMin = 0; tgCote = tgSerre = false; }
+  const mesure = (w, cote) => { B.classList.toggle("tg-cote", cote); B.style.setProperty("--tgw", w + "px");
+    /* sur téléphone, les compteurs de la simulation et « Revoir un binôme » restent sous la scène */
+    const bas = innerWidth < 1024 && st.querySelector(".sim-bas,.stage-foot + .stage-foot"); return st.scrollHeight - (bas ? bas.offsetHeight + 14 : 0); };
+  const ajuste = (cote, mini, maxi) => { const h0 = mesure(mini, cote); let w = mini;
+    if (h0 < dispo) { w = Math.min(maxi, Math.floor(mini + (dispo - h0) * .8)); while (w > mini && mesure(w, cote) > dispo) w -= 6; w = Math.max(mini, w); }
+    return { w, tient:mesure(w, cote) <= dispo }; };
+  const fini = SIM ? !SIM.drawing && SIM.shown : !S.drawing && S.shown, court = innerWidth >= 1024, suite = SIM ? SIM.drawing || SIM.shown : S.drawing || S.shown;
+  B.classList.add("tg-mes"); B.classList.toggle("tg-serre", tgSerre && !!suite);
+  /* avant la révélation, on garde la place des fiches et du message final */
+  const reserve = fini ? 0 : st.querySelector(".ident dl") ? 30 : court ? 180 : 110;
+  let cote = tgCote && suite, r; dispo -= reserve; if (!cote) r = ajuste(false, court ? 150 : 64, 300); dispo += reserve;
+  if (court && (cote || !r.tient)) { cote = true; dispo -= fini ? 0 : 20; r = ajuste(true, 84, 190); }
+  if (!r.tient && !B.classList.contains("tg-serre")) { B.classList.add("tg-serre"); r = ajuste(cote, cote ? 84 : 64, 190); } tgSerre = B.classList.contains("tg-serre");
+  /* pendant un même tirage, la photo ne regrandit pas : l'image reste stable */
+  if (tgMin && tgCote === cote && r.w > tgMin && suite) r.w = tgMin; tgMin = r.w; tgCote = cote;
+  mesure(r.w, cote); B.classList.remove("tg-mes");
+}
+function tgPlacer(){
+  tgCadrer(); const st = document.querySelector(".stage.tg"); if (!st || tgPlein()) return;
+  scrollTo({ top:Math.max(0, st.getBoundingClientRect().top + scrollY - tgZone()[0] - 6), behavior:"instant" });
+}
+addEventListener("resize", () => { if (S.view !== "tirage") return; const st = document.querySelector(".stage.tg"); if (st && innerWidth >= 1024 && st.getBoundingClientRect().bottom > innerHeight / 2) tgPlacer(); else tgCadrer(); });
 /* ---------- simulation du tirage (rien n'est enregistré) ---------- */
 let SIM = null;
 const SIM_NOMS_F = [["KOFFI","Aya"],["N'GUESSAN","Brice"],["DIARRA","Fanta"],["KOUASSI","Hervé"],["TRAORÉ","Mariam"],["YAPI","Serge"],["ASSI","Prisca"]];
@@ -7860,7 +7954,7 @@ function simDebut(){
   if (S.drawing) return;
   const mk = (L, p, cat) => L.map(([nom, prenoms], i) => ({ id:`${p}-${String(i + 1).padStart(2, "0")}`, nom, prenoms:prenoms + " (fictif)", naissance:`${1994 + i * 2}-0${(i % 9) + 1}-15`, tel:"—", categorie:cat, niveau:cat === "chomage" ? ["BAC", "BTS", "Licence", "CAP", "Master"][i % 5] : "", domaine:cat === "chomage" ? ["Informatique", "Commerce", "Agriculture", "Bâtiment", "Santé"][i % 5] : "", activite:cat === "actif" ? ["Enseignant", "Commerçante", "Mécanicien"][i % 3] : "", secteur:cat === "actif" ? ["Éducation", "Commerce", "Artisanat"][i % 3] : "" }));
   SIM = { F:mk(SIM_NOMS_F, "SIM-F", "chomage"), M:mk(SIM_NOMS_M, "SIM-M", "actif"), bins:[], etape:1, drawing:false, preview:null, shown:null, msg:"Simulation prête. Rien de ce qui suit n'est enregistré : les jeunes sont fictifs." };
-  render();
+  render(); tgPlacer();
 }
 const simCharge = id => SIM.bins.filter(b => b.m.id === id).length;
 const simAttente = () => SIM.F.filter(f => !SIM.bins.some(b => b.f.id === f.id));
@@ -7868,7 +7962,7 @@ const simMoinsCharges = () => { const c = Math.min(...SIM.M.map(m => simCharge(m
 async function simTirer(){
   if (!SIM || SIM.drawing) return; const F = simAttente(); if (!F.length) { SIM.msg = "Tous les filleuls fictifs ont un mentor. Appuyez sur « Recommencer » pour rejouer."; render(); return; }
   const id0 = SIM.id = (SIM.id || 0) + 1, vivant = () => SIM && SIM.id === id0;
-  SIM.drawing = true; SIM.shown = null; SIM.etape = 1; SIM.msg = `Étape 1 : on prend les ${plural(F.length, "jeune")} au chômage encore sans mentor.`; render(); await sleep(1300); if (!vivant()) return;
+  SIM.drawing = true; SIM.shown = null; SIM.etape = 1; SIM.msg = `Étape 1 : on prend les ${plural(F.length, "jeune")} au chômage encore sans mentor.`; render(); tgPlacer(); await sleep(1300); if (!vivant()) return;
   const M = simMoinsCharges(), cmin = simCharge(M[0].id); SIM.etape = 2;
   SIM.msg = `Étape 2 : on garde les mentors les moins chargés (${plural(cmin, "filleul")} chacun) : ${M.map(m => m.prenoms.replace(" (fictif)", "")).join(", ")}.`; render(); await sleep(1600); if (!vivant()) return;
   SIM.etape = 3; SIM.msg = "Étape 3 : le hasard choisit un filleul et un mentor parmi eux…";
@@ -7882,7 +7976,7 @@ async function simTirer(){
 function vTirageSim(){
   const pv = SIM.drawing ? SIM.preview : null, sh = SIM.drawing ? null : SIM.shown, f = pv ? pv.f : sh ? sh.f : null, m = pv ? pv.m : sh ? sh.m : null, on = !!sh, att = simAttente().length;
   const et = (n, t) => `<li class="${SIM.etape === n ? "on" : SIM.etape > n ? "fait" : ""}"><b>${n}</b><span>${t}</span></li>`;
-  return `<section class="view">
+  return `<section class="view vtg">
   <div class="view-head"><div><h2>Tirage au sort · simulation</h2><p>Une démonstration du tirage avec des jeunes fictifs. Les mêmes règles s'appliquent, mais <b>rien n'est enregistré</b> : ni binôme, ni historique, ni statistique.</p></div></div>
   <div class="stage tg sim${on ? " on" : ""}${SIM.drawing ? " drawing" : ""}">
     <div class="sim-band" role="note">SIMULATION · jeunes fictifs · rien n'est enregistré</div>
@@ -7900,20 +7994,20 @@ function vTirageSim(){
         <button class="btn" data-sim="rejouer">Recommencer</button><button class="btn" data-sim="quitter">Quitter la simulation</button></div>
     </div>
     <div class="sim-bas">
-      <div><b>Filleuls fictifs</b> · ${plural(att, "en attente")} sur ${SIM.F.length}<div class="sim-chips">${SIM.F.map(x => { const b = SIM.bins.find(y => y.f.id === x.id); return `<span class="chip ${b ? "ok" : "full"}">${esc(x.prenoms.replace(" (fictif)", ""))}${b ? " · n° " + b.num : ""}</span>`; }).join("")}</div></div>
+      <div><b>Filleuls fictifs</b> · ${att} en attente sur ${SIM.F.length}<div class="sim-chips">${SIM.F.map(x => { const b = SIM.bins.find(y => y.f.id === x.id); return `<span class="chip ${b ? "ok" : "full"}">${esc(x.prenoms.replace(" (fictif)", ""))}${b ? " · n° " + b.num : ""}</span>`; }).join("")}</div></div>
       <div><b>Mentors fictifs</b> · filleuls par mentor<div class="sim-chips">${SIM.M.map(x => `<span class="chip info">${esc(x.prenoms.replace(" (fictif)", ""))} · ${simCharge(x.id)}</span>`).join("")}</div></div>
     </div>
   </div></section>`;
 }
 document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-sim]"); if (!t) return; const k = t.dataset.sim;
-  if (k === "debut") simDebut(); else if (k === "tirer") simTirer(); else if (k === "rejouer") { SIM = null; simDebut(); } else if (k === "quitter") { SIM = null; render(); } });
+  if (k === "debut") simDebut(); else if (k === "tirer") simTirer(); else if (k === "rejouer") { SIM = null; simDebut(); } else if (k === "quitter") { SIM = null; render(); tgPlacer(); } });
 function vTirage(){
   if (SIM && S.view === "tirage") return vTirageSim();
   const B = bins(), shown = S.shown && S.binomes.get(S.shown.id) ? S.binomes.get(S.shown.id) : null, pv = S.drawing ? S.preview : null;
   const f = pv ? pv.f : shown ? S.jeunes.get(shown.id) : null, m = pv ? pv.m : shown ? S.jeunes.get(shown.mentorId) : null;
   const eligF = list("chomage").filter(j => statutCho(j) === "En attente").length, eligM = mentorsEligibles().filter(j => statutAct(j) === "Prioritaire").length;
   const msg = S.lastMsg, on = shown && !S.drawing;
-  return `<section class="view">
+  return `<section class="view vtg">
   <div class="view-head"><div><h2>Tirage au sort</h2><p>Le tirage associe au hasard un jeune au chômage encore sans mentor et l'un des mentors les moins chargés, afin que les filleuls soient répartis équitablement. Seuls les jeunes de ${AGE_MIN} à ${AGE_MAX} ans participent. Le binôme est enregistré aussitôt.</p></div></div>
   <div class="stage tg${on ? " on" : ""}${S.drawing ? " drawing" : ""}">
     <div class="tg-head"><div><span class="tg-kick">Jeunesse d'Assomlan · Mentorat</span><b class="tg-title">Tirage au sort des binômes</b></div><button type="button" class="btn tg-full-btn" id="btnFull">${document.body.classList.contains("tg-full") ? "Quitter le plein écran" : "Plein écran"}</button></div>
@@ -8246,7 +8340,7 @@ async function lancerTirage(){
   if (!F.length) { S.lastMsg = { k:"warn", t:list("chomage").length ? "Tous les jeunes au chômage de 15 à 45 ans ont déjà un mentor." : "Recensez d'abord des jeunes au chômage." }; render(); return; }
   if (!M.length) { S.lastMsg = { k:"warn", t:"Recensez d'abord des jeunes en activité (mentors) âgés de 15 à 45 ans." }; render(); return; }
   if (!(await Store.lock())) { S.lastMsg = { k:"warn", t:"Un autre tirage est en cours sur un autre appareil. Patientez quelques secondes." }; render(); return; }
-  S.drawing = true; S.lastMsg = { k:"", t:"Tirage en cours…" }; S.shown = null;
+  S.drawing = true; S.lastMsg = { k:"", t:"Tirage en cours…" }; S.shown = null; render(); tgPlacer();
   try {
     if (S.config.animation !== false && !reduced()) for (let k = 0; k < 14; k++) { S.preview = { f:F[rnd(F.length)], m:M[rnd(M.length)] }; render(); await sleep(70 + k * 14); }
     const f = F[rnd(F.length)], mt = M[rnd(M.length)];
