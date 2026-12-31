@@ -206,9 +206,11 @@ function dessineMain(complet){
   }
   $("mhead").innerHTML = `<b>${esc(titreDe(d))}</b><span>${esc(sousDe(d))}</span>`;
   const mc = $("mConv"); if (mc) mc.innerHTML = [d.type === "groupe" && d.creePar === J ? '<button id="ajout">Ajouter des participants</button>' : "", d.type === "groupe" ? '<button id="quitte" class="dan">Quitter le groupe</button>' : "",
+    autre && (MS.some(x => x.de === J) || (d.dernier && d.dernier.de === J && d.dernier.texte !== SUPPR)) ? '<button class="dan" id="toutSupp">Supprimer tous mes messages</button>' : "",
     autre ? `<button class="dan" data-bloque="${esc(autre)}">${bl ? "Débloquer" : "Bloquer"} ${esc(nomDe(autre))}</button>` : ""].join("");
   if ($("ajout")) $("ajout").onclick = () => { ajoutA = d.id; choix.clear(); ecran = "nouveau"; dessineSide(); $("app").classList.remove("conv"); };
   if ($("quitte")) $("quitte").onclick = quitter;
+  if ($("toutSupp")) $("toutSupp").onclick = supprimerTout;
   const box = $("mmsgs"), bas = box.scrollHeight - box.scrollTop - box.clientHeight < 80; let jr = "";
   const V = MS.filter(x => !BLQ.includes(x.de));
   box.innerHTML = V.length ? V.map(x => { const j = jourDe(x.le), sep = j !== jr ? `<span class="jour">${esc(j)}</span>` : ""; jr = j; const moi = x.de === J;
@@ -252,6 +254,17 @@ async function envoyer(e){
     await fs.doc("discussions/" + id).update({ dernier:{ de:J, nom:NOM.slice(0, 120), texte:t.slice(0, 140), le:now }, maj:now }); }
   catch(x) { tx.value = t; alert("Le message n'est pas parti. Si cela continue, reconnectez-vous dans « Ma situation »."); }
 }
+/* L'aperçu de la liste garde une copie du dernier message : on l'efface aussi. La date reste, pour ne pas créer de faux « non lu ». */
+const SUPPR = "Message supprimé";
+async function effacerApercu(id, garde){ const r = fs.doc("discussions/" + id), s = await r.get(), l = s.exists && s.data().dernier;
+  if (l && l.de === J && l.texte !== SUPPR && (!garde || garde(l))) await r.update({ dernier:{ de:J, nom:NOM.slice(0, 120), texte:SUPPR, le:l.le } }); }
+async function supprimerUn(mid){ if (!confirm("Supprimer votre message ?")) return; const id = COUR.id, m = MS.find(x => x.id === mid);
+  try { await fs.doc(`discussions/${id}/msgs/${mid}`).delete(); if (m) await effacerApercu(id, l => l.le === m.le); } catch(x) { alert("Suppression impossible."); } }
+async function supprimerTout(){ document.querySelectorAll(".menu.open").forEach(m => m.classList.remove("open")); const id = COUR.id, qui = titreDe(COUR);
+  try { const s = await fs.collection(`discussions/${id}/msgs`).where("de", "==", J).get(), n = s.size;
+    if (!confirm(`Supprimer définitivement ${n > 1 ? `vos ${n} messages` : n ? "votre message" : "l'aperçu de votre dernier message"} dans la conversation avec ${qui} ? Ils disparaissent pour vous deux. Les messages de ${qui} restent.`)) return;
+    for (let i = 0; i < n; i += 10) await Promise.all(s.docs.slice(i, i + 10).map(x => x.ref.delete()));
+    await effacerApercu(id); } catch(x) { alert("Tous les messages n'ont pas pu être supprimés. Vérifiez votre connexion et recommencez."); } }
 async function quitter(){ if (!confirm("Quitter ce groupe ? Vous ne verrez plus ses messages.")) return;
   try { await fs.doc("discussions/" + COUR.id).update({ membres:COUR.membres.filter(x => x !== J), maj:new Date().toISOString() }); if (offC) { offC(); offC = null; } ecran = "liste"; COUR = null; vue(true); } catch(x) { alert("Impossible de quitter le groupe pour le moment."); } }
 async function basculeBlocage(j){ const n = BLQ.includes(j) ? BLQ.filter(x => x !== j) : [...BLQ, j];
@@ -273,7 +286,7 @@ document.addEventListener("click", e => { const bu = e.target.closest(".bul"); i
   else if (b.dataset.ouvre) { ecran = "liste"; ouvrir(b.dataset.ouvre); }
   else if (b.dataset.bloque) { document.querySelectorAll(".menu.open").forEach(m => m.classList.remove("open")); basculeBlocage(b.dataset.bloque); }
   else if (b.dataset.signale) signaler(b.dataset.signale);
-  else if (b.dataset.supp) { if (confirm("Supprimer votre message ?")) fs.doc(`discussions/${COUR.id}/msgs/${b.dataset.supp}`).delete().catch(() => alert("Suppression impossible.")); }
+  else if (b.dataset.supp) supprimerUn(b.dataset.supp);
   else if (b.dataset.sigret) traiter(b.dataset.sigret, "ret"); else if (b.dataset.sigexc) traiter(b.dataset.sigexc, "exc"); else if (b.dataset.sigcl) traiter(b.dataset.sigcl, "cl"); });
 function ecouter(){
   off.forEach(u => u()); off = [];
